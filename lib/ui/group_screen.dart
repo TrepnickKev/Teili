@@ -5,6 +5,7 @@ import '../core/invite.dart';
 import '../state/app_controller.dart';
 import '../sync/lan_sync.dart';
 import '../sync/nostr_sync.dart';
+import 'activity_text.dart';
 import 'add_expense_screen.dart';
 import 'avatar.dart';
 import 'earlier_bills_dialog.dart';
@@ -52,7 +53,7 @@ class GroupScreen extends StatelessWidget {
         );
       }
       return DefaultTabController(
-        length: 3,
+        length: 4,
         child: Scaffold(
           appBar: AppBar(
             title: Text(s.name.isEmpty ? 'Joining…' : s.name),
@@ -88,10 +89,13 @@ class GroupScreen extends StatelessWidget {
               ),
             ],
             bottom: const TabBar(
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
               tabs: [
                 Tab(text: 'Bills'),
                 Tab(text: 'Balances'),
                 Tab(text: 'Members'),
+                Tab(text: 'Timeline'),
               ],
             ),
           ),
@@ -112,6 +116,7 @@ class GroupScreen extends StatelessWidget {
                     _Bills(app: app, groupId: groupId, state: s),
                     _Balances(state: s),
                     _Members(app: app, groupId: groupId, state: s),
+                    _Timeline(app: app, groupId: groupId, state: s),
                   ],
                 ),
           floatingActionButton: joined
@@ -369,46 +374,123 @@ class _Bills extends StatelessWidget {
     if (bills.isEmpty) {
       return const Center(child: Text('No bills yet. Tap + to add one.'));
     }
+    final byDay = <String, List<Expense>>{};
+    for (final e in bills) {
+      final day = formatDay(DateTime.fromMillisecondsSinceEpoch(e.date));
+      byDay.putIfAbsent(day, () => []).add(e);
+    }
     return ListView(
       children: [
-        for (final e in bills)
-          ListTile(
-            leading: MemberAvatar(e.payer),
-            title: Text(e.title),
-            subtitle: Text(
-              'Paid by ${state.members[e.payer]?.name ?? '?'} · '
-              '${e.percentages == null ? 'split ${e.participants.length} ways' : 'split by percentage'}',
-            ),
-            trailing: Text(formatMoney(e.amount, state.currency)),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    AddExpenseScreen(app: app, groupId: groupId, existing: e),
-              ),
-            ),
-            onLongPress: () async {
-              final ok = await showDialog<bool>(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: Text('Delete "${e.title}"?'),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context, false),
-                      child: const Text('Cancel'),
-                    ),
-                    FilledButton(
-                      onPressed: () => Navigator.pop(context, true),
-                      child: const Text('Delete'),
-                    ),
-                  ],
-                ),
-              );
-              if (ok == true) {
-                await app.deleteExpense(app.group(groupId)!, e.id);
-              }
-            },
-          ),
+        for (final MapEntry(key: day, value: dayBills) in byDay.entries) ...[
+          _DayHeader(day),
+          for (final e in dayBills) _bill(context, e),
+        ],
       ],
+    );
+  }
+
+  Widget _bill(BuildContext context, Expense e) => ListTile(
+    leading: MemberAvatar(e.payer),
+    title: Text(e.title),
+    subtitle: Text(
+      'Paid by ${state.members[e.payer]?.name ?? '?'} · '
+      '${e.percentages == null ? 'split ${e.participants.length} ways' : 'split by percentage'}',
+    ),
+    trailing: Text(formatMoney(e.amount, state.currency)),
+    onTap: () => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            AddExpenseScreen(app: app, groupId: groupId, existing: e),
+      ),
+    ),
+    onLongPress: () async {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text('Delete "${e.title}"?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Delete'),
+            ),
+          ],
+        ),
+      );
+      if (ok == true) {
+        await app.deleteExpense(app.group(groupId)!, e.id);
+      }
+    },
+  );
+}
+
+class _DayHeader extends StatelessWidget {
+  const _DayHeader(this.day);
+  final String day;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+    child: Text(
+      day,
+      style: Theme.of(context).textTheme.labelLarge
+          ?.copyWith(color: Theme.of(context).colorScheme.primary),
+    ),
+  );
+}
+
+/// Everything that happened in the group, newest first, by day.
+class _Timeline extends StatelessWidget {
+  const _Timeline({
+    required this.app,
+    required this.groupId,
+    required this.state,
+  });
+  final AppController app;
+  final String groupId;
+  final GroupState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final byDay = <String, List<Activity>>{};
+    for (final a in state.history.reversed) {
+      final day = formatDay(DateTime.fromMillisecondsSinceEpoch(a.timestamp));
+      byDay.putIfAbsent(day, () => []).add(a);
+    }
+    return ListView(
+      children: [
+        for (final MapEntry(key: day, value: entries) in byDay.entries) ...[
+          _DayHeader(day),
+          for (final a in entries) _entry(context, a),
+        ],
+      ],
+    );
+  }
+
+  Widget _entry(BuildContext context, Activity a) {
+    final bill = a.expenseId == null ? null : state.expense(a.expenseId!);
+    final open = bill != null && !bill.deleted;
+    return ListTile(
+      leading: MemberAvatar(a.author, size: 32),
+      title: Text(describeActivity(a, state)),
+      trailing: Text(
+        formatTime(DateTime.fromMillisecondsSinceEpoch(a.timestamp)),
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+      onTap: open
+          ? () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AddExpenseScreen(
+                  app: app,
+                  groupId: groupId,
+                  existing: bill,
+                ),
+              ),
+            )
+          : null,
     );
   }
 }

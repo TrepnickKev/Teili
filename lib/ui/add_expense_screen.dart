@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/group_state.dart';
 import '../core/split.dart';
 import '../state/app_controller.dart';
+import 'activity_text.dart';
 import 'avatar.dart';
 import 'format.dart';
 
@@ -32,6 +33,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         : formatMoney(widget.existing!.amount, '').trim(),
   );
   late String _payer;
+  late DateTime _date;
   late Set<String> _participants;
   bool _byPercentage = false;
   final Map<String, TextEditingController> _percent = {};
@@ -43,6 +45,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     super.initState();
     final e = widget.existing;
     _payer = e?.payer ?? widget.app.me.publicKeyHex;
+    _date = e == null
+        ? DateTime.now()
+        : DateTime.fromMillisecondsSinceEpoch(e.date);
     _participants =
         e?.participants.toSet() ??
         _state.activeMembers.map((m) => m.id).toSet();
@@ -128,7 +133,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         payer: _payer,
         participants: participants,
         percentages: percentages,
-        date: DateTime.now(),
+        date: _date,
       );
     } else {
       await widget.app.editExpense(g, e.id, {
@@ -137,9 +142,30 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         'payer': _payer,
         'participants': participants,
         'percentages': percentages,
+        'date': _date.millisecondsSinceEpoch,
       });
     }
     if (mounted) Navigator.pop(context);
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (picked == null) return;
+    // Keep the time of day so bills on the same day stay in order.
+    setState(
+      () => _date = DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+        _date.hour,
+        _date.minute,
+      ),
+    );
   }
 
   void _tell(String message) =>
@@ -154,6 +180,29 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     final percentages = _enteredPercentages;
     if (percentages == null || _enteredTotal != fullShare) return null;
     return percentageShares(amount, percentages);
+  }
+
+  /// Who added and changed this bill, and when, oldest first.
+  List<Widget> _history(ThemeData theme, GroupState s) {
+    final entries = s.historyOf(widget.existing!.id);
+    if (entries.isEmpty) return const [];
+    return [
+      const SizedBox(height: 24),
+      Text('History', style: theme.textTheme.titleSmall),
+      for (final a in entries)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          leading: MemberAvatar(a.author, size: 28),
+          title: Text(describeActivity(a, s)),
+          subtitle: Text(_when(a.timestamp)),
+        ),
+    ];
+  }
+
+  static String _when(int ms) {
+    final t = DateTime.fromMillisecondsSinceEpoch(ms);
+    return '${formatDay(t)}, ${formatTime(t)}';
   }
 
   @override
@@ -186,7 +235,13 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
             ),
             onChanged: (_) => setState(() {}),
           ),
-          const SizedBox(height: 16),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.event_outlined),
+            title: Text(formatDay(_date)),
+            subtitle: const Text('Date of the bill'),
+            onTap: _pickDate,
+          ),
           DropdownButtonFormField<String>(
             initialValue: _payer,
             decoration: const InputDecoration(labelText: 'Paid by'),
@@ -249,6 +304,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                 ),
               ),
             ),
+          if (widget.existing != null) ..._history(theme, s),
         ],
       ),
     );

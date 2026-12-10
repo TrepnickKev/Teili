@@ -1,3 +1,5 @@
+import 'package:material_ui/material_ui.dart' show DateUtils;
+
 /// Formats minor units as e.g. "12.50 EUR".
 String formatMoney(int minor, String currency) {
   final sign = minor < 0 ? '-' : '';
@@ -25,3 +27,35 @@ String formatPercent(int hundredths) {
 /// Parses "50", "33.33" or "12,5" into hundredths of a percent. Null when
 /// invalid.
 int? parsePercent(String text) => parseMoney(text);
+
+const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const _months = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/// "Today", "Yesterday", "Mon, 7 Dec" this year, "Mon, 7 Dec 2025" before.
+String formatDay(DateTime day, {DateTime? now}) {
+  final today = DateUtils.dateOnly(now ?? DateTime.now());
+  final d = DateUtils.dateOnly(day);
+  final diff = today.difference(d).inDays;
+  if (diff == 0) return 'Today';
+  if (diff == 1) return 'Yesterday';
+  final base = '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';
+  return d.year == today.year ? base : '$base ${d.year}';
+}
+
+/// "16:05".
+String formatTime(DateTime t) =>
+    '${t.hour.toString().padLeft(2, '0')}:'
+    '${t.minute.toString().padLeft(2, '0')}';

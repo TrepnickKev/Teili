@@ -61,6 +61,37 @@ class Expense {
   );
 }
 
+/// One dated entry of the group's history.
+class Activity {
+  const Activity({
+    required this.eventId,
+    required this.type,
+    required this.author,
+    required this.timestamp,
+    this.before,
+    this.after,
+    this.relays,
+  });
+
+  final String eventId;
+  final EventType type;
+  final String author;
+
+  /// When it happened, by the clock of the author's phone (ms since epoch).
+  final int timestamp;
+
+  /// The bill before an edit or deletion.
+  final Expense? before;
+
+  /// The bill after it was added or edited.
+  final Expense? after;
+
+  /// For sync mode changes: the relays afterwards (empty = WLAN Only).
+  final List<String>? relays;
+
+  String? get expenseId => after?.id ?? before?.id;
+}
+
 /// The group as it looks after applying every valid event in the shared
 /// total order. Invalid events (non-members, bad references) are skipped
 /// rather than rejected, so all phones skip the same ones.
@@ -79,6 +110,15 @@ class GroupState {
 
   /// Events that were skipped as invalid (useful for debugging).
   final List<GroupEvent> ignored = [];
+
+  /// Everything that happened, oldest first.
+  final List<Activity> history = [];
+
+  /// The history of one bill, oldest first.
+  List<Activity> historyOf(String expenseId) =>
+      history.where((a) => a.expenseId == expenseId).toList();
+
+  Expense? expense(String id) => _expenses[id];
 
   Iterable<Member> get activeMembers => members.values.where((m) => !m.left);
 
@@ -114,9 +154,35 @@ class GroupState {
     final sorted = events.where((e) => e.groupId == groupId).toList()
       ..sort(GroupEvent.compare);
     for (final e in sorted) {
-      if (!s._apply(e)) s.ignored.add(e);
+      if (s._apply(e)) {
+        s._record(e);
+      } else {
+        s.ignored.add(e);
+      }
     }
     return s;
+  }
+
+  // Set by _apply for the bill events, read by _record.
+  Expense? _before;
+  Expense? _after;
+
+  void _record(GroupEvent e) {
+    history.add(
+      Activity(
+        eventId: e.id,
+        type: e.type,
+        author: e.author,
+        timestamp: e.timestamp,
+        before: _before,
+        after: _after,
+        relays: e.type == EventType.groupSettings
+            ? List.unmodifiable(nostrRelays)
+            : null,
+      ),
+    );
+    _before = null;
+    _after = null;
   }
 
   bool _apply(GroupEvent e) {
@@ -185,6 +251,7 @@ class GroupState {
         final exp = _readExpense(id, b, e.author, e.lamport);
         if (exp == null) return false;
         _expenses[id] = exp;
+        _after = exp;
         return true;
       case EventType.expenseEdited:
         final exp = _expenses[b['expenseId']];
@@ -207,11 +274,14 @@ class GroupState {
         );
         if (updated == null) return false;
         _expenses[exp.id] = updated;
+        _before = exp;
+        _after = updated;
         return true;
       case EventType.expenseDeleted:
         final exp = _expenses[b['expenseId']];
         if (exp == null || exp.deleted) return false;
         exp.deleted = true;
+        _before = exp;
         return true;
       case EventType.groupCreated:
       case EventType.memberJoined:

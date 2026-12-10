@@ -1,0 +1,71 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tabkin/core/events.dart';
+import 'package:tabkin/core/group_replica.dart';
+import 'package:tabkin/core/identity.dart';
+import 'package:tabkin/ui/activity_text.dart';
+import 'package:tabkin/ui/format.dart';
+
+void main() {
+  test(
+    'the group history lists every change with its author and date',
+    () async {
+      final alice = await Identity.generate();
+      final bob = await Identity.generate();
+      final a = alice.publicKeyHex;
+      final b = bob.publicKeyHex;
+      final g = await GroupReplica.found(
+        creator: alice,
+        name: 'Trip',
+        creatorName: 'Alice',
+      );
+      await g.append(bob, EventType.memberJoined, {
+        'name': 'Bob',
+        'invitedBy': a,
+      }, minLamport: g.maxLamport + 1);
+      await g.append(alice, EventType.expenseAdded, {
+        'expenseId': 'dinner',
+        'title': 'Dinner',
+        'amount': 4000,
+        'payer': a,
+        'participants': [a, b]..sort(),
+        'date': DateTime(2026, 12, 9, 20).millisecondsSinceEpoch,
+      });
+      await g.append(bob, EventType.expenseEdited, {
+        'expenseId': 'dinner',
+        'amount': 4500,
+        'payer': b,
+        'date': DateTime(2026, 12, 8, 20).millisecondsSinceEpoch,
+      });
+      await g.append(alice, EventType.groupSettings, {'nostrRelays': []});
+      await g.append(alice, EventType.expenseDeleted, {'expenseId': 'dinner'});
+
+      final s = g.state;
+      final lines = [for (final x in s.history) describeActivity(x, s)];
+      expect(lines, [
+        'Alice created the group',
+        'Bob joined, invited by Alice',
+        'Alice added Dinner (40.00 EUR)',
+        'Bob edited Dinner: amount 40.00 to 45.00 EUR, paid by Bob, '
+            'date ${formatDay(DateTime(2026, 12, 8))}',
+        'Alice set sync to WLAN Only',
+        'Alice deleted Dinner (45.00 EUR)',
+      ]);
+      expect(s.history.map((x) => x.author), [a, b, a, b, a, a]);
+      expect(s.history.every((x) => x.timestamp > 0), isTrue);
+      expect(s.historyOf('dinner').map((x) => x.type), [
+        EventType.expenseAdded,
+        EventType.expenseEdited,
+        EventType.expenseDeleted,
+      ]);
+    },
+  );
+
+  test('days are named relative to today', () {
+    final now = DateTime(2026, 12, 10, 16);
+    expect(formatDay(DateTime(2026, 12, 10, 1), now: now), 'Today');
+    expect(formatDay(DateTime(2026, 12, 9, 23), now: now), 'Yesterday');
+    expect(formatDay(DateTime(2026, 12, 7), now: now), 'Mon, 7 Dec');
+    expect(formatDay(DateTime(2025, 3, 1), now: now), 'Sat, 1 Mar 2025');
+    expect(formatTime(DateTime(2026, 1, 1, 9, 5)), '09:05');
+  });
+}

@@ -83,7 +83,10 @@ class BackgroundCheck {
     final show = notify ?? _show;
     final newIds = <String>[];
     for (final g in await (groups ?? GroupStore()).loadAll()) {
-      final relays = g.state.nostrRelays;
+      // A group moved from an old phone has no history here yet: every
+      // entry would look new, so leave it to the app to fill in first.
+      if (g.state.creator == null) continue;
+      final relays = g.relays;
       if (relays.isEmpty) continue;
       try {
         final remote = await relaySync.fetch(g, relays);

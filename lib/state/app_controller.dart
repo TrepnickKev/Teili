@@ -7,9 +7,11 @@ import '../core/events.dart';
 import '../core/group_replica.dart';
 import '../core/group_state.dart';
 import '../core/identity.dart';
+import '../core/identity_move.dart';
 import '../core/invite.dart';
 import '../storage/group_store.dart';
 import '../storage/identity_store.dart';
+import '../storage/settings_store.dart';
 import '../sync/lan_discovery.dart';
 import '../sync/lan_sync.dart';
 import '../sync/nostr_sync.dart';
@@ -172,9 +174,10 @@ class AppController extends ChangeNotifier {
           // That phone is off, asleep or on another network.
         }
       }
-      if (g.state.nostrRelays.isNotEmpty) {
+      final relays = g.relays;
+      if (relays.isNotEmpty) {
         try {
-          final r = await _nostr.sync(g, g.state.nostrRelays);
+          final r = await _nostr.sync(g, relays);
           if (r.received > 0) await _commit(g);
         } catch (_) {
           // Offline, and nothing was merged; next round.
@@ -190,6 +193,68 @@ class AppController extends ChangeNotifier {
     displayName = name.trim();
     await _identityStore.setDisplayName(displayName);
     notifyListeners();
+  }
+
+  /// The identity can only be swapped while this phone holds no group:
+  /// every group's entries are signed by the identity that wrote them.
+  bool get canChangeIdentity => _groups.isEmpty;
+
+  /// Rolls a new identity, and with it a new member id and avatar. Only
+  /// before the first group, see [canChangeIdentity].
+  Future<void> rerollIdentity() async {
+    if (!canChangeIdentity) throw StateError('This phone already has groups');
+    final id = await Identity.generate();
+    await _identityStore.save(id);
+    me = id;
+    notifyListeners();
+  }
+
+  /// Everything a new phone needs to continue as this member.
+  IdentityMove identityMove() => IdentityMove(
+    seed: me.seed,
+    name: displayName,
+    groups: [
+      for (final g in _groups.values)
+        MovedGroup(
+          groupId: g.groupId,
+          groupKey: g.groupKey,
+          relays: g.relays,
+          peerAddresses: g.peerAddresses.take(3).toList(),
+          handledJoinPrompts: g.handledJoinPrompts.toList(),
+        ),
+    ],
+  );
+
+  /// Continues as the member from [move] on this phone. Each group starts
+  /// empty and fills in from the other members' phones and the relays; no
+  /// join is written, because this member already is one.
+  Future<void> restoreIdentity(IdentityMove move) async {
+    if (!canChangeIdentity) throw StateError('This phone already has groups');
+    final id = await Identity.fromSeed(move.seed);
+    await _identityStore.save(id);
+    me = id;
+    if (move.name.trim().isNotEmpty) {
+      displayName = move.name.trim();
+      await _identityStore.setDisplayName(displayName);
+    }
+    final settings = SettingsStore();
+    if (await settings.notificationsEnabled()) {
+      await settings.setNotifications(true, me.publicKeyHex);
+    }
+    for (final m in move.groups) {
+      _deleted.remove(m.groupId);
+      await _commit(
+        GroupReplica(
+          groupId: m.groupId,
+          groupKey: m.groupKey,
+          peerAddresses: m.peerAddresses,
+          handledJoinPrompts: m.handledJoinPrompts,
+          bootstrapRelays: m.relays.where((r) => r.startsWith('wss://')),
+        ),
+      );
+    }
+    notifyListeners();
+    unawaited(syncAllInBackground());
   }
 
   Future<GroupReplica> createGroup(String name, String currency) async {
@@ -434,7 +499,7 @@ class AppController extends ChangeNotifier {
   /// Fetches from and publishes to the group's relays. No-op when the group
   /// has not opted in.
   Future<SyncResult?> syncViaRelays(GroupReplica g) async {
-    final relays = g.state.nostrRelays;
+    final relays = g.relays;
     if (relays.isEmpty) return null;
     final r = await _nostr.sync(g, relays);
     if (r.received > 0) await _commit(g);

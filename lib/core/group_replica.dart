@@ -18,8 +18,10 @@ class GroupReplica {
     Iterable<GroupEvent> events = const [],
     Iterable<String> handledJoinPrompts = const [],
     Iterable<String> peerAddresses = const [],
+    Iterable<String> bootstrapRelays = const [],
   }) : handledJoinPrompts = {...handledJoinPrompts},
-       peerAddresses = [...peerAddresses] {
+       peerAddresses = [...peerAddresses],
+       bootstrapRelays = List.unmodifiable(bootstrapRelays) {
     for (final e in events) {
       _insert(e);
     }
@@ -39,6 +41,15 @@ class GroupReplica {
   final List<String> peerAddresses;
 
   static const maxPeerAddresses = 8;
+
+  /// Relays to fetch the history from while this copy holds none of it yet,
+  /// for example right after moving to a new phone. Local only, never synced.
+  final List<String> bootstrapRelays;
+
+  /// The relays to sync with: the group's own setting once its history is
+  /// here, [bootstrapRelays] until then.
+  List<String> get relays =>
+      state.creator == null ? bootstrapRelays : state.nostrRelays;
 
   /// Remembers [address] as the most recent peer. Returns true if it changed.
   bool rememberPeer(String address) {
@@ -222,6 +233,7 @@ class GroupReplica {
     'events': [for (final e in _events.values) e.toJson()],
     'handledJoinPrompts': handledJoinPrompts.toList(),
     'peerAddresses': peerAddresses,
+    if (bootstrapRelays.isNotEmpty) 'bootstrapRelays': bootstrapRelays,
   };
 
   static GroupReplica fromJson(Map<String, Object?> json) => GroupReplica(
@@ -236,6 +248,9 @@ class GroupReplica {
     ],
     peerAddresses: [
       ...((json['peerAddresses'] as List?) ?? const []).whereType<String>(),
+    ],
+    bootstrapRelays: [
+      ...((json['bootstrapRelays'] as List?) ?? const []).whereType<String>(),
     ],
   );
 }

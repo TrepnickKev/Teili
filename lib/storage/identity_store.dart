@@ -4,7 +4,7 @@ import '../core/bytes.dart';
 import '../core/identity.dart';
 
 /// Keeps the private key seed in the platform keystore. Losing it means
-/// losing this member identity, so a backup/export comes later.
+/// losing this member identity; Settings can move it to a new phone.
 class IdentityStore {
   const IdentityStore([this._storage = const FlutterSecureStorage()]);
   final FlutterSecureStorage _storage;
@@ -19,6 +19,11 @@ class IdentityStore {
     await _storage.write(key: _seedKey, value: toB64Url(id.seed));
     return id;
   }
+
+  /// Replaces the stored identity, for a new avatar at first setup or a
+  /// move from an old phone.
+  Future<void> save(Identity id) =>
+      _storage.write(key: _seedKey, value: toB64Url(id.seed));
 
   Future<String?> displayName() => _storage.read(key: _nameKey);
 

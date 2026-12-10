@@ -10,11 +10,21 @@ class QrShowScreen extends StatelessWidget {
     required this.title,
     required this.data,
     required this.explanation,
+    this.copyLabel = 'Copy as link',
+    this.warning,
+    this.showText = false,
   });
+
+  /// Also prints [data] under the QR code, for typing it over by hand.
+  final bool showText;
 
   final String title;
   final String data;
   final String explanation;
+  final String copyLabel;
+
+  /// Shown in a highlighted box under the explanation.
+  final String? warning;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -29,13 +39,48 @@ class QrShowScreen extends StatelessWidget {
             child: QrImageView(data: data, size: 280),
           ),
         ),
+        if (showText) ...[
+          const SizedBox(height: 16),
+          SelectableText(
+            data,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+          ),
+        ],
         const SizedBox(height: 24),
         Text(explanation, textAlign: TextAlign.center),
+        if (warning != null) ...[
+          const SizedBox(height: 16),
+          Card(
+            color: Theme.of(context).colorScheme.errorContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.warning_amber,
+                    color: Theme.of(context).colorScheme.onErrorContainer,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      warning!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onErrorContainer,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         Center(
           child: OutlinedButton.icon(
             icon: const Icon(Icons.copy),
-            label: const Text('Copy as link'),
+            label: Text(copyLabel),
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: data));
               if (context.mounted) {

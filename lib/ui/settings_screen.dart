@@ -4,6 +4,7 @@ import '../background/background_check.dart';
 import '../state/app_controller.dart';
 import '../storage/settings_store.dart';
 import 'about_screen.dart';
+import 'identity_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.app, this.store});
@@ -76,6 +77,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 : null,
           ),
           const Divider(),
+          ListTile(
+            leading: const Icon(Icons.badge_outlined),
+            title: const Text('Your identity'),
+            subtitle: const Text('Move your avatar and groups to a new phone'),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => IdentityScreen(app: widget.app),
+              ),
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: const Text('About'),

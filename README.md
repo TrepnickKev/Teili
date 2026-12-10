@@ -8,7 +8,13 @@ member deletes it, it is gone.
 
 - **Identity:** an Ed25519 keypair per phone (`lib/core/identity.dart`). The
   public key is the member id and seeds the avatar, drawn with the same
-  `animal_avatar` generator as EmberSpark (`lib/ui/avatar.dart`).
+  `animal_avatar` generator as EmberSpark (`lib/ui/avatar.dart`). At first
+  setup the key can be rolled again until the avatar fits.
+- **Moving to a new phone** (`lib/core/identity_move.dart`): Settings → Your
+  identity shows a code with the key, the name and the group keys, sealed
+  with XChaCha20-Poly1305 under a PBKDF2-SHA256 key from a passphrase. The
+  new phone restores it at first start, and the groups fill in again from
+  the other members and the relays.
 - **Group = signed event log** (`lib/core/events.dart`,
   `lib/core/group_replica.dart`). Events are immutable and signed, and merging is a
   set union, so replicas converge in any sync order. State is a deterministic

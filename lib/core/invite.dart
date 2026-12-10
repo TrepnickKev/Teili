@@ -13,6 +13,7 @@ class Invite {
     required this.inviter,
     required this.lamport,
     this.address,
+    this.relays = const [],
   });
 
   final String groupId;
@@ -29,6 +30,10 @@ class Invite {
   /// Optional `host:port` where the inviter is listening for a first sync.
   final String? address;
 
+  /// Nostr relays the group syncs through, if it opted in. Lets a remote
+  /// invitee fetch the history without meeting anyone.
+  final List<String> relays;
+
   static const scheme = 'peersplit';
 
   String encode() {
@@ -40,6 +45,7 @@ class Invite {
       'i': inviter,
       'l': lamport,
       'a': ?address,
+      if (relays.isNotEmpty) 'r': relays,
     };
     return '$scheme://invite?d=${toB64Url(utf8.encode(jsonEncode(payload)))}';
   }
@@ -61,6 +67,11 @@ class Invite {
         inviter: m['i'] as String,
         lamport: m['l'] as int,
         address: m['a'] as String?,
+        relays: [
+          ...((m['r'] as List?) ?? const []).whereType<String>().where(
+            (r) => r.startsWith('wss://'),
+          ),
+        ],
       );
     } catch (_) {
       return null;

@@ -17,6 +17,9 @@ enum EventType {
   expenseAdded,
   expenseEdited,
   expenseDeleted,
+
+  /// Group-wide settings, e.g. the Nostr relays used for remote sync.
+  groupSettings,
 }
 
 /// One signed entry in a group's log.

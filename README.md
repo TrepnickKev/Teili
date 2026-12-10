@@ -20,7 +20,9 @@ member deletes it, it is gone.
 - **Sync** exchanges version vectors and missing events, encrypted with the
   group key (`lib/sync/sync_session.dart`), over any `FrameChannel`.
   Implemented: TCP on the local network (`lib/sync/lan_sync.dart`).
-  Planned: mDNS discovery, encrypted sync file, opt-in Nostr relay fallback.
+  Opt-in per group: Nostr relays (`lib/sync/nostr_sync.dart`); relays only
+  see ciphertext under a key-derived topic, with a 90-day NIP-40 expiry.
+  Planned: mDNS discovery, encrypted sync file.
 
 ## Develop
 

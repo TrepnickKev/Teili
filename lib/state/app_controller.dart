@@ -8,6 +8,7 @@ import '../core/invite.dart';
 import '../storage/group_store.dart';
 import '../storage/identity_store.dart';
 import '../sync/lan_sync.dart';
+import '../sync/nostr_sync.dart';
 import '../sync/sync_session.dart';
 
 import 'package:cryptography/cryptography.dart';
@@ -19,6 +20,9 @@ class AppController extends ChangeNotifier {
     : _identityStore = identityStore ?? const IdentityStore(),
       _groupStore = groupStore ?? GroupStore();
 
+  final NostrSync _nostr = NostrSync();
+  final Set<String> _relaySyncRunning = {};
+  final Set<String> _relaySyncAgain = {};
   final IdentityStore _identityStore;
   final GroupStore _groupStore;
 
@@ -80,6 +84,7 @@ class AppController extends ChangeNotifier {
       'date': date.millisecondsSinceEpoch,
     });
     await _commit(g);
+    _pushToRelays(g);
   }
 
   Future<void> editExpense(
@@ -92,11 +97,13 @@ class AppController extends ChangeNotifier {
       ...changes,
     });
     await _commit(g);
+    _pushToRelays(g);
   }
 
   Future<void> deleteExpense(GroupReplica g, String expenseId) async {
     await g.append(me, EventType.expenseDeleted, {'expenseId': expenseId});
     await _commit(g);
+    _pushToRelays(g);
   }
 
   /// Removes the group from this phone only. Other members keep their copies;
@@ -133,6 +140,7 @@ class AppController extends ChangeNotifier {
     inviter: me.publicKeyHex,
     lamport: g.maxLamport,
     address: await ensureListening(),
+    relays: g.state.nostrRelays,
   );
 
   /// Joins from a scanned invite and, if the inviter is reachable, pulls the
@@ -153,7 +161,15 @@ class AppController extends ChangeNotifier {
       try {
         result = await syncWith(g, addr.$1, addr.$2);
       } catch (_) {
-        // Not reachable now; the next sync will bring the history.
+        // Not reachable now; try the relays, if the group uses them.
+      }
+    }
+    if (result == null && inv.relays.isNotEmpty) {
+      try {
+        result = await _nostr.sync(g, inv.relays);
+        await _commit(g);
+      } catch (_) {
+        // Offline; the next sync will bring the history.
       }
     }
     return (g, result);
@@ -163,6 +179,38 @@ class AppController extends ChangeNotifier {
     final r = await lanSync(host, port, g);
     await _commit(g);
     return r;
+  }
+
+  /// Turns the opt-in Nostr relay sync on (non-empty [relays]) or off for
+  /// the whole group. The setting itself syncs to every member.
+  Future<void> setNostrRelays(GroupReplica g, List<String> relays) async {
+    await g.append(me, EventType.groupSettings, {'nostrRelays': relays});
+    await _commit(g);
+    _pushToRelays(g);
+  }
+
+  /// Fetches from and publishes to the group's relays. No-op when the group
+  /// has not opted in.
+  Future<SyncResult?> syncViaRelays(GroupReplica g) async {
+    final relays = g.state.nostrRelays;
+    if (relays.isEmpty) return null;
+    if (!_relaySyncRunning.add(g.groupId)) {
+      // A sync is running; run once more afterwards to publish new changes.
+      _relaySyncAgain.add(g.groupId);
+      return null;
+    }
+    try {
+      final r = await _nostr.sync(g, relays);
+      if (r.received > 0) await _commit(g);
+      return r;
+    } finally {
+      _relaySyncRunning.remove(g.groupId);
+      if (_relaySyncAgain.remove(g.groupId)) _pushToRelays(g);
+    }
+  }
+
+  void _pushToRelays(GroupReplica g) {
+    syncViaRelays(g).catchError((Object _) => null);
   }
 
   Future<void> _commit(GroupReplica g) async {

@@ -60,12 +60,17 @@ class HomeScreen extends StatelessWidget {
                                       '${s.expenses.length} bills'
                                 : 'Waiting for the first sync with a member',
                           ),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  GroupScreen(app: app, groupId: g.groupId),
-                            ),
-                          ),
+                          onTap: () {
+                            // Pull remote changes in the background, if the
+                            // group opted in to relay sync.
+                            app.syncViaRelays(g).ignore();
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    GroupScreen(app: app, groupId: g.groupId),
+                              ),
+                            );
+                          },
                         );
                       },
                     ),

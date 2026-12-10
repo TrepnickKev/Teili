@@ -4,6 +4,7 @@ import '../core/group_state.dart';
 import '../core/invite.dart';
 import '../state/app_controller.dart';
 import '../sync/lan_sync.dart';
+import '../sync/nostr_sync.dart';
 import 'add_expense_screen.dart';
 import 'avatar.dart';
 import 'format.dart';
@@ -37,6 +38,7 @@ class GroupScreen extends StatelessWidget {
               PopupMenuButton<String>(
                 onSelected: (v) => switch (v) {
                   'invite' => _invite(context),
+                  'remote' => _remoteSync(context),
                   'delete' => _delete(context),
                   _ => null,
                 },
@@ -45,6 +47,11 @@ class GroupScreen extends StatelessWidget {
                     const PopupMenuItem(
                       value: 'invite',
                       child: Text('Invite someone'),
+                    ),
+                  if (joined)
+                    const PopupMenuItem(
+                      value: 'remote',
+                      child: Text('Remote sync (Nostr)'),
                     ),
                   const PopupMenuItem(
                     value: 'delete',
@@ -131,12 +138,32 @@ class GroupScreen extends StatelessWidget {
               title: const Text('Scan a member\'s sync code'),
               onTap: () => Navigator.pop(context, 'scan'),
             ),
+            if (app.group(groupId)!.state.nostrRelays.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.cloud_sync),
+                title: const Text('Sync via Nostr relays'),
+                onTap: () => Navigator.pop(context, 'relays'),
+              ),
           ],
         ),
       ),
     );
     if (!context.mounted) return;
-    if (choice == 'show') {
+    if (choice == 'relays') {
+      String message;
+      try {
+        final r = await app.syncViaRelays(app.group(groupId)!);
+        message = r == null
+            ? 'A sync is already running'
+            : 'Synced: sent ${r.sent}, received ${r.received}';
+      } catch (e) {
+        message = 'Relay sync failed: $e';
+      }
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
+      }
+    } else if (choice == 'show') {
       final address = await app.ensureListening();
       if (!context.mounted) return;
       if (address == null) {
@@ -183,6 +210,60 @@ class GroupScreen extends StatelessWidget {
             .showSnackBar(SnackBar(content: Text(message)));
       }
     }
+  }
+
+  Future<void> _remoteSync(BuildContext context) async {
+    final g = app.group(groupId)!;
+    var enabled = g.state.nostrRelays.isNotEmpty;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text('Remote sync'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Lets members who are not nearby stay up to date through '
+                'public Nostr relays. Relays only store encrypted entries '
+                'that expire after 90 days; they cannot read them. This '
+                'applies to every member of the group.',
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Use Nostr relays'),
+                value: enabled,
+                onChanged: (v) => setState(() => enabled = v),
+              ),
+              if (enabled)
+                for (final r
+                    in g.state.nostrRelays.isEmpty
+                        ? NostrSync.defaultRelays
+                        : g.state.nostrRelays)
+                  Text(r, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    final current = g.state.nostrRelays;
+    if (enabled == current.isNotEmpty) return;
+    await app.setNostrRelays(
+      g,
+      enabled ? List.of(NostrSync.defaultRelays) : const [],
+    );
   }
 
   Future<void> _delete(BuildContext context) async {

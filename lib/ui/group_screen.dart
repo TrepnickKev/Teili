@@ -7,6 +7,7 @@ import '../sync/lan_sync.dart';
 import '../sync/nostr_sync.dart';
 import 'add_expense_screen.dart';
 import 'avatar.dart';
+import 'earlier_bills_dialog.dart';
 import 'format.dart';
 import 'qr_scan_screen.dart';
 import 'qr_show_screen.dart';
@@ -16,6 +17,26 @@ class GroupScreen extends StatelessWidget {
   final AppController app;
   final String groupId;
 
+  /// Members a "share earlier bills?" dialog is currently open for.
+  static final Set<String> _asking = {};
+
+  /// Asks the inviter about newcomers once their join has synced in.
+  void _maybeAskAboutNewcomers(BuildContext context) {
+    final g = app.group(groupId);
+    if (g == null || !context.mounted) return;
+    for (final m in app.pendingJoinPrompts(g)) {
+      if (!_asking.add(m.id)) continue;
+      showEarlierBillsDialog(
+        context,
+        app,
+        groupId,
+        m.id,
+        justJoined: true,
+      ).whenComplete(() => _asking.remove(m.id));
+      return; // one dialog at a time; the next shows after this one
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: app,
@@ -24,6 +45,11 @@ class GroupScreen extends StatelessWidget {
       if (g == null) return const Scaffold(body: SizedBox());
       final s = g.state;
       final joined = s.isActiveMember(app.me.publicKeyHex);
+      if (joined && _asking.isEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _maybeAskAboutNewcomers(context),
+        );
+      }
       return DefaultTabController(
         length: 3,
         child: Scaffold(
@@ -83,7 +109,7 @@ class GroupScreen extends StatelessWidget {
                   children: [
                     _Bills(app: app, groupId: groupId, state: s),
                     _Balances(state: s),
-                    _Members(state: s, me: app.me.publicKeyHex),
+                    _Members(app: app, groupId: groupId, state: s),
                   ],
                 ),
           floatingActionButton: joined
@@ -394,21 +420,37 @@ class _Balances extends StatelessWidget {
 }
 
 class _Members extends StatelessWidget {
-  const _Members({required this.state, required this.me});
+  const _Members({
+    required this.app,
+    required this.groupId,
+    required this.state,
+  });
+  final AppController app;
+  final String groupId;
   final GroupState state;
-  final String me;
 
   @override
-  Widget build(BuildContext context) => ListView(
-    children: [
-      for (final m in state.members.values)
-        ListTile(
-          leading: MemberAvatar(m.id),
-          title: Text(m.id == me ? '${m.name} (you)' : m.name),
-          subtitle: Text(
-            '${m.left ? 'Left · ' : ''}ID ${m.id.substring(0, 12)}…',
+  Widget build(BuildContext context) {
+    final me = app.me.publicKeyHex;
+    return ListView(
+      children: [
+        for (final m in state.members.values)
+          ListTile(
+            leading: MemberAvatar(m.id),
+            title: Text(m.id == me ? '${m.name} (you)' : m.name),
+            subtitle: Text(
+              '${m.left ? 'Left · ' : ''}ID ${m.id.substring(0, 12)}…',
+            ),
+            trailing: state.earlierBillsWithout(m.id).isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'Add to earlier bills',
+                    icon: const Icon(Icons.playlist_add),
+                    onPressed: () =>
+                        showEarlierBillsDialog(context, app, groupId, m.id),
+                  ),
           ),
-        ),
-    ],
-  );
+      ],
+    );
+  }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../core/bytes.dart';
 import '../core/events.dart';
 import '../core/group_replica.dart';
+import '../core/group_state.dart';
 import '../core/identity.dart';
 import '../core/invite.dart';
 import '../storage/group_store.dart';
@@ -104,6 +105,47 @@ class AppController extends ChangeNotifier {
     await g.append(me, EventType.expenseDeleted, {'expenseId': expenseId});
     await _commit(g);
     _pushToRelays(g);
+  }
+
+  /// Members I invited who joined after some bills were added and whom I
+  /// have not yet been asked about on this phone.
+  List<Member> pendingJoinPrompts(GroupReplica g) {
+    final s = g.state;
+    return [
+      for (final m in s.activeMembers)
+        if (m.invitedBy == me.publicKeyHex &&
+            !g.handledJoinPrompts.contains('${m.id}@${m.joinLamport}') &&
+            s.earlierBillsWithout(m.id).isNotEmpty)
+          m,
+    ];
+  }
+
+  /// Adds [memberId] to the given earlier bills (re-splitting them) and
+  /// records that this phone has handled the question for this join.
+  Future<void> includeInEarlierBills(
+    GroupReplica g,
+    String memberId,
+    Iterable<String> expenseIds,
+  ) async {
+    final s = g.state;
+    final byId = {for (final e in s.expenses) e.id: e};
+    for (final id in expenseIds) {
+      final e = byId[id];
+      if (e == null || e.participants.contains(memberId)) continue;
+      await g.append(me, EventType.expenseEdited, {
+        'expenseId': id,
+        'participants': [...e.participants, memberId]..sort(),
+      });
+    }
+    await markJoinPromptHandled(g, memberId);
+    _pushToRelays(g);
+  }
+
+  Future<void> markJoinPromptHandled(GroupReplica g, String memberId) async {
+    final m = g.state.members[memberId];
+    if (m == null) return;
+    g.handledJoinPrompts.add('${m.id}@${m.joinLamport}');
+    await _commit(g);
   }
 
   /// Removes the group from this phone only. Other members keep their copies;

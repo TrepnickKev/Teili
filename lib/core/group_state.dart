@@ -2,10 +2,22 @@ import 'events.dart';
 import 'split.dart';
 
 class Member {
-  Member({required this.id, required this.name, required this.joinedAt});
+  Member({
+    required this.id,
+    required this.name,
+    required this.joinedAt,
+    this.invitedBy,
+    this.joinLamport = 0,
+  });
   final String id;
   String name;
   final int joinedAt;
+
+  /// Who invited this member (null for the group's creator).
+  String? invitedBy;
+
+  /// Lamport time of the (latest) join; bills added before it are "earlier".
+  int joinLamport;
   bool left = false;
 }
 
@@ -18,8 +30,12 @@ class Expense {
     required this.participants,
     required this.date,
     required this.createdBy,
+    this.addedLamport = 0,
   });
   final String id;
+
+  /// Lamport time at which the bill was first added.
+  final int addedLamport;
   String title;
 
   /// Minor units of the group currency.
@@ -63,6 +79,19 @@ class GroupState {
 
   bool isActiveMember(String id) => members[id]?.left == false;
 
+  /// Bills added before [memberId] joined that do not include them yet.
+  List<Expense> earlierBillsWithout(String memberId) {
+    final m = members[memberId];
+    if (m == null || m.left) return const [];
+    return expenses
+        .where(
+          (e) =>
+              e.addedLamport < m.joinLamport &&
+              !e.participants.contains(memberId),
+        )
+        .toList();
+  }
+
   Map<String, int> get balances =>
       netBalances(expenses.map((e) => e.splitInput), members: members.keys);
 
@@ -100,12 +129,16 @@ class GroupState {
         if (existing != null) {
           existing
             ..left = false
-            ..name = b['name'] as String? ?? existing.name;
+            ..name = b['name'] as String? ?? existing.name
+            ..invitedBy = inviter
+            ..joinLamport = e.lamport;
         } else {
           members[e.author] = Member(
             id: e.author,
             name: b['name'] as String? ?? '',
             joinedAt: e.timestamp,
+            invitedBy: inviter,
+            joinLamport: e.lamport,
           );
         }
         return true;
@@ -137,21 +170,26 @@ class GroupState {
       case EventType.expenseAdded:
         final id = b['expenseId'] as String?;
         if (id == null || _expenses.containsKey(id)) return false;
-        final exp = _readExpense(id, b, e.author);
+        final exp = _readExpense(id, b, e.author, e.lamport);
         if (exp == null) return false;
         _expenses[id] = exp;
         return true;
       case EventType.expenseEdited:
         final exp = _expenses[b['expenseId']];
         if (exp == null || exp.deleted) return false;
-        final updated = _readExpense(exp.id, {
-          'title': exp.title,
-          'amount': exp.amount,
-          'payer': exp.payer,
-          'participants': exp.participants,
-          'date': exp.date,
-          ...b,
-        }, exp.createdBy);
+        final updated = _readExpense(
+          exp.id,
+          {
+            'title': exp.title,
+            'amount': exp.amount,
+            'payer': exp.payer,
+            'participants': exp.participants,
+            'date': exp.date,
+            ...b,
+          },
+          exp.createdBy,
+          exp.addedLamport,
+        );
         if (updated == null) return false;
         _expenses[exp.id] = updated;
         return true;
@@ -166,7 +204,12 @@ class GroupState {
     }
   }
 
-  Expense? _readExpense(String id, Map<String, Object?> b, String createdBy) {
+  Expense? _readExpense(
+    String id,
+    Map<String, Object?> b,
+    String createdBy,
+    int addedLamport,
+  ) {
     final amount = b['amount'];
     final payer = b['payer'];
     final participants = (b['participants'] as List?)?.whereType<String>();
@@ -182,6 +225,7 @@ class GroupState {
       participants: participants.toSet().toList()..sort(),
       date: b['date'] as int? ?? 0,
       createdBy: createdBy,
+      addedLamport: addedLamport,
     );
   }
 }

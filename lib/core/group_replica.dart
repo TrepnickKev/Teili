@@ -16,7 +16,8 @@ class GroupReplica {
     required this.groupId,
     required this.groupKey,
     Iterable<GroupEvent> events = const [],
-  }) {
+    Iterable<String> handledJoinPrompts = const [],
+  }) : handledJoinPrompts = {...handledJoinPrompts} {
     for (final e in events) {
       _insert(e);
     }
@@ -26,6 +27,10 @@ class GroupReplica {
 
   /// 32-byte key that encrypts all sync traffic for this group.
   final List<int> groupKey;
+
+  /// Members this phone already asked "include in earlier bills?" about.
+  /// Local only, never synced.
+  final Set<String> handledJoinPrompts;
   final Map<String, GroupEvent> _events = {};
   final Map<String, Map<int, GroupEvent>> _byAuthor = {};
   GroupState? _state;
@@ -125,6 +130,7 @@ class GroupReplica {
     'groupId': groupId,
     'key': toB64Url(groupKey),
     'events': [for (final e in _events.values) e.toJson()],
+    'handledJoinPrompts': handledJoinPrompts.toList(),
   };
 
   static GroupReplica fromJson(Map<String, Object?> json) => GroupReplica(
@@ -133,5 +139,9 @@ class GroupReplica {
     events: (json['events'] as List)
         .map(GroupEvent.tryFromJson)
         .whereType<GroupEvent>(),
+    handledJoinPrompts: [
+      ...((json['handledJoinPrompts'] as List?) ?? const [])
+          .whereType<String>(),
+    ],
   );
 }

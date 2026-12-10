@@ -72,7 +72,7 @@ class GroupState {
   String name = '';
   String currency = 'EUR';
 
-  /// Relays for the opt-in remote sync; empty means local sync only.
+  /// Relays for Nostr Relay sync; empty means WLAN Only.
   List<String> nostrRelays = const [];
   final Map<String, Member> members = {};
   final Map<String, Expense> _expenses = {};

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/invite.dart';
 import '../state/app_controller.dart';
 import 'avatar.dart';
+import 'settings_screen.dart';
 import 'group_screen.dart';
 import 'paste_code_dialog.dart';
 import 'qr_scan_screen.dart';
@@ -24,6 +25,15 @@ class HomeScreen extends StatelessWidget {
               tooltip: 'Join a group',
               icon: const Icon(Icons.qr_code_scanner),
               onPressed: () => _join(context),
+            ),
+            IconButton(
+              tooltip: 'Settings',
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SettingsScreen(app: app),
+                ),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.only(right: 12),

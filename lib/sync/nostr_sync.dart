@@ -66,6 +66,40 @@ class NostrSync {
     return SyncResult(sent: sent, received: received);
   }
 
+  /// Fetches the group's entries from [relays] without merging or publishing
+  /// anything. Used by the background check while the app is closed. Relays
+  /// that fail are skipped; throws only if none answers.
+  Future<List<GroupEvent>> fetch(
+    GroupReplica replica,
+    List<String> relays,
+  ) async {
+    final topic = await topicFor(replica.groupKey);
+    final byId = <String, GroupEvent>{};
+    Object? lastError;
+    var anyOk = false;
+    for (final url in relays) {
+      try {
+        final ws = await _connect(url).timeout(timeout);
+        final messages = StreamIterator(ws.map((m) => jsonDecode(m as String)));
+        try {
+          for (final e in await _fetch(ws, messages, replica.groupKey, topic)) {
+            byId[e.id] = e;
+          }
+          anyOk = true;
+        } finally {
+          await messages.cancel();
+          await ws.close();
+        }
+      } catch (e) {
+        lastError = e;
+      }
+    }
+    if (!anyOk && relays.isNotEmpty) {
+      throw SyncException('No relay reachable: $lastError');
+    }
+    return byId.values.toList();
+  }
+
   /// Tag that lets members find their group's entries without revealing
   /// the group id. Only holders of the group key can compute it.
   static Future<String> topicFor(List<int> groupKey) async {
@@ -85,28 +119,7 @@ class NostrSync {
     final messages = StreamIterator(ws.map((m) => jsonDecode(m as String)));
     try {
       // 1. Fetch everything the relay holds for this group.
-      final subId = toHex(SecretKeyData.random(length: 8).bytes);
-      ws.add(
-        jsonEncode([
-          'REQ',
-          subId,
-          {
-            'kinds': [kind],
-            '#t': [topic],
-          },
-        ]),
-      );
-      final remote = <GroupEvent>[];
-      while (await messages.moveNext().timeout(timeout)) {
-        final m = messages.current;
-        if (m is! List || m.length < 2 || m[1] != subId) continue;
-        if (m[0] == 'EOSE' || m[0] == 'CLOSED') break;
-        if (m[0] == 'EVENT' && m.length >= 3) {
-          final e = await _open(replica.groupKey, m[2]);
-          if (e != null) remote.add(e);
-        }
-      }
-      ws.add(jsonEncode(['CLOSE', subId]));
+      final remote = await _fetch(ws, messages, replica.groupKey, topic);
       final received = await replica.merge(remote);
 
       // 2. Publish what the relay does not have yet.
@@ -132,6 +145,38 @@ class NostrSync {
       await messages.cancel();
       await ws.close();
     }
+  }
+
+  /// Asks the relay for every entry under [topic] and decrypts them.
+  Future<List<GroupEvent>> _fetch(
+    WebSocket ws,
+    StreamIterator<Object?> messages,
+    List<int> groupKey,
+    String topic,
+  ) async {
+    final subId = toHex(SecretKeyData.random(length: 8).bytes);
+    ws.add(
+      jsonEncode([
+        'REQ',
+        subId,
+        {
+          'kinds': [kind],
+          '#t': [topic],
+        },
+      ]),
+    );
+    final remote = <GroupEvent>[];
+    while (await messages.moveNext().timeout(timeout)) {
+      final m = messages.current;
+      if (m is! List || m.length < 2 || m[1] != subId) continue;
+      if (m[0] == 'EOSE' || m[0] == 'CLOSED') break;
+      if (m[0] == 'EVENT' && m.length >= 3) {
+        final e = await _open(groupKey, m[2]);
+        if (e != null) remote.add(e);
+      }
+    }
+    ws.add(jsonEncode(['CLOSE', subId]));
+    return remote;
   }
 
   Future<Map<String, Object?>> _wrap(

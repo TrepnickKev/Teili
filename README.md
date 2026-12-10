@@ -23,9 +23,14 @@ member deletes it, it is gone.
   Phones on the same Wi-Fi find each other via mDNS (`_tabkin._tcp`,
   `lib/sync/lan_discovery.dart`). The announcement holds only a random name
   and the port.
-  Nostr relays (`lib/sync/nostr_sync.dart`) are on by default for new groups
-  and can be turned off per group. Relays only see ciphertext under a
-  key-derived topic, with a 90-day NIP-40 expiry.
+  Each group's sync mode is either "Nostr Relay" (default for new groups) or
+  "WLAN Only". Nostr relays (`lib/sync/nostr_sync.dart`) only see ciphertext
+  under a key-derived topic, with a 90-day NIP-40 expiry.
+- **Notifications** while the app is closed (Android, opt-in in Settings,
+  `lib/background/`). Relays cannot push and there is no Tabkin server, so
+  WorkManager runs a check about every 15 minutes: it fetches new entries
+  from the relays, shows a notification for changes by other members and
+  saves nothing. Groups set to WLAN Only are not checked.
   While the app is open, each group syncs every 30 seconds, when the app comes
   back to the foreground and right after a change. It syncs with members'
   phones it has met before, with Tabkin phones found on the Wi-Fi and with
@@ -45,6 +50,9 @@ Native Android libraries pulled in by plugins, all open source:
 | flutter_secure_storage | Google Tink | Apache-2.0 |
 | image_picker (via flutter_zxing) | AndroidX | Apache-2.0 |
 | bonsoir (Wi-Fi discovery) | none, uses Android's NsdManager | MIT |
+| workmanager (background check) | AndroidX WorkManager | Apache-2.0 |
+| flutter_local_notifications | AndroidX Core, Gson | Apache-2.0 |
+| package_info_plus (About) | none | BSD-3-Clause |
 | path_provider | none (JNI) | BSD-3-Clause |
 
 QR scanning uses zxing-cpp, because the more common `mobile_scanner` needs

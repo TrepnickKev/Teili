@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'background/background_check.dart';
 import 'state/app_controller.dart';
 import 'ui/avatar.dart';
 import 'ui/home_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  BackgroundCheck.initialize().ignore();
   final app = AppController()..init();
   runApp(TabkinApp(app: app));
 }

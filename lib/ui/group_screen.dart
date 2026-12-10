@@ -78,7 +78,7 @@ class GroupScreen extends StatelessWidget {
                   if (joined)
                     const PopupMenuItem(
                       value: 'remote',
-                      child: Text('Remote sync (Nostr)'),
+                      child: Text('Sync mode'),
                     ),
                   const PopupMenuItem(
                     value: 'delete',
@@ -255,55 +255,78 @@ class GroupScreen extends StatelessWidget {
 
   Future<void> _remoteSync(BuildContext context) async {
     final g = app.group(groupId)!;
-    var enabled = g.state.nostrRelays.isNotEmpty;
+    var useRelays = g.state.nostrRelays.isNotEmpty;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
-          title: const Text('Remote sync'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Lets members who are not nearby stay up to date through '
-                'public Nostr relays. Relays only store encrypted entries '
-                'that expire after 90 days, and they cannot read them. The '
-                'setting changes for every member of the group.',
+        builder: (context, setState) {
+          final small = Theme.of(context).textTheme.bodySmall;
+          return AlertDialog(
+            title: const Text('Sync mode'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: true, label: Text('Nostr Relay')),
+                      ButtonSegment(value: false, label: Text('WLAN Only')),
+                    ],
+                    selected: {useRelays},
+                    onSelectionChanged: (v) =>
+                        setState(() => useRelays = v.first),
+                  ),
+                  const SizedBox(height: 16),
+                  if (useRelays) ...[
+                    const Text(
+                      'Members stay up to date wherever they are. Public '
+                      'Nostr relays pass the changes on. They only store '
+                      'encrypted entries that expire after 90 days, and they '
+                      'cannot read them.',
+                    ),
+                    const SizedBox(height: 8),
+                    for (final r
+                        in g.state.nostrRelays.isEmpty
+                            ? NostrSync.defaultRelays
+                            : g.state.nostrRelays)
+                      Text(r, style: small),
+                  ] else
+                    const Text(
+                      'Nothing leaves your Wi-Fi, but phones only sync when '
+                      'two members have Tabkin open on the same network at '
+                      'the same time. Bills added on the go show up later, '
+                      'new members see nothing until they meet someone from '
+                      'the group, and there are no notifications while the '
+                      'app is closed.',
+                    ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'This changes the setting for every member of the group.',
+                    style: small,
+                  ),
+                ],
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Use Nostr relays'),
-                value: enabled,
-                onChanged: (v) => setState(() => enabled = v),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel'),
               ),
-              if (enabled)
-                for (final r
-                    in g.state.nostrRelays.isEmpty
-                        ? NostrSync.defaultRelays
-                        : g.state.nostrRelays)
-                  Text(r, style: Theme.of(context).textTheme.bodySmall),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Save'),
+              ),
             ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Save'),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
     if (ok != true) return;
-    final current = g.state.nostrRelays;
-    if (enabled == current.isNotEmpty) return;
+    if (useRelays == g.state.nostrRelays.isNotEmpty) return;
     await app.setNostrRelays(
       g,
-      enabled ? List.of(NostrSync.defaultRelays) : const [],
+      useRelays ? List.of(NostrSync.defaultRelays) : const [],
     );
   }
 

@@ -23,6 +23,9 @@ dependencies:
       url: https://github.com/TrepnickKev/Animal-Avatar-Generator.git
       ref: v0.2.6
   bonsoir: ^7.1.6
+  workmanager: ^0.10.10
+  flutter_local_notifications: ^23.0.4
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:

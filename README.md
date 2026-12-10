@@ -1,4 +1,4 @@
-# PeerSplit (working name)
+# Tabkin
 
 Split bills with friends and family, Splitwise-style, without servers.
 A group lives only on its members' phones and syncs peer-to-peer; once every

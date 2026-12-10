@@ -1,12 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:bip340/bip340.dart' as schnorr;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:peer_split/core/events.dart';
-import 'package:peer_split/core/group_replica.dart';
-import 'package:peer_split/core/identity.dart';
-import 'package:peer_split/core/invite.dart';
-import 'package:peer_split/sync/nostr_sync.dart';
+import 'package:tabkin/core/events.dart';
+import 'package:tabkin/core/group_replica.dart';
+import 'package:tabkin/core/identity.dart';
+import 'package:tabkin/core/invite.dart';
+import 'package:tabkin/sync/nostr_sync.dart';
 
 /// Minimal in-process Nostr relay: stores events, answers REQ by kind and
 /// #t tag, checks ids and signatures like a real relay would.

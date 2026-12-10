@@ -17,7 +17,7 @@ class HomeScreen extends StatelessWidget {
       final groups = app.groups;
       return Scaffold(
         appBar: AppBar(
-          title: const Text('PeerSplit'),
+          title: const Text('Tabkin'),
           actions: [
             IconButton(
               tooltip: 'Join a group',
@@ -144,7 +144,7 @@ class HomeScreen extends StatelessWidget {
     final invite = Invite.tryDecode(text);
     if (invite == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('That is not a PeerSplit invite')),
+        const SnackBar(content: Text('That is not a Tabkin invite')),
       );
       return;
     }

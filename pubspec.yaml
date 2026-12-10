@@ -1,4 +1,4 @@
-name: peer_split
+name: tabkin
 description: Split bills with friends and family. Groups live only on members' phones and sync peer-to-peer.
 publish_to: 'none'
 version: 0.1.0+1

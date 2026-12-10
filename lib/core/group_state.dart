@@ -46,6 +46,9 @@ class GroupState {
   String? creator;
   String name = '';
   String currency = 'EUR';
+
+  /// Relays for the opt-in remote sync; empty means local sync only.
+  List<String> nostrRelays = const [];
   final Map<String, Member> members = {};
   final Map<String, Expense> _expenses = {};
 
@@ -115,6 +118,15 @@ class GroupState {
     switch (e.type) {
       case EventType.groupRenamed:
         name = b['name'] as String? ?? name;
+        return true;
+      case EventType.groupSettings:
+        final relays = b['nostrRelays'];
+        if (relays is List) {
+          nostrRelays = relays
+              .whereType<String>()
+              .where((r) => r.startsWith('wss://'))
+              .toList();
+        }
         return true;
       case EventType.memberRenamed:
         members[e.author]!.name = b['name'] as String? ?? '';

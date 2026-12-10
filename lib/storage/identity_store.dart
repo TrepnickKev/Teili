@@ -1,0 +1,27 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../core/bytes.dart';
+import '../core/identity.dart';
+
+/// Keeps the private key seed in the platform keystore. Losing it means
+/// losing this member identity, so a backup/export comes later.
+class IdentityStore {
+  const IdentityStore([this._storage = const FlutterSecureStorage()]);
+  final FlutterSecureStorage _storage;
+
+  static const _seedKey = 'identity_seed_v1';
+  static const _nameKey = 'display_name';
+
+  Future<Identity> loadOrCreate() async {
+    final stored = await _storage.read(key: _seedKey);
+    if (stored != null) return Identity.fromSeed(fromB64Url(stored));
+    final id = await Identity.generate();
+    await _storage.write(key: _seedKey, value: toB64Url(id.seed));
+    return id;
+  }
+
+  Future<String?> displayName() => _storage.read(key: _nameKey);
+
+  Future<void> setDisplayName(String name) =>
+      _storage.write(key: _nameKey, value: name);
+}

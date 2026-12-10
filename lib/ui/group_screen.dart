@@ -1,0 +1,333 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../core/group_state.dart';
+import '../core/invite.dart';
+import '../state/app_controller.dart';
+import '../sync/lan_sync.dart';
+import 'add_expense_screen.dart';
+import 'avatar.dart';
+import 'format.dart';
+import 'qr_scan_screen.dart';
+import 'qr_show_screen.dart';
+
+class GroupScreen extends StatelessWidget {
+  const GroupScreen({super.key, required this.app, required this.groupId});
+  final AppController app;
+  final String groupId;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: app,
+    builder: (context, _) {
+      final g = app.group(groupId);
+      if (g == null) return const Scaffold(body: SizedBox());
+      final s = g.state;
+      final joined = s.isActiveMember(app.me.publicKeyHex);
+      return DefaultTabController(
+        length: 3,
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(s.name.isEmpty ? 'Joining…' : s.name),
+            actions: [
+              IconButton(
+                tooltip: 'Sync with a nearby member',
+                icon: const Icon(Icons.sync),
+                onPressed: () => _syncMenu(context),
+              ),
+              PopupMenuButton<String>(
+                onSelected: (v) => switch (v) {
+                  'invite' => _invite(context),
+                  'delete' => _delete(context),
+                  _ => null,
+                },
+                itemBuilder: (_) => [
+                  if (joined)
+                    const PopupMenuItem(
+                      value: 'invite',
+                      child: Text('Invite someone'),
+                    ),
+                  const PopupMenuItem(
+                    value: 'delete',
+                    child: Text('Delete from this phone'),
+                  ),
+                ],
+              ),
+            ],
+            bottom: const TabBar(
+              tabs: [
+                Tab(text: 'Bills'),
+                Tab(text: 'Balances'),
+                Tab(text: 'Members'),
+              ],
+            ),
+          ),
+          body: !joined
+              ? const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Text(
+                      'You are in once you have synced with a member.\n'
+                      'Tap the sync button and scan their sync code.',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                )
+              : TabBarView(
+                  children: [
+                    _Bills(app: app, groupId: groupId, state: s),
+                    _Balances(state: s),
+                    _Members(state: s, me: app.me.publicKeyHex),
+                  ],
+                ),
+          floatingActionButton: joined
+              ? FloatingActionButton(
+                  tooltip: 'Add bill',
+                  child: const Icon(Icons.add),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          AddExpenseScreen(app: app, groupId: groupId),
+                    ),
+                  ),
+                )
+              : null,
+        ),
+      );
+    },
+  );
+
+  Future<void> _invite(BuildContext context) async {
+    final g = app.group(groupId)!;
+    final invite = await app.createInvite(g);
+    if (!context.mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => QrShowScreen(
+          title: 'Invite to ${g.state.name}',
+          data: invite.encode(),
+          explanation:
+              'Let the new member scan this in PeerSplit. Anyone with this '
+              'code can join, so only share it with people you invite.\n\n'
+              'Stay on the same Wi-Fi so their phone can fetch all bills now.',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _syncMenu(BuildContext context) async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.qr_code),
+              title: const Text('Show my sync code'),
+              onTap: () => Navigator.pop(context, 'show'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.qr_code_scanner),
+              title: const Text('Scan a member\'s sync code'),
+              onTap: () => Navigator.pop(context, 'scan'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!context.mounted) return;
+    if (choice == 'show') {
+      final address = await app.ensureListening();
+      if (!context.mounted) return;
+      if (address == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Connect to Wi-Fi to sync nearby')),
+        );
+        return;
+      }
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => QrShowScreen(
+            title: 'Sync code',
+            data: SyncOffer(groupId: groupId, address: address).encode(),
+            explanation:
+                'Another member on the same Wi-Fi scans this to exchange '
+                'all new bills both ways.',
+          ),
+        ),
+      );
+    } else if (choice == 'scan') {
+      final text = await Navigator.of(context).push<String>(
+        MaterialPageRoute(
+          builder: (_) => const QrScanScreen(title: 'Scan sync code'),
+        ),
+      );
+      if (text == null || !context.mounted) return;
+      final offer = SyncOffer.tryDecode(text);
+      final addr = offer == null ? null : parseAddress(offer.address);
+      if (offer?.groupId != groupId || addr == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('That code is not for this group')),
+        );
+        return;
+      }
+      String message;
+      try {
+        final r = await app.syncWith(app.group(groupId)!, addr.$1, addr.$2);
+        message = 'Synced: sent ${r.sent}, received ${r.received}';
+      } catch (e) {
+        message = 'Sync failed: $e';
+      }
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
+      }
+    }
+  }
+
+  Future<void> _delete(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete from this phone?'),
+        content: const Text(
+          'The group and all its bills are removed from this phone. Other '
+          'members keep their copies. Once everyone deletes it, it is gone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    Navigator.of(context).pop();
+    await app.deleteGroupLocally(groupId);
+  }
+}
+
+class _Bills extends StatelessWidget {
+  const _Bills({required this.app, required this.groupId, required this.state});
+  final AppController app;
+  final String groupId;
+  final GroupState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final bills = state.expenses;
+    if (bills.isEmpty) {
+      return const Center(child: Text('No bills yet. Tap + to add one.'));
+    }
+    return ListView(
+      children: [
+        for (final e in bills)
+          ListTile(
+            leading: MemberAvatar(e.payer),
+            title: Text(e.title),
+            subtitle: Text(
+              'Paid by ${state.members[e.payer]?.name ?? '?'} · '
+              'split ${e.participants.length} ways',
+            ),
+            trailing: Text(formatMoney(e.amount, state.currency)),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    AddExpenseScreen(app: app, groupId: groupId, existing: e),
+              ),
+            ),
+            onLongPress: () async {
+              final ok = await showDialog<bool>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text('Delete "${e.title}"?'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text('Cancel'),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: const Text('Delete'),
+                    ),
+                  ],
+                ),
+              );
+              if (ok == true) {
+                await app.deleteExpense(app.group(groupId)!, e.id);
+              }
+            },
+          ),
+      ],
+    );
+  }
+}
+
+class _Balances extends StatelessWidget {
+  const _Balances({required this.state});
+  final GroupState state;
+
+  @override
+  Widget build(BuildContext context) {
+    String name(String id) => state.members[id]?.name ?? '?';
+    final transfers = state.suggestedTransfers;
+    return ListView(
+      children: [
+        for (final e in state.balances.entries)
+          ListTile(
+            leading: MemberAvatar(e.key),
+            title: Text(name(e.key)),
+            trailing: Text(
+              formatMoney(e.value, state.currency),
+              style: TextStyle(
+                color: e.value < 0
+                    ? Colors.red
+                    : e.value > 0
+                    ? Colors.green
+                    : null,
+              ),
+            ),
+          ),
+        const Divider(),
+        ListTile(
+          title: Text(
+            transfers.isEmpty ? 'All settled up' : 'To settle up',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+        ),
+        for (final t in transfers)
+          ListTile(
+            dense: true,
+            leading: MemberAvatar(t.from, size: 28),
+            title: Text('${name(t.from)} pays ${name(t.to)}'),
+            trailing: Text(formatMoney(t.amount, state.currency)),
+          ),
+      ],
+    );
+  }
+}
+
+class _Members extends StatelessWidget {
+  const _Members({required this.state, required this.me});
+  final GroupState state;
+  final String me;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    children: [
+      for (final m in state.members.values)
+        ListTile(
+          leading: MemberAvatar(m.id),
+          title: Text(m.id == me ? '${m.name} (you)' : m.name),
+          subtitle: Text(
+            '${m.left ? 'Left · ' : ''}ID ${m.id.substring(0, 12)}…',
+          ),
+        ),
+    ],
+  );
+}

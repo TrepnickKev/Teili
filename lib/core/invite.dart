@@ -1,0 +1,93 @@
+import 'dart:convert';
+
+import 'bytes.dart';
+
+/// Everything a new member needs to join, carried in a QR code or link:
+/// `peersplit://invite?d=<base64url json>`. Whoever holds it can join, so it
+/// should only be shown to the people being invited.
+class Invite {
+  const Invite({
+    required this.groupId,
+    required this.groupName,
+    required this.groupKey,
+    required this.inviter,
+    required this.lamport,
+    this.address,
+  });
+
+  final String groupId;
+  final String groupName;
+  final List<int> groupKey;
+
+  /// Inviter's public key; the joiner's MemberJoined event references it.
+  final String inviter;
+
+  /// Inviter's clock when the invite was made, so the join sorts after the
+  /// inviter's own membership.
+  final int lamport;
+
+  /// Optional `host:port` where the inviter is listening for a first sync.
+  final String? address;
+
+  static const scheme = 'peersplit';
+
+  String encode() {
+    final payload = {
+      'v': 1,
+      'g': groupId,
+      'n': groupName,
+      'k': toB64Url(groupKey),
+      'i': inviter,
+      'l': lamport,
+      'a': ?address,
+    };
+    return '$scheme://invite?d=${toB64Url(utf8.encode(jsonEncode(payload)))}';
+  }
+
+  static Invite? tryDecode(String text) {
+    try {
+      final uri = Uri.parse(text.trim());
+      if (uri.scheme != scheme || uri.host != 'invite') return null;
+      final m = jsonDecode(
+        utf8.decode(fromB64Url(uri.queryParameters['d']!)),
+      ) as Map<String, Object?>;
+      if (m['v'] != 1) return null;
+      final key = fromB64Url(m['k'] as String);
+      if (key.length != 32) return null;
+      return Invite(
+        groupId: m['g'] as String,
+        groupName: m['n'] as String,
+        groupKey: key,
+        inviter: m['i'] as String,
+        lamport: m['l'] as int,
+        address: m['a'] as String?,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+/// A "sync with me" code an existing member shows: `peersplit://sync?g=..&a=host:port`.
+class SyncOffer {
+  const SyncOffer({required this.groupId, required this.address});
+  final String groupId;
+  final String address;
+
+  String encode() => Uri(
+    scheme: Invite.scheme,
+    host: 'sync',
+    queryParameters: {'g': groupId, 'a': address},
+  ).toString();
+
+  static SyncOffer? tryDecode(String text) {
+    final uri = Uri.tryParse(text.trim());
+    if (uri == null || uri.scheme != Invite.scheme || uri.host != 'sync') {
+      return null;
+    }
+    final g = uri.queryParameters['g'];
+    final a = uri.queryParameters['a'];
+    if (g == null || a == null) return null;
+    return SyncOffer(groupId: g, address: a);
+  }
+}

@@ -63,6 +63,40 @@ void main() {
     expect(g.handledJoinPrompts, ['carol']);
   });
 
+  test('a code without passphrase opens without asking for one', () async {
+    final move = IdentityMove(
+      seed: bob.seed,
+      name: 'Bob',
+      groups: [
+        MovedGroup(
+          groupId: 'g1',
+          groupKey: List.generate(32, (i) => i),
+          relays: [testRelay],
+        ),
+      ],
+    );
+    final code = await sealMove(move, '');
+    expect(looksLikeMoveCode(code), isTrue);
+    expect(moveNeedsPassphrase(code), isFalse);
+    expect(code, isNot(contains('Bob')));
+
+    final back = await openMove(code);
+    expect(back.name, 'Bob');
+    expect((await Identity.fromSeed(back.seed)).publicKeyHex, bob.publicKeyHex);
+    expect(back.groups.single.groupKey, List.generate(32, (i) => i));
+    // Whatever is typed does not matter for such a code.
+    expect((await openMove(code, 'anything')).name, 'Bob');
+
+    final sealed = await sealMove(move, 'correct horse', rounds: rounds);
+    expect(moveNeedsPassphrase(sealed), isTrue);
+    await expectLater(openMove(sealed), throwsA(isA<MoveCodeException>()));
+
+    final damaged =
+        code.substring(0, code.length - 5) +
+        (code.endsWith('A') ? 'BBBBB' : 'AAAAA');
+    await expectLater(openMove(damaged), throwsA(isA<MoveCodeException>()));
+  });
+
   test('a wrong passphrase or a damaged code fails cleanly', () async {
     final code = await sealMove(
       IdentityMove(seed: bob.seed, name: 'Bob', groups: []),

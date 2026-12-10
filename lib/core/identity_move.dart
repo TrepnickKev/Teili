@@ -95,6 +95,11 @@ const movePrefix = 'tabkin-move:';
 const defaultMoveRounds = 300000;
 
 const _version = 1;
+
+/// Codes made without a passphrase. Their key comes from a fixed app
+/// constant and the salt, so the code alone is enough to open them.
+const _versionOpen = 2;
+const _openKeyLabel = 'tabkin-move-without-passphrase:';
 const _minRounds = 1000;
 const _maxRounds = 10000000;
 const minPassphraseLength = 8;
@@ -105,16 +110,23 @@ bool looksLikeMoveCode(String text) {
 }
 
 /// Encrypts [move] with a key derived from [passphrase]. Layout after the
-/// prefix, base64url: version | rounds (4 bytes) | salt (16) | sealed.
-/// The sealed part is the compressed JSON, so the QR code stays small.
+/// prefix, base64url: version 1 | rounds (4 bytes) | salt (16) | sealed.
+/// With an empty [passphrase] the layout is version 2 | salt (16) | sealed,
+/// and the key comes from a fixed app constant: anyone with the code can
+/// open it. The sealed part is the compressed JSON, so the QR code stays
+/// small.
 Future<String> sealMove(
   IdentityMove move,
   String passphrase, {
   int rounds = defaultMoveRounds,
 }) async {
   final salt = SecretKeyData.random(length: 16).bytes;
-  final key = await _deriveKey(passphrase, salt, rounds);
   final plain = zlib.encode(utf8.encode(jsonEncode(move.toJson())));
+  if (passphrase.isEmpty) {
+    final sealed = await seal(await _openKey(salt), plain);
+    return movePrefix + toB64Url([_versionOpen, ...salt, ...sealed]);
+  }
+  final key = await _deriveKey(passphrase, salt, rounds);
   final sealed = await seal(key, plain);
   final header = ByteData(5)
     ..setUint8(0, _version)
@@ -123,9 +135,23 @@ Future<String> sealMove(
       toB64Url([...header.buffer.asUint8List(), ...salt, ...sealed]);
 }
 
-/// Reverses [sealMove]. Throws [MoveCodeException] for a wrong passphrase
-/// or a damaged code.
-Future<IdentityMove> openMove(String code, String passphrase) async {
+/// Whether [code] was made with a passphrase, so the user must be asked for
+/// it. True for anything that cannot be read, so that [openMove] reports it.
+bool moveNeedsPassphrase(String code) {
+  final t = code.trim();
+  if (!looksLikeMoveCode(t)) return true;
+  try {
+    final raw = fromB64Url(t.substring(movePrefix.length));
+    return raw.isEmpty || raw[0] != _versionOpen;
+  } catch (_) {
+    return true;
+  }
+}
+
+/// Reverses [sealMove]. Codes made without a passphrase ignore
+/// [passphrase]. Throws [MoveCodeException] for a wrong passphrase or a
+/// damaged code.
+Future<IdentityMove> openMove(String code, [String passphrase = '']) async {
   final t = code.trim();
   if (!looksLikeMoveCode(t)) throw const MoveCodeException();
   final Uint8List raw;
@@ -134,17 +160,26 @@ Future<IdentityMove> openMove(String code, String passphrase) async {
   } catch (_) {
     throw const MoveCodeException();
   }
-  if (raw.length < 5 + 16 + 40 || raw[0] != _version) {
-    throw const MoveCodeException();
+  final List<int> key;
+  final Uint8List sealed;
+  if (raw.length > 16 + 40 && raw[0] == _versionOpen) {
+    final salt = raw.sublist(1, 17);
+    key = await _openKey(salt);
+    sealed = raw.sublist(17);
+  } else {
+    if (raw.length < 5 + 16 + 40 || raw[0] != _version) {
+      throw const MoveCodeException();
+    }
+    final rounds = ByteData.sublistView(raw, 1, 5).getUint32(0);
+    if (rounds < _minRounds || rounds > _maxRounds) {
+      throw const MoveCodeException();
+    }
+    final salt = raw.sublist(5, 21);
+    key = await _deriveKey(passphrase, salt, rounds);
+    sealed = raw.sublist(21);
   }
-  final rounds = ByteData.sublistView(raw, 1, 5).getUint32(0);
-  if (rounds < _minRounds || rounds > _maxRounds) {
-    throw const MoveCodeException();
-  }
-  final salt = raw.sublist(5, 21);
-  final key = await _deriveKey(passphrase, salt, rounds);
   try {
-    final plain = await open(key, raw.sublist(21));
+    final plain = await open(key, sealed);
     final json = jsonDecode(utf8.decode(zlib.decode(plain)));
     return IdentityMove.fromJson((json as Map).cast());
   } on MoveCodeException {
@@ -152,6 +187,13 @@ Future<IdentityMove> openMove(String code, String passphrase) async {
   } catch (_) {
     throw const MoveCodeException();
   }
+}
+
+/// The key of a code without a passphrase: SHA-256 of a fixed label and the
+/// salt. It only keeps the code from being plain text.
+Future<List<int>> _openKey(List<int> salt) async {
+  final hash = await Sha256().hash([...utf8.encode(_openKeyLabel), ...salt]);
+  return hash.bytes;
 }
 
 /// PBKDF2-HMAC-SHA256, run on a second isolate so the screen keeps moving

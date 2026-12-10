@@ -31,8 +31,9 @@ class IdentityScreen extends StatelessWidget {
           const SizedBox(height: 16),
           const Text(
             'Your avatar and member id come from a key that exists only on '
-            'this phone. To keep them on a new phone, move them with a code '
-            'protected by a passphrase. Your groups come along too.',
+            'this phone. To keep them on a new phone, move them with a code, '
+            'optionally protected by a passphrase. Your groups come along '
+            'too.',
           ),
           const SizedBox(height: 16),
           ListTile(
@@ -74,11 +75,15 @@ Future<void> exportIdentity(BuildContext context, AppController app) async {
   final move = app.identityMove();
   final code = await _whileBusy(
     context,
-    'Encrypting…',
+    passphrase.isEmpty ? 'Preparing…' : 'Encrypting…',
     sealMove(move, passphrase),
   );
   if (code == null || !context.mounted) return;
   final groups = move.groups.length;
+  final warning =
+      '${passphrase.isEmpty ? _openWarning : _sealedWarning} After moving, '
+      'stop using Tabkin on this phone and delete the app: the same identity '
+      'on two phones at once causes conflicts.';
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => QrShowScreen(
@@ -88,19 +93,24 @@ Future<void> exportIdentity(BuildContext context, AppController app) async {
         showText: true,
         explanation:
             'On the new phone, install Tabkin, tap "Restore from old phone" '
-            'and scan this code or paste it, then enter your passphrase. '
+            'and scan this code or paste it'
+            '${passphrase.isEmpty ? '. ' : ', then enter your passphrase. '}'
             'Your avatar, your name and '
             '${groups == 1 ? 'your group' : 'your $groups groups'} come '
             'along. The bills arrive from the other members and the relays.',
-        warning:
-            'Anyone with this code and your passphrase can act as you in '
-            'all your groups. After moving, stop using Tabkin on this phone '
-            'and delete the app: the same identity on two phones at once '
-            'causes conflicts.',
+        warning: warning,
       ),
     ),
   );
 }
+
+const _sealedWarning =
+    'Anyone with this code and your passphrase can act as you in all your '
+    'groups.';
+const _openWarning =
+    'This code has no passphrase: anyone who sees it can act as you in all '
+    'your groups. Only show it to your new phone. Do not send it through a '
+    'chat and do not take a screenshot of it.';
 
 /// Scans or pastes a move code, asks for its passphrase and continues as
 /// that member. Returns true if the identity was restored.
@@ -144,14 +154,13 @@ Future<bool> restoreIdentity(BuildContext context, AppController app) async {
     _tell(context, 'That is not a Tabkin move code');
     return false;
   }
+  final needsPassphrase = moveNeedsPassphrase(text);
   String? error;
   while (true) {
     if (!context.mounted) return false;
-    final passphrase = await _askPassphrase(
-      context,
-      confirm: false,
-      error: error,
-    );
+    final passphrase = needsPassphrase
+        ? await _askPassphrase(context, confirm: false, error: error)
+        : '';
     if (passphrase == null || !context.mounted) return false;
     final move = await _whileBusy(
       context,
@@ -160,6 +169,10 @@ Future<bool> restoreIdentity(BuildContext context, AppController app) async {
     );
     if (!context.mounted) return false;
     if (move == null) {
+      if (!needsPassphrase) {
+        _tell(context, 'The code is incomplete or damaged');
+        return false;
+      }
       error = 'Wrong passphrase, or the code is incomplete';
       continue;
     }
@@ -249,13 +262,17 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
     return null;
   }
 
+  /// Exporting allows an empty passphrase, for moving between your own
+  /// phones at home.
   bool get _valid => widget.confirm
-      ? _first.text.length >= minPassphraseLength && _second.text == _first.text
+      ? (_first.text.isEmpty && _second.text.isEmpty) ||
+            (_first.text.length >= minPassphraseLength &&
+                _second.text == _first.text)
       : _first.text.isNotEmpty;
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.confirm ? 'Choose a passphrase' : 'Passphrase'),
+    title: Text(widget.confirm ? 'Passphrase (optional)' : 'Passphrase'),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -263,7 +280,8 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
           const Padding(
             padding: EdgeInsets.only(bottom: 8),
             child: Text(
-              'You need it on the new phone. Pick one that is hard to guess.',
+              'If you set one, you need it on the new phone. Without one, '
+              'anyone who sees the code can act as you.',
             ),
           ),
         TextField(
@@ -301,7 +319,11 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
       ),
       FilledButton(
         onPressed: _valid ? () => Navigator.pop(context, _first.text) : null,
-        child: const Text('Continue'),
+        child: Text(
+          widget.confirm && _first.text.isEmpty
+              ? 'Without passphrase'
+              : 'Continue',
+        ),
       ),
     ],
   );

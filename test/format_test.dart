@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:peer_split/ui/format.dart';
+import 'package:tabkin/ui/format.dart';
 
 void main() {
   test('parses and formats money in minor units', () {

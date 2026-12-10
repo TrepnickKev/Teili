@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:peer_split/core/events.dart';
-import 'package:peer_split/core/group_replica.dart';
-import 'package:peer_split/core/identity.dart';
-import 'package:peer_split/core/invite.dart';
-import 'package:peer_split/sync/frame_channel.dart';
-import 'package:peer_split/sync/lan_sync.dart';
-import 'package:peer_split/sync/sync_session.dart';
+import 'package:tabkin/core/events.dart';
+import 'package:tabkin/core/group_replica.dart';
+import 'package:tabkin/core/identity.dart';
+import 'package:tabkin/core/invite.dart';
+import 'package:tabkin/sync/frame_channel.dart';
+import 'package:tabkin/sync/lan_sync.dart';
+import 'package:tabkin/sync/sync_session.dart';
 
 Future<GroupReplica> joinFromInvite(
   Identity me,

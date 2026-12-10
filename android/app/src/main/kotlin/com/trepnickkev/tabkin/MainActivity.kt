@@ -1,4 +1,4 @@
-package com.trepnickkev.peer_split
+package com.trepnickkev.tabkin
 
 import io.flutter.embedding.android.FlutterActivity
 

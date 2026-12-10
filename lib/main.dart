@@ -7,16 +7,16 @@ import 'ui/home_screen.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final app = AppController()..init();
-  runApp(PeerSplitApp(app: app));
+  runApp(TabkinApp(app: app));
 }
 
-class PeerSplitApp extends StatelessWidget {
-  const PeerSplitApp({super.key, required this.app});
+class TabkinApp extends StatelessWidget {
+  const TabkinApp({super.key, required this.app});
   final AppController app;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'PeerSplit',
+    title: 'Tabkin',
     theme: ThemeData(colorSchemeSeed: Colors.teal),
     darkTheme: ThemeData(
       colorSchemeSeed: Colors.teal,

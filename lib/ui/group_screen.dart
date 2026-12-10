@@ -113,7 +113,7 @@ class GroupScreen extends StatelessWidget {
           title: 'Invite to ${g.state.name}',
           data: invite.encode(),
           explanation:
-              'Let the new member scan this in PeerSplit. Anyone with this '
+              'Let the new member scan this in Tabkin. Anyone with this '
               'code can join, so only share it with people you invite.\n\n'
               'Stay on the same Wi-Fi so their phone can fetch all bills now.',
         ),

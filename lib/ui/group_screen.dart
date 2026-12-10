@@ -354,7 +354,7 @@ class _Bills extends StatelessWidget {
             title: Text(e.title),
             subtitle: Text(
               'Paid by ${state.members[e.payer]?.name ?? '?'} · '
-              'split ${e.participants.length} ways',
+              '${e.percentages == null ? 'split ${e.participants.length} ways' : 'split by percentage'}',
             ),
             trailing: Text(formatMoney(e.amount, state.currency)),
             onTap: () => Navigator.of(context).push(

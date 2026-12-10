@@ -31,6 +31,7 @@ class Expense {
     required this.date,
     required this.createdBy,
     this.addedLamport = 0,
+    this.percentages,
   });
   final String id;
 
@@ -43,13 +44,21 @@ class Expense {
   String payer;
   List<String> participants;
 
+  /// Hundredths of a percent per participant (sum [fullShare]), or null when
+  /// the bill is split equally.
+  Map<String, int>? percentages;
+
   /// ms since epoch, as entered by the user.
   int date;
   final String createdBy;
   bool deleted = false;
 
-  SplitInput get splitInput =>
-      SplitInput(amount: amount, payer: payer, participants: participants);
+  SplitInput get splitInput => SplitInput(
+    amount: amount,
+    payer: payer,
+    participants: participants,
+    percentages: percentages,
+  );
 }
 
 /// The group as it looks after applying every valid event in the shared
@@ -80,6 +89,8 @@ class GroupState {
   bool isActiveMember(String id) => members[id]?.left == false;
 
   /// Bills added before [memberId] joined that do not include them yet.
+  /// Bills split by percentage are left out: adding someone to them would
+  /// need new percentages for everyone.
   List<Expense> earlierBillsWithout(String memberId) {
     final m = members[memberId];
     if (m == null || m.left) return const [];
@@ -87,6 +98,7 @@ class GroupState {
         .where(
           (e) =>
               e.addedLamport < m.joinLamport &&
+              e.percentages == null &&
               !e.participants.contains(memberId),
         )
         .toList();
@@ -185,6 +197,9 @@ class GroupState {
             'payer': exp.payer,
             'participants': exp.participants,
             'date': exp.date,
+            // Keep the percentages unless the participants change; new
+            // participants without new percentages are split equally.
+            if (!b.containsKey('participants')) 'percentages': exp.percentages,
             ...b,
           },
           exp.createdBy,
@@ -217,6 +232,23 @@ class GroupState {
     if (payer is! String || !members.containsKey(payer)) return null;
     if (participants == null || participants.isEmpty) return null;
     if (!participants.every(members.containsKey)) return null;
+    final people = participants.toSet();
+    Map<String, int>? percentages;
+    final raw = b['percentages'];
+    if (raw != null) {
+      if (raw is! Map) return null;
+      percentages = {};
+      for (final entry in raw.entries) {
+        final v = entry.value;
+        if (entry.key is! String || v is! int || v <= 0) return null;
+        percentages[entry.key as String] = v;
+      }
+      if (percentages.length != people.length ||
+          !people.every(percentages.containsKey) ||
+          percentages.values.fold(0, (a, v) => a + v) != fullShare) {
+        return null;
+      }
+    }
     return Expense(
       id: id,
       title: b['title'] as String? ?? '',
@@ -226,6 +258,7 @@ class GroupState {
       date: b['date'] as int? ?? 0,
       createdBy: createdBy,
       addedLamport: addedLamport,
+      percentages: percentages,
     );
   }
 }

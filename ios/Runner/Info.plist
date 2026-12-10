@@ -6,6 +6,10 @@
 	<string>Scan invite and sync codes from other members.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Sync groups directly with other members on the same Wi-Fi.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_tabkin._tcp</string>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

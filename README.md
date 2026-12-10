@@ -13,19 +13,23 @@ member deletes it, it is gone.
   `lib/core/group_replica.dart`). Events are immutable and signed, and merging is a
   set union, so replicas converge in any sync order. State is a deterministic
   fold (`lib/core/group_state.dart`).
-- **Splitting** in integer minor units with deterministic rounding and
-  settle-up suggestions (`lib/core/split.dart`).
+- **Splitting** in integer minor units, equally or by percentage, with
+  deterministic rounding and settle-up suggestions (`lib/core/split.dart`).
 - **Invites** are QR codes carrying the group id and 256-bit group key
   (`lib/core/invite.dart`).
 - **Sync** exchanges version vectors and missing events, encrypted with the
   group key (`lib/sync/sync_session.dart`), over any `FrameChannel`.
   Implemented: TCP on the local network (`lib/sync/lan_sync.dart`).
-  Opt-in per group: Nostr relays (`lib/sync/nostr_sync.dart`). Relays only
-  see ciphertext under a key-derived topic, with a 90-day NIP-40 expiry.
+  Phones on the same Wi-Fi find each other via mDNS (`_tabkin._tcp`,
+  `lib/sync/lan_discovery.dart`). The announcement holds only a random name
+  and the port.
+  Nostr relays (`lib/sync/nostr_sync.dart`) are on by default for new groups
+  and can be turned off per group. Relays only see ciphertext under a
+  key-derived topic, with a 90-day NIP-40 expiry.
   While the app is open, each group syncs every 30 seconds, when the app comes
   back to the foreground and right after a change. It syncs with members'
-  phones it has met before and with the relays if enabled. Planned: mDNS
-  discovery, encrypted sync file.
+  phones it has met before, with Tabkin phones found on the Wi-Fi and with
+  the relays if enabled. Planned: encrypted sync file.
 
 ## F-Droid compatibility
 
@@ -40,6 +44,7 @@ Native Android libraries pulled in by plugins, all open source:
 | flutter_zxing (QR scanning, zxing-cpp) | AndroidX CameraX, Guava | Apache-2.0 |
 | flutter_secure_storage | Google Tink | Apache-2.0 |
 | image_picker (via flutter_zxing) | AndroidX | Apache-2.0 |
+| bonsoir (Wi-Fi discovery) | none, uses Android's NsdManager | MIT |
 | path_provider | none (JNI) | BSD-3-Clause |
 
 QR scanning uses zxing-cpp, because the more common `mobile_scanner` needs

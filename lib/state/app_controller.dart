@@ -10,6 +10,7 @@ import '../core/identity.dart';
 import '../core/invite.dart';
 import '../storage/group_store.dart';
 import '../storage/identity_store.dart';
+import '../sync/lan_discovery.dart';
 import '../sync/lan_sync.dart';
 import '../sync/nostr_sync.dart';
 import '../sync/sync_session.dart';
@@ -29,6 +30,11 @@ class AppController extends ChangeNotifier {
   Timer? _syncTimer;
   AppLifecycleListener? _lifecycle;
   bool _syncingAll = false;
+  bool _syncAllAgain = false;
+  late final LanDiscovery _discovery = LanDiscovery(
+    // A phone showed up on the Wi-Fi: try it now rather than in 30 seconds.
+    onFound: (_) => unawaited(syncAllInBackground()),
+  );
 
   /// Port the app listens on for nearby phones. Fixed, so a phone's address
   /// stays the same across restarts and others can reconnect without a QR.
@@ -64,8 +70,9 @@ class AppController extends ChangeNotifier {
   }
 
   /// Keeps groups up to date without the user doing anything: listens for
-  /// nearby members, and while the app is open syncs every group with the
-  /// members' phones it has met before and, if enabled, the Nostr relays.
+  /// nearby members, finds Tabkin phones on the Wi-Fi, and while the app is
+  /// open syncs every group with those phones, with members' phones it has
+  /// met before and, if enabled, the Nostr relays.
   /// Runs right away, every [syncInterval], and whenever the app comes back
   /// to the foreground. Phones cannot sync while the app is closed.
   Future<void> _startBackgroundSync() async {
@@ -74,15 +81,31 @@ class AppController extends ChangeNotifier {
     } catch (_) {
       // No network permission or no interface; relays may still work.
     }
+    await _startDiscovery();
     _lifecycle = AppLifecycleListener(
       onResume: () {
         _restartTimer();
+        _startDiscovery();
         syncAllInBackground();
       },
-      onPause: () => _syncTimer?.cancel(),
+      onPause: () {
+        _syncTimer?.cancel();
+        _discovery.stop().ignore();
+      },
     );
     _restartTimer();
     unawaited(syncAllInBackground());
+  }
+
+  Future<void> _startDiscovery() async {
+    final port = _server?.port;
+    if (port == null) return;
+    try {
+      await _discovery.start(port);
+    } catch (_) {
+      // mDNS not available here (tests, desktop without a responder).
+      await _discovery.stop().catchError((Object _) {});
+    }
   }
 
   void _restartTimer() {
@@ -91,19 +114,28 @@ class AppController extends ChangeNotifier {
   }
 
   /// Syncs every group once; failures are silent and retried next round.
+  /// If called while a round runs, one more round follows.
   Future<void> syncAllInBackground() async {
-    if (_syncingAll) return;
+    if (_syncingAll) {
+      _syncAllAgain = true;
+      return;
+    }
     _syncingAll = true;
     try {
-      for (final g in _groups.values.toList()) {
-        await syncGroupInBackground(g);
-      }
+      do {
+        _syncAllAgain = false;
+        for (final g in _groups.values.toList()) {
+          await syncGroupInBackground(g);
+        }
+      } while (_syncAllAgain);
     } finally {
       _syncingAll = false;
     }
   }
 
-  /// Syncs [g] with known nearby members, then with its relays if enabled.
+  /// Syncs [g] with members' phones it has met before and Tabkin phones
+  /// found on the Wi-Fi, then with its relays if enabled. A found phone that
+  /// is not in the group refuses, which costs one short connection.
   /// If called while a sync of [g] runs, it runs once more afterwards so
   /// fresh local changes still go out.
   Future<void> syncGroupInBackground(GroupReplica g) async {
@@ -112,7 +144,11 @@ class AppController extends ChangeNotifier {
       return;
     }
     try {
-      for (final address in g.peerAddresses.take(3).toList()) {
+      final candidates = {
+        ...g.peerAddresses.take(3),
+        ..._discovery.addresses.take(8),
+      };
+      for (final address in candidates) {
         final addr = parseAddress(address);
         // Skip this phone's own address. Android emulators all share
         // 10.0.2.15, so an emulator's invite can point back at itself.
@@ -155,6 +191,11 @@ class AppController extends ChangeNotifier {
       creatorName: displayName,
       currency: currency,
     );
+    // Remote sync is on by default, so invites carry the relays and members
+    // who are not nearby still get every bill. It can be turned off per group.
+    await g.append(me, EventType.groupSettings, {
+      'nostrRelays': NostrSync.defaultRelays,
+    });
     await _commit(g);
     return g;
   }
@@ -166,6 +207,7 @@ class AppController extends ChangeNotifier {
     required String payer,
     required List<String> participants,
     required DateTime date,
+    Map<String, int>? percentages,
   }) async {
     final id = toHex(SecretKeyData.random(length: 12).bytes);
     await g.append(me, EventType.expenseAdded, {
@@ -174,6 +216,7 @@ class AppController extends ChangeNotifier {
       'amount': amount,
       'payer': payer,
       'participants': participants,
+      'percentages': ?percentages,
       'date': date.millisecondsSinceEpoch,
     });
     await _commit(g);
@@ -265,6 +308,7 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> stopListening() async {
+    await _discovery.stop();
     await _server?.stop();
     _server = null;
   }
@@ -370,6 +414,7 @@ class AppController extends ChangeNotifier {
   void dispose() {
     _syncTimer?.cancel();
     _lifecycle?.dispose();
+    _discovery.stop().ignore();
     _server?.stop();
     super.dispose();
   }

@@ -16,16 +16,55 @@ Map<String, int> equalShares(int amount, Iterable<String> participants) {
   };
 }
 
+/// Total of a percentage split: shares are hundredths of a percent, so
+/// 50 % is 5000 and all shares of a bill add up to 10000.
+const fullShare = 10000;
+
+/// Splits [amount] by [percentages] (hundredths of a percent, summing to
+/// [fullShare]). Each participant gets the rounded-down amount, and the
+/// leftover minor units go one each to the largest remainders (ties by id),
+/// so the shares add up to [amount] on every phone.
+Map<String, int> percentageShares(int amount, Map<String, int> percentages) {
+  final people = percentages.keys.toList()..sort();
+  final out = <String, int>{};
+  final remainders = <String, int>{};
+  var given = 0;
+  for (final p in people) {
+    final exact = amount * percentages[p]!;
+    out[p] = exact ~/ fullShare;
+    remainders[p] = exact % fullShare;
+    given += out[p]!;
+  }
+  final byRemainder = [...people]
+    ..sort((a, b) {
+      final c = remainders[b]!.compareTo(remainders[a]!);
+      return c != 0 ? c : a.compareTo(b);
+    });
+  for (var i = 0; given < amount; i++, given++) {
+    final p = byRemainder[i % byRemainder.length];
+    out[p] = out[p]! + 1;
+  }
+  return out;
+}
+
 /// A bill as far as the maths is concerned.
 class SplitInput {
   const SplitInput({
     required this.amount,
     required this.payer,
     required this.participants,
+    this.percentages,
   });
   final int amount;
   final String payer;
   final List<String> participants;
+
+  /// Hundredths of a percent per participant, or null for an equal split.
+  final Map<String, int>? percentages;
+
+  Map<String, int> get shares => percentages == null
+      ? equalShares(amount, participants)
+      : percentageShares(amount, percentages!);
 }
 
 /// Net balance per member: positive = is owed money, negative = owes money.
@@ -37,7 +76,7 @@ Map<String, int> netBalances(
   final out = {for (final m in members) m: 0};
   for (final b in bills) {
     out[b.payer] = (out[b.payer] ?? 0) + b.amount;
-    equalShares(b.amount, b.participants).forEach((who, share) {
+    b.shares.forEach((who, share) {
       out[who] = (out[who] ?? 0) - share;
     });
   }

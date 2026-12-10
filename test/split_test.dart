@@ -8,6 +8,43 @@ void main() {
     expect(s.values.reduce((x, y) => x + y), 1000);
   });
 
+  test(
+    'percentage shares add up and rounding goes to the largest remainder',
+    () {
+      expect(percentageShares(10000, {'a': 5000, 'b': 2500, 'c': 2500}), {
+        'a': 5000,
+        'b': 2500,
+        'c': 2500,
+      });
+      // 1001 cents at 50/25/25: 500.5, 250.25, 250.25. The extra cent goes to
+      // the largest remainder.
+      final s = percentageShares(1001, {'c': 2500, 'a': 5000, 'b': 2500});
+      expect(s, {'a': 501, 'b': 250, 'c': 250});
+      // Equal thirds of 100 cents: ties break by id.
+      expect(percentageShares(100, {'b': 3333, 'a': 3333, 'c': 3334}), {
+        'a': 33,
+        'b': 33,
+        'c': 34,
+      });
+      for (final amount in [1, 7, 999, 123457]) {
+        final t = percentageShares(amount, {'x': 1, 'y': 3333, 'z': 6666});
+        expect(t.values.reduce((x, y) => x + y), amount);
+      }
+    },
+  );
+
+  test('a bill split by percentage moves balances by those percentages', () {
+    final b = netBalances([
+      const SplitInput(
+        amount: 8000,
+        payer: 'a',
+        participants: ['a', 'b'],
+        percentages: {'a': 2500, 'b': 7500},
+      ),
+    ]);
+    expect(b, {'a': 6000, 'b': -6000});
+  });
+
   test('net balances sum to zero', () {
     final b = netBalances(
       [

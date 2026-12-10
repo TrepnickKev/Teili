@@ -9,4 +9,14 @@ void main() {
     expect(parseMoney('abc'), isNull);
     expect(formatMoney(-1205, 'EUR'), '-12.05 EUR');
   });
+
+  test('parses and formats percentages in hundredths', () {
+    expect(parsePercent('50'), 5000);
+    expect(parsePercent('33,33'), 3333);
+    expect(parsePercent('12.5'), 1250);
+    expect(formatPercent(5000), '50');
+    expect(formatPercent(3333), '33.33');
+    expect(formatPercent(1250), '12.5');
+    expect(formatPercent(5), '0.05');
+  });
 }

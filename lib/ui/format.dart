@@ -12,3 +12,16 @@ int? parseMoney(String text) {
   final cents = (m.group(2) ?? '').padRight(2, '0');
   return int.parse(m.group(1)!) * 100 + int.parse(cents);
 }
+
+/// Formats hundredths of a percent, e.g. 5000 as "50" and 3333 as "33.33".
+String formatPercent(int hundredths) {
+  final whole = hundredths ~/ 100;
+  final rest = hundredths % 100;
+  if (rest == 0) return '$whole';
+  final digits = rest.toString().padLeft(2, '0');
+  return '$whole.${digits.endsWith('0') ? digits[0] : digits}';
+}
+
+/// Parses "50", "33.33" or "12,5" into hundredths of a percent. Null when
+/// invalid.
+int? parsePercent(String text) => parseMoney(text);

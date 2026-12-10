@@ -12,7 +12,7 @@ String describeActivity(Activity a, GroupState s) {
     case EventType.groupRenamed:
       return '$who renamed the group';
     case EventType.memberJoined:
-      final inviter = s.members[s.members[a.author]?.invitedBy]?.name;
+      final inviter = s.members[a.invitedBy]?.name;
       return inviter == null
           ? '$who joined'
           : '$who joined, invited by $inviter';

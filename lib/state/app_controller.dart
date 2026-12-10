@@ -48,7 +48,15 @@ class AppController extends ChangeNotifier {
   late Identity me;
   String displayName = '';
   final Map<String, GroupReplica> _groups = {};
+
+  /// Groups deleted on this phone while the app runs. A sync that was
+  /// already under way must not bring them back.
+  final Set<String> _deleted = {};
+
+  /// LAN hello tag per group id (see [lanTagFor]).
+  final Map<String, String> _lanTags = {};
   LanSyncServer? _server;
+  Future<LanSyncServer>? _serverStarting;
   String? _localAddress;
   bool ready = false;
 
@@ -169,7 +177,7 @@ class AppController extends ChangeNotifier {
           final r = await _nostr.sync(g, g.state.nostrRelays);
           if (r.received > 0) await _commit(g);
         } catch (_) {
-          // Offline; next round.
+          // Offline, and nothing was merged; next round.
         }
       }
     } finally {
@@ -286,6 +294,7 @@ class AppController extends ChangeNotifier {
   /// Removes the group from this phone only. Other members keep their copies;
   /// once everyone has deleted it, it no longer exists anywhere.
   Future<void> deleteGroupLocally(String groupId) async {
+    _deleted.add(groupId);
     _groups.remove(groupId);
     await _groupStore.delete(groupId);
     notifyListeners();
@@ -294,23 +303,46 @@ class AppController extends ChangeNotifier {
   /// Starts listening for nearby phones (if not already) and returns the
   /// `host:port` to put in QR codes, or null when there is no network.
   Future<String?> ensureListening() async {
-    _server ??= await LanSyncServer.start(
-      port: preferredPort,
-      lookup: (id) async => _groups[id],
-      onSynced: (g, r, peerAddress) {
-        final newPeer = peerAddress != null && g.rememberPeer(peerAddress);
-        if (r.received > 0 || newPeer) _commit(g);
-      },
-    );
+    // Shared by callers that arrive while the server is still starting, so
+    // only one server is ever bound.
+    final server = await (_serverStarting ??=
+        LanSyncServer.start(
+          port: preferredPort,
+          lookup: _groupByLanTag,
+          onSynced: (g, r, peerAddress) {
+            final newPeer = peerAddress != null && g.rememberPeer(peerAddress);
+            if (r.received > 0 || newPeer) _commit(g);
+          },
+        ).then(
+          (s) => _server = s,
+          onError: (Object e, StackTrace st) {
+            _serverStarting = null;
+            Error.throwWithStackTrace(e, st);
+          },
+        ));
     final ip = await localIpv4();
-    _localAddress = ip == null ? null : '$ip:${_server!.port}';
+    _localAddress = ip == null ? null : '$ip:${server.port}';
     return _localAddress;
+  }
+
+  Future<GroupReplica?> _groupByLanTag(String tag) async {
+    for (final g in _groups.values.toList()) {
+      final t = _lanTags[g.groupId] ??= await lanTagFor(g.groupKey);
+      if (t == tag) return _groups[g.groupId];
+    }
+    return null;
   }
 
   Future<void> stopListening() async {
     await _discovery.stop();
-    await _server?.stop();
+    final starting = _serverStarting;
+    _serverStarting = null;
     _server = null;
+    try {
+      await (await starting)?.stop();
+    } catch (_) {
+      // It never started.
+    }
   }
 
   Future<Invite> createInvite(GroupReplica g) async => Invite(
@@ -325,28 +357,31 @@ class AppController extends ChangeNotifier {
 
   /// Joins from a scanned invite and, if the inviter is reachable, pulls the
   /// full history right away.
+  /// The history is fetched before the join is written: if this phone
+  /// deleted the group earlier, the others still hold its old events and
+  /// new ones must continue after them.
   Future<(GroupReplica, SyncResult?)> joinFromInvite(Invite inv) async {
-    var g = _groups[inv.groupId];
-    if (g == null || !g.state.isActiveMember(me.publicKeyHex)) {
-      g ??= GroupReplica(groupId: inv.groupId, groupKey: inv.groupKey);
-      await g.append(me, EventType.memberJoined, {
-        'name': displayName,
-        'invitedBy': inv.inviter,
-      }, minLamport: inv.lamport + 1);
-      await _commit(g);
-    }
+    _deleted.remove(inv.groupId);
+    final g =
+        _groups[inv.groupId] ??
+        GroupReplica(groupId: inv.groupId, groupKey: inv.groupKey);
     SyncResult? result;
     final addr = inv.address == null ? null : parseAddress(inv.address!);
     if (addr != null) {
       // Remember the inviter even if unreachable now: background sync
       // keeps trying while the app is open.
-      if (g.rememberPeer(inv.address!)) await _commit(g);
+      g.rememberPeer(inv.address!);
       try {
         await ensureListening();
       } catch (_) {}
       try {
         if (inv.address != _localAddress) {
-          result = await syncWith(g, addr.$1, addr.$2);
+          result = await lanSync(
+            addr.$1,
+            addr.$2,
+            g,
+            listenPort: _server?.port,
+          );
         }
       } catch (_) {
         // Not reachable now; try the relays, if the group uses them.
@@ -355,11 +390,18 @@ class AppController extends ChangeNotifier {
     if (result == null && inv.relays.isNotEmpty) {
       try {
         result = await _nostr.sync(g, inv.relays);
-        await _commit(g);
       } catch (_) {
         // Offline; the next sync will bring the history.
       }
     }
+    if (!g.state.isActiveMember(me.publicKeyHex)) {
+      await g.append(me, EventType.memberJoined, {
+        'name': displayName,
+        'invitedBy': inv.inviter,
+      }, minLamport: inv.lamport + 1);
+    }
+    await _commit(g);
+    _pushChanges(g);
     return (g, result);
   }
 
@@ -405,9 +447,16 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> _commit(GroupReplica g) async {
+    if (_deleted.contains(g.groupId)) return;
+    final repaired = await g.repairOwnConflicts(me);
+    // Checked again: the group may have been deleted during the repair.
+    // No await between this check and queuing the save.
+    if (_deleted.contains(g.groupId)) return;
     _groups[g.groupId] = g;
-    await _groupStore.save(g);
+    final saved = _groupStore.save(g);
     notifyListeners();
+    await saved;
+    if (repaired) _pushChanges(g);
   }
 
   @override

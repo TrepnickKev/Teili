@@ -150,4 +150,37 @@ void main() {
     );
     expect(shown, isEmpty);
   });
+
+  test('a change to an announced bill is announced too', () async {
+    final (_, b) = await twoPhones();
+    final settings = SettingsStore(dir);
+    await settings.setNotifications(true, alice.publicKeyHex);
+    final shown = <String>[];
+    Future<void> run() => BackgroundCheck.run(
+      groups: GroupStore(dir),
+      settings: settings,
+      nostr: nostr,
+      notify: (id, title, body) async => shown.add(body),
+    );
+    await b.append(bob, EventType.expenseAdded, {
+      'expenseId': 'taxi',
+      'title': 'Taxi',
+      'amount': 1200,
+      'payer': bob.publicKeyHex,
+      'participants': [bob.publicKeyHex],
+      'date': 1,
+    });
+    await nostr.sync(b, [testRelay]);
+    await run();
+    // Alice's phone still has not stored the bill, only announced it.
+    await b.append(bob, EventType.expenseEdited, {
+      'expenseId': 'taxi',
+      'amount': 1500,
+    });
+    await nostr.sync(b, [testRelay]);
+    await run();
+    expect(shown.last, 'Bob changed a bill');
+    await run();
+    expect(shown.where((l) => l == 'Bob changed a bill'), hasLength(1));
+  });
 }

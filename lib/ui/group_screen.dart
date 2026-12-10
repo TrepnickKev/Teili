@@ -188,7 +188,7 @@ class GroupScreen extends StatelessWidget {
       try {
         final r = await app.syncViaRelays(app.group(groupId)!);
         message = r == null
-            ? 'A sync is already running'
+            ? 'Relay sync is off for this group (WLAN Only)'
             : 'Synced: sent ${r.sent}, received ${r.received}';
       } catch (e) {
         message = 'Relay sync failed: $e';

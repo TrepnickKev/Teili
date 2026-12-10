@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:cryptography/cryptography.dart';
+
+import '../core/bytes.dart';
 import '../core/group_replica.dart';
 import 'frame_channel.dart';
 import 'sync_session.dart';
@@ -80,8 +83,8 @@ class LanSyncServer {
 
   int get port => _server.port;
 
-  /// Listens on all interfaces. [lookup] returns the replica for a group id
-  /// this phone is a member of, or null to refuse.
+  /// Listens on all interfaces. [lookup] returns the replica whose
+  /// [lanTagFor] is the given tag, or null to refuse.
   static Future<LanSyncServer> start({
     required Future<GroupReplica?> Function(String groupId) lookup,
     void Function(GroupReplica replica, SyncResult result, String? peerAddress)?
@@ -105,7 +108,7 @@ class LanSyncServer {
       final hello = await _readHello(socket);
       if (hello == null) return socket.destroy();
       final msg = jsonDecode(utf8.decode(hello.$1)) as Map<String, Object?>;
-      final replica = await _lookup(msg['group'] as String? ?? '');
+      final replica = await _lookup(msg['tag'] as String? ?? '');
       if (replica == null) return socket.destroy();
       // Where the peer itself listens: its IP as seen here plus the port it
       // announced, so this phone can sync back later without a QR code.
@@ -141,8 +144,8 @@ Future<SyncResult> lanSync(
     lengthPrefixed(
       utf8.encode(
         jsonEncode({
-          'hello': 1,
-          'group': replica.groupId,
+          'hello': 2,
+          'tag': await lanTagFor(replica.groupKey),
           'listen': ?listenPort,
         }),
       ),
@@ -164,15 +167,50 @@ Future<SyncResult> lanSync(
   return (address.substring(0, i), port);
 }
 
-/// Best guess at this phone's address on the local network.
+/// Names the group in the unencrypted hello without revealing its id:
+/// only holders of the group key can compute it.
+Future<String> lanTagFor(List<int> groupKey) async {
+  final h = await Sha256().hash([...utf8.encode('tabkin-lan-v1'), ...groupKey]);
+  return toHex(h.bytes);
+}
+
+/// Best guess at this phone's address on the local network: Wi-Fi or
+/// Ethernet with a private address first, mobile data last.
 Future<String?> localIpv4() async {
   final interfaces = await NetworkInterface.list(
     type: InternetAddressType.IPv4,
   );
+  String? best;
+  var bestScore = -1000;
   for (final i in interfaces) {
     for (final a in i.addresses) {
-      if (!a.isLoopback && !a.isLinkLocal) return a.address;
+      if (a.isLoopback || a.isLinkLocal) continue;
+      final score = addressScore(i.name, a.address);
+      if (score > bestScore) {
+        best = a.address;
+        bestScore = score;
+      }
     }
   }
-  return null;
+  return best;
+}
+
+/// How likely [address] on interface [name] is reachable by phones on the
+/// same Wi-Fi. Higher is better.
+int addressScore(String name, String address) {
+  final n = name.toLowerCase();
+  var score = 0;
+  if (RegExp(r'^(wlan|wlp|wifi|en|eth|ap|swlan)').hasMatch(n)) score += 2;
+  if (RegExp(r'^(rmnet|ccmni|pdp|wwan|v4-rmnet|clat|tun|ppp)').hasMatch(n)) {
+    score -= 2;
+  }
+  final p = address.split('.').map(int.tryParse).toList();
+  if (p.length == 4 && p.every((x) => x != null)) {
+    final isPrivate =
+        p[0] == 192 && p[1] == 168 ||
+        p[0] == 10 ||
+        p[0] == 172 && p[1]! >= 16 && p[1]! < 32;
+    if (isPrivate) score += 1;
+  }
+  return score;
 }

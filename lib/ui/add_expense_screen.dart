@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/group_replica.dart';
 import '../core/group_state.dart';
 import '../core/split.dart';
 import '../state/app_controller.dart';
@@ -33,6 +34,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         : formatMoney(widget.existing!.amount, '').trim(),
   );
   late String _payer;
+
+  /// True while a save is under way, so a second tap does nothing.
+  bool _saving = false;
   late DateTime _date;
   late Set<String> _participants;
   bool _byPercentage = false;
@@ -100,6 +104,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   );
 
   Future<void> _save() async {
+    if (_saving) return;
     final amount = parseMoney(_amount.text);
     if (_title.text.trim().isEmpty || amount == null || amount <= 0) {
       _tell('Enter a description and an amount');
@@ -122,9 +127,26 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         return;
       }
     }
-    final g = widget.app.group(widget.groupId)!;
+    final g = widget.app.group(widget.groupId);
+    if (g == null) return;
     final participants = _participants.toList()..sort();
     final e = widget.existing;
+    setState(() => _saving = true);
+    try {
+      await _write(g, e, amount, participants, percentages);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+    if (mounted) Navigator.pop(context);
+  }
+
+  Future<void> _write(
+    GroupReplica g,
+    Expense? e,
+    int amount,
+    List<String> participants,
+    Map<String, int>? percentages,
+  ) async {
     if (e == null) {
       await widget.app.addExpense(
         g,
@@ -145,7 +167,6 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         'date': _date.millisecondsSinceEpoch,
       });
     }
-    if (mounted) Navigator.pop(context);
   }
 
   Future<void> _pickDate() async {
@@ -210,14 +231,19 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     final s = _state;
     final theme = Theme.of(context);
     final candidates = s.members.values
-        .where((m) => !m.left || _participants.contains(m.id))
+        .where((m) => !m.left || _participants.contains(m.id) || m.id == _payer)
         .toList();
     final preview = _preview;
     final total = _enteredTotal;
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.existing == null ? 'Add bill' : 'Edit bill'),
-        actions: [TextButton(onPressed: _save, child: const Text('Save'))],
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : _save,
+            child: const Text('Save'),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

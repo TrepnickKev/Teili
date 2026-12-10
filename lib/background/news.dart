@@ -10,7 +10,8 @@ class GroupNews {
   /// One line per change worth telling, oldest first.
   final List<String> lines;
 
-  /// Every new event, so the same change is not announced twice.
+  /// Every new event that applies, so the same change is not announced
+  /// twice.
   final Set<String> eventIds;
 
   String get body => lines.length == 1
@@ -29,7 +30,7 @@ Future<GroupNews?> newsFor(
   Set<String> alreadyNotified,
 ) async {
   final known = {for (final e in local.events) e.id};
-  final fresh = remote
+  final unseen = remote
       .where(
         (e) =>
             !known.contains(e.id) &&
@@ -37,14 +38,18 @@ Future<GroupNews?> newsFor(
             e.author != me,
       )
       .toList();
-  if (fresh.isEmpty) return null;
+  if (unseen.isEmpty) return null;
+  // Merge everything fetched, not only the unseen entries: an unseen bill
+  // edit may depend on a bill this phone was told about but never stored.
   final merged = GroupReplica.fromJson(local.toJson());
-  await merged.merge(fresh);
+  await merged.merge(remote);
   final s = merged.state;
   final ignored = {for (final e in s.ignored) e.id};
   final accepted = {for (final e in merged.events) e.id};
+  // Entries that do not apply yet stay unannounced, so they can still be
+  // told once what they depend on arrives.
   final valid =
-      fresh
+      unseen
           .where((e) => accepted.contains(e.id) && !ignored.contains(e.id))
           .toList()
         ..sort(GroupEvent.compare);
@@ -71,7 +76,7 @@ Future<GroupNews?> newsFor(
         break;
     }
   }
-  final ids = {for (final e in fresh) e.id};
-  if (lines.isEmpty) return GroupNews(s.name, const [], ids);
+  final ids = {for (final e in valid) e.id};
+  if (ids.isEmpty) return null;
   return GroupNews(s.name, lines, ids);
 }

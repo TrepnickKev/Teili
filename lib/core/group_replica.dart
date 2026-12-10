@@ -89,8 +89,24 @@ class GroupReplica {
       entry.key: _contiguousMax(entry.value),
   };
 
-  /// Writes a new local event authored by [me].
+  Future<void> _appending = Future.value();
+
+  /// Writes a new local event authored by [me]. Calls run one after the
+  /// other, so two quick appends never get the same sequence number.
   Future<GroupEvent> append(
+    Identity me,
+    EventType type,
+    Map<String, Object?> body, {
+    int? minLamport,
+  }) {
+    final next = _appending.then(
+      (_) => _append(me, type, body, minLamport: minLamport),
+    );
+    _appending = next.then((_) {}, onError: (Object _) {});
+    return next;
+  }
+
+  Future<GroupEvent> _append(
     Identity me,
     EventType type,
     Map<String, Object?> body, {
@@ -107,21 +123,72 @@ class GroupReplica {
       type: type,
       body: body,
     );
+    // A merge during the signing above may have filled this slot with an
+    // older event of ours that the others already hold: take the next one.
+    if (_byAuthor[me.publicKeyHex]?.containsKey(event.seq) ?? false) {
+      return _append(me, type, body, minLamport: minLamport);
+    }
     _insert(event);
     return event;
   }
+
+  /// Signed events that claim an author and sequence number this replica
+  /// already holds with different content. Keyed by the event they collide
+  /// with. Only this phone's own author can cause that, by deleting a group
+  /// and joining it again: the fresh copy starts counting at 1 while the
+  /// other members still hold the old events.
+  final Map<String, GroupEvent> _conflicts = {};
 
   /// Verifies and adds events from a peer. Returns how many were new.
   Future<int> merge(Iterable<GroupEvent> incoming) async {
     var added = 0;
     for (final e in incoming) {
       if (e.groupId != groupId || _events.containsKey(e.id)) continue;
-      if (_byAuthor[e.author]?.containsKey(e.seq) ?? false) continue;
+      final taken = _byAuthor[e.author]?[e.seq];
+      if (taken != null) {
+        if (!_conflicts.containsKey(taken.id) && await e.verify()) {
+          _conflicts[taken.id] = e;
+        }
+        continue;
+      }
       if (!await e.verify()) continue;
       _insert(e);
       added++;
     }
     return added;
+  }
+
+  /// Settles sequence numbers [me] used twice (see [_conflicts]). The other
+  /// members already hold the remote copies, so those win; the local events
+  /// they displace are written again under new sequence numbers. Returns
+  /// true if anything changed, which then needs saving and sending out.
+  Future<bool> repairOwnConflicts(Identity me) async {
+    final displaced = <GroupEvent>[];
+    for (final MapEntry(key: localId, value: remote)
+        in _conflicts.entries.toList()) {
+      final local = _events[localId];
+      if (remote.author != me.publicKeyHex ||
+          local == null ||
+          local.author != remote.author ||
+          local.seq != remote.seq) {
+        continue;
+      }
+      _events.remove(localId);
+      _insert(remote);
+      displaced.add(local);
+    }
+    _conflicts.clear();
+    if (displaced.isEmpty) return false;
+    displaced.sort(GroupEvent.compare);
+    for (final e in displaced) {
+      // A join is only needed if the older events do not make us a member.
+      if (e.type == EventType.memberJoined &&
+          state.isActiveMember(me.publicKeyHex)) {
+        continue;
+      }
+      await append(me, e.type, e.body);
+    }
+    return true;
   }
 
   /// Events the peer with [remote] does not have yet, oldest first per author.

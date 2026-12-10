@@ -48,7 +48,13 @@ const _months = [
 String formatDay(DateTime day, {DateTime? now}) {
   final today = DateUtils.dateOnly(now ?? DateTime.now());
   final d = DateUtils.dateOnly(day);
-  final diff = today.difference(d).inDays;
+  // Count calendar days in UTC: a local day with a daylight saving switch
+  // is 23 or 25 hours long, which would throw a plain difference off.
+  final diff = DateTime.utc(
+    today.year,
+    today.month,
+    today.day,
+  ).difference(DateTime.utc(d.year, d.month, d.day)).inDays;
   if (diff == 0) return 'Today';
   if (diff == 1) return 'Yesterday';
   final base = '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';

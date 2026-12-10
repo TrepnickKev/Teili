@@ -19,4 +19,27 @@ void main() {
     expect(formatPercent(1250), '12.5');
     expect(formatPercent(5), '0.05');
   });
+
+  test('day names stay right across a daylight saving switch', () {
+    // Europe switches on the last Sunday of March and October.
+    expect(
+      formatDay(DateTime(2026, 3, 29), now: DateTime(2026, 3, 30)),
+      'Yesterday',
+    );
+    expect(
+      formatDay(DateTime(2026, 3, 29, 23), now: DateTime(2026, 3, 29, 1)),
+      'Today',
+    );
+    expect(
+      formatDay(DateTime(2026, 10, 25), now: DateTime(2026, 10, 26)),
+      'Yesterday',
+    );
+    expect(
+      formatDay(
+        DateTime(2026, 10, 25, 0, 30),
+        now: DateTime(2026, 10, 25, 23, 30),
+      ),
+      'Today',
+    );
+  });
 }

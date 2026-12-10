@@ -11,6 +11,10 @@ class GroupStore {
   GroupStore([this._dirOverride]);
   final Directory? _dirOverride;
 
+  /// Last pending write per group. Writes of one group run one after the
+  /// other, so two saves never share the temp file.
+  final Map<String, Future<void>> _writes = {};
+
   Future<Directory> _dir() async {
     final base = _dirOverride ?? await getApplicationSupportDirectory();
     final dir = Directory('${base.path}/groups');
@@ -36,15 +40,29 @@ class GroupStore {
     return out;
   }
 
-  Future<void> save(GroupReplica r) async {
-    final dir = await _dir();
-    final tmp = File('${dir.path}/${r.groupId}.json.tmp');
-    await tmp.writeAsString(jsonEncode(r.toJson()), flush: true);
-    await tmp.rename('${dir.path}/${r.groupId}.json');
+  Future<void> save(GroupReplica r) {
+    // Encode now, so the file holds the group as it is at this call.
+    final json = jsonEncode(r.toJson());
+    return _queue(r.groupId, () async {
+      final dir = await _dir();
+      final tmp = File('${dir.path}/${r.groupId}.json.tmp');
+      await tmp.writeAsString(json, flush: true);
+      await tmp.rename('${dir.path}/${r.groupId}.json');
+    });
   }
 
-  Future<void> delete(String groupId) async {
+  Future<void> delete(String groupId) => _queue(groupId, () async {
     final f = File('${(await _dir()).path}/$groupId.json');
     if (await f.exists()) await f.delete();
+  });
+
+  Future<void> _queue(String groupId, Future<void> Function() write) {
+    final previous = _writes[groupId] ?? Future<void>.value();
+    final next = previous.catchError((Object _) {}).then((_) => write());
+    _writes[groupId] = next;
+    next.whenComplete(() {
+      if (identical(_writes[groupId], next)) _writes.remove(groupId);
+    }).ignore();
+    return next;
   }
 }

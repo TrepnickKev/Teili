@@ -104,4 +104,38 @@ void main() {
     expect(first, DateTime(2026, 12, 7, 12));
     expect(last, DateTime(2026, 12, 10, 12));
   });
+
+  test('each join names the member who invited that time', () async {
+    final alice = await Identity.generate();
+    final bob = await Identity.generate();
+    final carol = await Identity.generate();
+    final g = await GroupReplica.found(
+      creator: alice,
+      name: 'Trip',
+      creatorName: 'Alice',
+    );
+    await g.append(bob, EventType.memberJoined, {
+      'name': 'Bob',
+      'invitedBy': alice.publicKeyHex,
+    }, minLamport: g.maxLamport + 1);
+    await g.append(carol, EventType.memberJoined, {
+      'name': 'Carol',
+      'invitedBy': alice.publicKeyHex,
+    }, minLamport: g.maxLamport + 1);
+    await g.append(carol, EventType.memberLeft, {});
+    await g.append(carol, EventType.memberJoined, {
+      'name': 'Carol',
+      'invitedBy': bob.publicKeyHex,
+    }, minLamport: g.maxLamport + 1);
+    final s = g.state;
+    final joins = [
+      for (final a in s.history)
+        if (a.type == EventType.memberJoined && a.author == carol.publicKeyHex)
+          describeActivity(a, s),
+    ];
+    expect(joins, [
+      'Carol joined, invited by Alice',
+      'Carol joined, invited by Bob',
+    ]);
+  });
 }

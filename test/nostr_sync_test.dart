@@ -13,6 +13,12 @@ import 'package:tabkin/sync/nostr_sync.dart';
 /// #t tag, checks ids and signatures like a real relay would.
 class FakeRelay {
   final List<Map<String, Object?>> stored = [];
+
+  /// Most entries the relay returns per request, like real relays do.
+  int? cap;
+
+  /// False to never confirm published entries with OK.
+  bool sendOk = true;
   late final HttpServer _server;
 
   String get url => 'ws://127.0.0.1:${_server.port}';
@@ -38,16 +44,29 @@ class FakeRelay {
               id == ev['id'] &&
               schnorr.verify(ev['pubkey'] as String, id, ev['sig'] as String);
           if (ok) stored.add(ev);
-          ws.add(jsonEncode(['OK', ev['id'], ok, ok ? '' : 'invalid']));
+          if (sendOk) {
+            ws.add(jsonEncode(['OK', ev['id'], ok, ok ? '' : 'invalid']));
+          }
         } else if (m[0] == 'REQ') {
           final filter = m[2] as Map;
           final topics = (filter['#t'] as List).cast<String>();
-          for (final ev in stored) {
-            final t = (ev['tags'] as List)
-                .map((x) => x as List)
-                .where((x) => x[0] == 't')
-                .map((x) => x[1]);
-            if (t.any(topics.contains)) ws.add(jsonEncode(['EVENT', m[1], ev]));
+          final until = filter['until'] as int?;
+          var limit = filter['limit'] as int? ?? 1 << 30;
+          if (cap != null && cap! < limit) limit = cap!;
+          final matching =
+              stored.where((ev) {
+                final t = (ev['tags'] as List)
+                    .map((x) => x as List)
+                    .where((x) => x[0] == 't')
+                    .map((x) => x[1]);
+                return t.any(topics.contains) &&
+                    (until == null || (ev['created_at'] as int) <= until);
+              }).toList()..sort(
+                (a, b) =>
+                    (b['created_at'] as int).compareTo(a['created_at'] as int),
+              );
+          for (final ev in matching.take(limit)) {
+            ws.add(jsonEncode(['EVENT', m[1], ev]));
           }
           ws.add(jsonEncode(['EOSE', m[1]]));
         }
@@ -146,5 +165,49 @@ void main() {
       relays: const ['wss://nos.lol', 'http://not-a-relay'],
     );
     expect(Invite.tryDecode(inv.encode())!.relays, ['wss://nos.lol']);
+  });
+
+  test('fetches every page from a relay that caps its answers', () async {
+    final nostr = NostrSync(timeout: const Duration(seconds: 3));
+    final a = await GroupReplica.found(
+      creator: alice,
+      name: 'Big',
+      creatorName: 'Alice',
+    );
+    for (var i = 0; i < 250; i++) {
+      await a.append(alice, EventType.groupRenamed, {'name': 'Big $i'});
+    }
+    await nostr.sync(a, [relay.url]);
+    expect(relay.stored.length, 251);
+    // Spread the entries over time, oldest first, as real use would.
+    for (var i = 0; i < relay.stored.length; i++) {
+      relay.stored[i]['created_at'] = 1000000 + i ~/ 2;
+    }
+    relay.cap = 100;
+    final b = GroupReplica(groupId: a.groupId, groupKey: a.groupKey);
+    final r = await nostr.sync(b, [relay.url]);
+    expect(r.received, 251);
+    expect(r.sent, 0);
+    expect(b.state.name, 'Big 249');
+  });
+
+  test('a relay that never confirms still delivers what it sent', () async {
+    final nostr = NostrSync(timeout: const Duration(milliseconds: 500));
+    final a = await GroupReplica.found(
+      creator: alice,
+      name: 'Quiet',
+      creatorName: 'Alice',
+    );
+    await nostr.sync(a, [relay.url]);
+    relay.sendOk = false;
+    final b = GroupReplica(groupId: a.groupId, groupKey: a.groupKey);
+    await b.append(bob, EventType.memberJoined, {
+      'name': 'Bob',
+      'invitedBy': alice.publicKeyHex,
+    });
+    final r = await nostr.sync(b, [relay.url]);
+    expect(r.received, 1);
+    expect(r.sent, 0);
+    expect(b.state.name, 'Quiet');
   });
 }

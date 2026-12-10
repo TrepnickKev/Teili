@@ -71,6 +71,7 @@ class Activity {
     this.before,
     this.after,
     this.relays,
+    this.invitedBy,
   });
 
   final String eventId;
@@ -88,6 +89,9 @@ class Activity {
 
   /// For sync mode changes: the relays afterwards (empty = WLAN Only).
   final List<String>? relays;
+
+  /// For joins: who invited the member that time.
+  final String? invitedBy;
 
   String? get expenseId => after?.id ?? before?.id;
 }
@@ -193,6 +197,9 @@ class GroupState {
         after: _after,
         relays: e.type == EventType.groupSettings
             ? List.unmodifiable(nostrRelays)
+            : null,
+        invitedBy: e.type == EventType.memberJoined
+            ? e.body['invitedBy'] as String?
             : null,
       ),
     );

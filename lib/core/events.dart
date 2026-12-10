@@ -1,0 +1,180 @@
+import 'dart:convert';
+
+import 'package:cryptography/cryptography.dart';
+
+import 'bytes.dart';
+import 'canonical_json.dart';
+import 'identity.dart';
+
+/// Kinds of change a member can make to a group. Events are immutable; the
+/// group's state is always recomputed from the full set (see GroupState).
+enum EventType {
+  groupCreated,
+  groupRenamed,
+  memberJoined,
+  memberRenamed,
+  memberLeft,
+  expenseAdded,
+  expenseEdited,
+  expenseDeleted,
+}
+
+/// One signed entry in a group's log.
+class GroupEvent {
+  GroupEvent({
+    required this.id,
+    required this.groupId,
+    required this.author,
+    required this.seq,
+    required this.lamport,
+    required this.timestamp,
+    required this.type,
+    required this.body,
+    required this.signature,
+  });
+
+  /// SHA-256 (hex) of the canonical unsigned content.
+  final String id;
+  final String groupId;
+
+  /// Author's public key (hex).
+  final String author;
+
+  /// 1, 2, 3 ... per author per group. Lets peers say "I have up to n".
+  final int seq;
+
+  /// Lamport clock: higher than every event the author had seen.
+  final int lamport;
+
+  /// Author's wall clock (ms since epoch). Display only, never for ordering.
+  final int timestamp;
+  final EventType type;
+  final Map<String, Object?> body;
+  final String signature;
+
+  static Map<String, Object?> _unsigned({
+    required String groupId,
+    required String author,
+    required int seq,
+    required int lamport,
+    required int timestamp,
+    required EventType type,
+    required Map<String, Object?> body,
+  }) => {
+    'v': 1,
+    'group': groupId,
+    'author': author,
+    'seq': seq,
+    'lamport': lamport,
+    'ts': timestamp,
+    'type': type.name,
+    'body': body,
+  };
+
+  static Future<String> _hash(String canonical) async {
+    final h = await Sha256().hash(utf8.encode(canonical));
+    return toHex(h.bytes);
+  }
+
+  static Future<GroupEvent> create({
+    required Identity author,
+    required String groupId,
+    required int seq,
+    required int lamport,
+    required EventType type,
+    required Map<String, Object?> body,
+    int? timestamp,
+  }) async {
+    final ts = timestamp ?? DateTime.now().millisecondsSinceEpoch;
+    final canonical = canonicalJson(
+      _unsigned(
+        groupId: groupId,
+        author: author.publicKeyHex,
+        seq: seq,
+        lamport: lamport,
+        timestamp: ts,
+        type: type,
+        body: body,
+      ),
+    );
+    return GroupEvent(
+      id: await _hash(canonical),
+      groupId: groupId,
+      author: author.publicKeyHex,
+      seq: seq,
+      lamport: lamport,
+      timestamp: ts,
+      type: type,
+      body: body,
+      signature: await author.sign(utf8.encode(canonical)),
+    );
+  }
+
+  /// True when the id matches the content and the author's signature holds.
+  Future<bool> verify() async {
+    final canonical = canonicalJson(
+      _unsigned(
+        groupId: groupId,
+        author: author,
+        seq: seq,
+        lamport: lamport,
+        timestamp: timestamp,
+        type: type,
+        body: body,
+      ),
+    );
+    if (await _hash(canonical) != id) return false;
+    return Identity.verify(
+      utf8.encode(canonical),
+      signatureHex: signature,
+      publicKeyHex: author,
+    );
+  }
+
+  /// Total order used to fold the log. Same on every phone.
+  static int compare(GroupEvent a, GroupEvent b) {
+    final l = a.lamport.compareTo(b.lamport);
+    if (l != 0) return l;
+    final au = a.author.compareTo(b.author);
+    if (au != 0) return au;
+    return a.id.compareTo(b.id);
+  }
+
+  Map<String, Object?> toJson() => {
+    ..._unsigned(
+      groupId: groupId,
+      author: author,
+      seq: seq,
+      lamport: lamport,
+      timestamp: timestamp,
+      type: type,
+      body: body,
+    ),
+    'id': id,
+    'sig': signature,
+  };
+
+  /// Parses an event; returns null for anything malformed or of an unknown
+  /// type (e.g. written by a newer app version), which is then ignored.
+  static GroupEvent? tryFromJson(Object? json) {
+    try {
+      final m = json as Map<String, Object?>;
+      if (m['v'] != 1) return null;
+      final type = EventType.values.asNameMap()[m['type']];
+      if (type == null) return null;
+      return GroupEvent(
+        id: m['id'] as String,
+        groupId: m['group'] as String,
+        author: m['author'] as String,
+        seq: m['seq'] as int,
+        lamport: m['lamport'] as int,
+        timestamp: m['ts'] as int,
+        type: type,
+        body: Map<String, Object?>.from(m['body'] as Map),
+        signature: m['sig'] as String,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+}

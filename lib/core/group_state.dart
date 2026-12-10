@@ -1,0 +1,175 @@
+import 'events.dart';
+import 'split.dart';
+
+class Member {
+  Member({required this.id, required this.name, required this.joinedAt});
+  final String id;
+  String name;
+  final int joinedAt;
+  bool left = false;
+}
+
+class Expense {
+  Expense({
+    required this.id,
+    required this.title,
+    required this.amount,
+    required this.payer,
+    required this.participants,
+    required this.date,
+    required this.createdBy,
+  });
+  final String id;
+  String title;
+
+  /// Minor units of the group currency.
+  int amount;
+  String payer;
+  List<String> participants;
+
+  /// ms since epoch, as entered by the user.
+  int date;
+  final String createdBy;
+  bool deleted = false;
+
+  SplitInput get splitInput =>
+      SplitInput(amount: amount, payer: payer, participants: participants);
+}
+
+/// The group as it looks after applying every valid event in the shared
+/// total order. Invalid events (non-members, bad references) are skipped
+/// rather than rejected, so all phones skip the same ones.
+class GroupState {
+  GroupState._(this.groupId);
+
+  final String groupId;
+  String? creator;
+  String name = '';
+  String currency = 'EUR';
+  final Map<String, Member> members = {};
+  final Map<String, Expense> _expenses = {};
+
+  /// Events that were skipped as invalid (useful for debugging).
+  final List<GroupEvent> ignored = [];
+
+  Iterable<Member> get activeMembers => members.values.where((m) => !m.left);
+
+  List<Expense> get expenses =>
+      _expenses.values.where((e) => !e.deleted).toList()
+        ..sort((a, b) => b.date.compareTo(a.date));
+
+  bool isActiveMember(String id) => members[id]?.left == false;
+
+  Map<String, int> get balances =>
+      netBalances(expenses.map((e) => e.splitInput), members: members.keys);
+
+  List<Transfer> get suggestedTransfers => settleUp(balances);
+
+  static GroupState fold(String groupId, Iterable<GroupEvent> events) {
+    final s = GroupState._(groupId);
+    final sorted = events.where((e) => e.groupId == groupId).toList()
+      ..sort(GroupEvent.compare);
+    for (final e in sorted) {
+      if (!s._apply(e)) s.ignored.add(e);
+    }
+    return s;
+  }
+
+  bool _apply(GroupEvent e) {
+    final b = e.body;
+    switch (e.type) {
+      case EventType.groupCreated:
+        if (creator != null) return false;
+        creator = e.author;
+        name = b['name'] as String? ?? '';
+        currency = b['currency'] as String? ?? 'EUR';
+        members[e.author] = Member(
+          id: e.author,
+          name: b['memberName'] as String? ?? '',
+          joinedAt: e.timestamp,
+        );
+        return true;
+      case EventType.memberJoined:
+        final inviter = b['invitedBy'] as String?;
+        if (inviter == null || !isActiveMember(inviter)) return false;
+        if (isActiveMember(e.author)) return false;
+        final existing = members[e.author];
+        if (existing != null) {
+          existing
+            ..left = false
+            ..name = b['name'] as String? ?? existing.name;
+        } else {
+          members[e.author] = Member(
+            id: e.author,
+            name: b['name'] as String? ?? '',
+            joinedAt: e.timestamp,
+          );
+        }
+        return true;
+      default:
+        break;
+    }
+
+    // Everything below needs an active member as author.
+    if (!isActiveMember(e.author)) return false;
+    switch (e.type) {
+      case EventType.groupRenamed:
+        name = b['name'] as String? ?? name;
+        return true;
+      case EventType.memberRenamed:
+        members[e.author]!.name = b['name'] as String? ?? '';
+        return true;
+      case EventType.memberLeft:
+        members[e.author]!.left = true;
+        return true;
+      case EventType.expenseAdded:
+        final id = b['expenseId'] as String?;
+        if (id == null || _expenses.containsKey(id)) return false;
+        final exp = _readExpense(id, b, e.author);
+        if (exp == null) return false;
+        _expenses[id] = exp;
+        return true;
+      case EventType.expenseEdited:
+        final exp = _expenses[b['expenseId']];
+        if (exp == null || exp.deleted) return false;
+        final updated = _readExpense(exp.id, {
+          'title': exp.title,
+          'amount': exp.amount,
+          'payer': exp.payer,
+          'participants': exp.participants,
+          'date': exp.date,
+          ...b,
+        }, exp.createdBy);
+        if (updated == null) return false;
+        _expenses[exp.id] = updated;
+        return true;
+      case EventType.expenseDeleted:
+        final exp = _expenses[b['expenseId']];
+        if (exp == null || exp.deleted) return false;
+        exp.deleted = true;
+        return true;
+      case EventType.groupCreated:
+      case EventType.memberJoined:
+        return false;
+    }
+  }
+
+  Expense? _readExpense(String id, Map<String, Object?> b, String createdBy) {
+    final amount = b['amount'];
+    final payer = b['payer'];
+    final participants = (b['participants'] as List?)?.whereType<String>();
+    if (amount is! int || amount <= 0) return null;
+    if (payer is! String || !members.containsKey(payer)) return null;
+    if (participants == null || participants.isEmpty) return null;
+    if (!participants.every(members.containsKey)) return null;
+    return Expense(
+      id: id,
+      title: b['title'] as String? ?? '',
+      amount: amount,
+      payer: payer,
+      participants: participants.toSet().toList()..sort(),
+      date: b['date'] as int? ?? 0,
+      createdBy: createdBy,
+    );
+  }
+}

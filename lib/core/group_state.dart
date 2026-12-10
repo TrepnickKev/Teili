@@ -120,6 +120,21 @@ class GroupState {
 
   Expense? expense(String id) => _expenses[id];
 
+  /// Dates of the earliest and latest bill, or null without bills.
+  (DateTime, DateTime)? get billDateRange {
+    final bills = expenses;
+    if (bills.isEmpty) return null;
+    final dates = bills.map((e) => e.date);
+    return (
+      DateTime.fromMillisecondsSinceEpoch(
+        dates.reduce((a, b) => a < b ? a : b),
+      ),
+      DateTime.fromMillisecondsSinceEpoch(
+        dates.reduce((a, b) => a > b ? a : b),
+      ),
+    );
+  }
+
   Iterable<Member> get activeMembers => members.values.where((m) => !m.left);
 
   List<Expense> get expenses =>

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/invite.dart';
 import '../state/app_controller.dart';
 import 'avatar.dart';
+import 'format.dart';
 import 'settings_screen.dart';
 import 'group_screen.dart';
 import 'paste_code_dialog.dart';
@@ -63,14 +64,17 @@ class HomeScreen extends StatelessWidget {
                       builder: (context) {
                         final s = g.state;
                         final joined = s.isActiveMember(app.me.publicKeyHex);
+                        final range = s.billDateRange;
                         return ListTile(
                           leading: const Icon(Icons.group),
                           title: Text(s.name.isEmpty ? 'Joining…' : s.name),
+                          isThreeLine: joined && range != null,
                           subtitle: Text(
-                            joined
-                                ? '${s.activeMembers.length} members · '
+                            !joined
+                                ? 'Waiting for the first sync with a member'
+                                : '${s.activeMembers.length} members · '
                                       '${s.expenses.length} bills'
-                                : 'Waiting for the first sync with a member',
+                                      '${range == null ? '' : '\n${formatDateRange(range.$1, range.$2)}'}',
                           ),
                           onTap: () {
                             // Fetch the latest changes while the group opens.

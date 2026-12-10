@@ -5,7 +5,6 @@ import '../core/invite.dart';
 import '../state/app_controller.dart';
 import '../sync/lan_sync.dart';
 import '../sync/nostr_sync.dart';
-import 'activity_text.dart';
 import 'add_expense_screen.dart';
 import 'avatar.dart';
 import 'earlier_bills_dialog.dart';
@@ -53,7 +52,7 @@ class GroupScreen extends StatelessWidget {
         );
       }
       return DefaultTabController(
-        length: 4,
+        length: 3,
         child: Scaffold(
           appBar: AppBar(
             title: Text(s.name.isEmpty ? 'Joining…' : s.name),
@@ -89,13 +88,10 @@ class GroupScreen extends StatelessWidget {
               ),
             ],
             bottom: const TabBar(
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
               tabs: [
                 Tab(text: 'Bills'),
                 Tab(text: 'Balances'),
                 Tab(text: 'Members'),
-                Tab(text: 'Timeline'),
               ],
             ),
           ),
@@ -116,7 +112,6 @@ class GroupScreen extends StatelessWidget {
                     _Bills(app: app, groupId: groupId, state: s),
                     _Balances(state: s),
                     _Members(app: app, groupId: groupId, state: s),
-                    _Timeline(app: app, groupId: groupId, state: s),
                   ],
                 ),
           floatingActionButton: joined
@@ -374,22 +369,40 @@ class _Bills extends StatelessWidget {
     if (bills.isEmpty) {
       return const Center(child: Text('No bills yet. Tap + to add one.'));
     }
-    final byDay = <String, List<Expense>>{};
+    // Bills are sorted newest first, so each day's bills are adjacent.
+    final byDay = <DateTime, List<Expense>>{};
     for (final e in bills) {
-      final day = formatDay(DateTime.fromMillisecondsSinceEpoch(e.date));
+      final day = DateUtils.dateOnly(
+        DateTime.fromMillisecondsSinceEpoch(e.date),
+      );
       byDay.putIfAbsent(day, () => []).add(e);
     }
+    final range = state.billDateRange!;
+    final days = byDay.entries.toList();
     return ListView(
+      padding: const EdgeInsets.only(bottom: 88),
       children: [
-        for (final MapEntry(key: day, value: dayBills) in byDay.entries) ...[
-          _DayHeader(day),
-          for (final e in dayBills) _bill(context, e),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Text(
+            '${bills.length} bills · ${formatDateRange(range.$1, range.$2)}',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+        for (var i = 0; i < days.length; i++) ...[
+          _DayHeader(days[i].key, first: i == 0),
+          for (final e in days[i].value)
+            _TimelineRow(
+              last: i == days.length - 1 && e == days[i].value.last,
+              child: _bill(context, e),
+            ),
         ],
       ],
     );
   }
 
   Widget _bill(BuildContext context, Expense e) => ListTile(
+    contentPadding: const EdgeInsets.only(right: 16),
     leading: MemberAvatar(e.payer),
     title: Text(e.title),
     subtitle: Text(
@@ -427,70 +440,87 @@ class _Bills extends StatelessWidget {
   );
 }
 
+const _gutter = 40.0;
+
+/// A day on the bills timeline: a dot on the line and the date.
 class _DayHeader extends StatelessWidget {
-  const _DayHeader(this.day);
-  final String day;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-    child: Text(
-      day,
-      style: Theme.of(context).textTheme.labelLarge
-          ?.copyWith(color: Theme.of(context).colorScheme.primary),
-    ),
-  );
-}
-
-/// Everything that happened in the group, newest first, by day.
-class _Timeline extends StatelessWidget {
-  const _Timeline({
-    required this.app,
-    required this.groupId,
-    required this.state,
-  });
-  final AppController app;
-  final String groupId;
-  final GroupState state;
+  const _DayHeader(this.day, {required this.first});
+  final DateTime day;
+  final bool first;
 
   @override
   Widget build(BuildContext context) {
-    final byDay = <String, List<Activity>>{};
-    for (final a in state.history.reversed) {
-      final day = formatDay(DateTime.fromMillisecondsSinceEpoch(a.timestamp));
-      byDay.putIfAbsent(day, () => []).add(a);
-    }
-    return ListView(
-      children: [
-        for (final MapEntry(key: day, value: entries) in byDay.entries) ...[
-          _DayHeader(day),
-          for (final a in entries) _entry(context, a),
+    final color = Theme.of(context).colorScheme.primary;
+    final line = color.withValues(alpha: 0.3);
+    final label = formatDay(day);
+    final full = formatDate(day);
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: _gutter,
+            child: Column(
+              children: [
+                // The line starts at the newest day's dot.
+                Expanded(
+                  child: Container(width: 2, color: first ? null : line),
+                ),
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                Expanded(child: Container(width: 2, color: line)),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(0, 16, 16, 8),
+              child: Text(
+                full.startsWith(label) ? full : '$label · $full',
+                style: Theme.of(context).textTheme.labelLarge
+                    ?.copyWith(color: color),
+              ),
+            ),
+          ),
         ],
-      ],
+      ),
     );
   }
+}
 
-  Widget _entry(BuildContext context, Activity a) {
-    final bill = a.expenseId == null ? null : state.expense(a.expenseId!);
-    final open = bill != null && !bill.deleted;
-    return ListTile(
-      leading: MemberAvatar(a.author, size: 32),
-      title: Text(describeActivity(a, state)),
-      trailing: Text(
-        formatTime(DateTime.fromMillisecondsSinceEpoch(a.timestamp)),
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
-      onTap: open
-          ? () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => AddExpenseScreen(
-                  app: app,
-                  groupId: groupId,
-                  existing: bill,
-                ),
+/// A bill on the timeline, with the line running down its left side.
+class _TimelineRow extends StatelessWidget {
+  const _TimelineRow({required this.child, required this.last});
+  final Widget child;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: _gutter,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Container(
+                width: 2,
+                height: last ? 28 : double.infinity,
+                color: color.withValues(alpha: 0.3),
               ),
-            )
-          : null,
+            ),
+          ),
+          Expanded(child: child),
+        ],
+      ),
     );
   }
 }

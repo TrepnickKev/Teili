@@ -59,3 +59,21 @@ String formatDay(DateTime day, {DateTime? now}) {
 String formatTime(DateTime t) =>
     '${t.hour.toString().padLeft(2, '0')}:'
     '${t.minute.toString().padLeft(2, '0')}';
+
+/// "Thu, 10 Dec 2026".
+String formatDate(DateTime d) =>
+    '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]} ${d.year}';
+
+/// The span of a group's bills: "10 Dec 2026", "7 – 10 Dec 2026",
+/// "28 Nov – 10 Dec 2026" or "28 Dec 2025 – 3 Jan 2026".
+String formatDateRange(DateTime first, DateTime last) {
+  String dm(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+  if (DateUtils.isSameDay(first, last)) return '${dm(last)} ${last.year}';
+  if (first.year != last.year) {
+    return '${dm(first)} ${first.year} – ${dm(last)} ${last.year}';
+  }
+  if (first.month == last.month) {
+    return '${first.day} – ${dm(last)} ${last.year}';
+  }
+  return '${dm(first)} – ${dm(last)} ${last.year}';
+}

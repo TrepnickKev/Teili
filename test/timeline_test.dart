@@ -68,4 +68,40 @@ void main() {
     expect(formatDay(DateTime(2025, 3, 1), now: now), 'Sat, 1 Mar 2025');
     expect(formatTime(DateTime(2026, 1, 1, 9, 5)), '09:05');
   });
+
+  test('date ranges stay short', () {
+    final d = DateTime(2026, 12, 10, 18);
+    expect(formatDateRange(d, d), '10 Dec 2026');
+    expect(formatDateRange(DateTime(2026, 12, 7), d), '7 – 10 Dec 2026');
+    expect(formatDateRange(DateTime(2026, 11, 28), d), '28 Nov – 10 Dec 2026');
+    expect(
+      formatDateRange(DateTime(2025, 12, 28), DateTime(2026, 1, 3)),
+      '28 Dec 2025 – 3 Jan 2026',
+    );
+    expect(formatDate(d), 'Thu, 10 Dec 2026');
+  });
+
+  test('a group knows the dates of its first and last bill', () async {
+    final alice = await Identity.generate();
+    final a = alice.publicKeyHex;
+    final g = await GroupReplica.found(
+      creator: alice,
+      name: 'Trip',
+      creatorName: 'Alice',
+    );
+    expect(g.state.billDateRange, isNull);
+    for (final (id, day) in [('b', 9), ('a', 7), ('c', 10)]) {
+      await g.append(alice, EventType.expenseAdded, {
+        'expenseId': id,
+        'title': id,
+        'amount': 100,
+        'payer': a,
+        'participants': [a],
+        'date': DateTime(2026, 12, day, 12).millisecondsSinceEpoch,
+      });
+    }
+    final (first, last) = g.state.billDateRange!;
+    expect(first, DateTime(2026, 12, 7, 12));
+    expect(last, DateTime(2026, 12, 10, 12));
+  });
 }

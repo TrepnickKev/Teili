@@ -4,6 +4,7 @@ import '../core/invite.dart';
 import '../state/app_controller.dart';
 import 'avatar.dart';
 import 'group_screen.dart';
+import 'paste_code_dialog.dart';
 import 'qr_scan_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -135,11 +136,39 @@ class HomeScreen extends StatelessWidget {
   }
 
   Future<void> _join(BuildContext context) async {
-    final text = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (_) => const QrScanScreen(title: 'Scan invite'),
+    final how = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.qr_code_scanner),
+              title: const Text('Scan invite QR code'),
+              onTap: () => Navigator.pop(context, 'scan'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.content_paste),
+              title: const Text('Paste invite link'),
+              onTap: () => Navigator.pop(context, 'paste'),
+            ),
+          ],
+        ),
       ),
     );
+    if (how == null || !context.mounted) return;
+    final text = how == 'paste'
+        ? await showPasteCodeDialog(
+            context,
+            title: 'Paste invite link',
+            hint: 'tabkin://invite?d=…',
+            isValid: (t) => Invite.tryDecode(t) != null,
+          )
+        : await Navigator.of(context).push<String>(
+            MaterialPageRoute(
+              builder: (_) => const QrScanScreen(title: 'Scan invite'),
+            ),
+          );
     if (text == null || !context.mounted) return;
     final invite = Invite.tryDecode(text);
     if (invite == null) {

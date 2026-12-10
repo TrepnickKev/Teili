@@ -24,6 +24,24 @@ member deletes it, it is gone.
   see ciphertext under a key-derived topic, with a 90-day NIP-40 expiry.
   Planned: mDNS discovery, encrypted sync file.
 
+## F-Droid compatibility
+
+Tabkin uses no proprietary Google components (no Play Services, Firebase,
+ML Kit or ads), so it can be built for F-Droid. `test/fdroid_deps_test.dart`
+fails if one sneaks into the Dart dependencies.
+
+Native Android libraries pulled in by plugins, all open source:
+
+| Plugin | Android library | License |
+| --- | --- | --- |
+| flutter_zxing (QR scanning, zxing-cpp) | AndroidX CameraX, Guava | Apache-2.0 |
+| flutter_secure_storage | Google Tink | Apache-2.0 |
+| image_picker (via flutter_zxing) | AndroidX | Apache-2.0 |
+| path_provider | none (JNI) | BSD-3-Clause |
+
+QR scanning deliberately uses zxing-cpp instead of `mobile_scanner`, which
+relies on ML Kit.
+
 ## Develop
 
 Requires Flutter >= 3.50 (same as EmberSpark).

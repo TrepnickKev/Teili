@@ -9,6 +9,7 @@ import 'add_expense_screen.dart';
 import 'avatar.dart';
 import 'earlier_bills_dialog.dart';
 import 'format.dart';
+import 'paste_code_dialog.dart';
 import 'qr_scan_screen.dart';
 import 'qr_show_screen.dart';
 
@@ -139,7 +140,8 @@ class GroupScreen extends StatelessWidget {
           title: 'Invite to ${g.state.name}',
           data: invite.encode(),
           explanation:
-              'Let the new member scan this in Tabkin. Anyone with this '
+              'Let the new member scan this in Tabkin, or copy the link and '
+              'send it to them to paste. Anyone with this '
               'code can join, so only share it with people you invite.\n\n'
               'Stay on the same Wi-Fi so their phone can fetch all bills now.',
         ),
@@ -163,6 +165,11 @@ class GroupScreen extends StatelessWidget {
               leading: const Icon(Icons.qr_code_scanner),
               title: const Text('Scan a member\'s sync code'),
               onTap: () => Navigator.pop(context, 'scan'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.content_paste),
+              title: const Text('Paste a member\'s sync link'),
+              onTap: () => Navigator.pop(context, 'paste'),
             ),
             if (app.group(groupId)!.state.nostrRelays.isNotEmpty)
               ListTile(
@@ -209,12 +216,19 @@ class GroupScreen extends StatelessWidget {
           ),
         ),
       );
-    } else if (choice == 'scan') {
-      final text = await Navigator.of(context).push<String>(
-        MaterialPageRoute(
-          builder: (_) => const QrScanScreen(title: 'Scan sync code'),
-        ),
-      );
+    } else if (choice == 'scan' || choice == 'paste') {
+      final text = choice == 'paste'
+          ? await showPasteCodeDialog(
+              context,
+              title: 'Paste sync link',
+              hint: 'tabkin://sync?…',
+              isValid: (t) => SyncOffer.tryDecode(t) != null,
+            )
+          : await Navigator.of(context).push<String>(
+              MaterialPageRoute(
+                builder: (_) => const QrScanScreen(title: 'Scan sync code'),
+              ),
+            );
       if (text == null || !context.mounted) return;
       final offer = SyncOffer.tryDecode(text);
       final addr = offer == null ? null : parseAddress(offer.address);

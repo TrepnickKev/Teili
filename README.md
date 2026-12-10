@@ -28,7 +28,7 @@ member deletes it, it is gone.
 
 Tabkin uses no proprietary Google components (no Play Services, Firebase,
 ML Kit or ads), so it can be built for F-Droid. `test/fdroid_deps_test.dart`
-fails if one sneaks into the Dart dependencies.
+fails if a Dart dependency brings one in.
 
 Native Android libraries pulled in by plugins, all open source:
 
@@ -39,8 +39,7 @@ Native Android libraries pulled in by plugins, all open source:
 | image_picker (via flutter_zxing) | AndroidX | Apache-2.0 |
 | path_provider | none (JNI) | BSD-3-Clause |
 
-QR scanning deliberately uses zxing-cpp instead of `mobile_scanner`, which
-relies on ML Kit.
+QR scanning uses zxing-cpp; the more common `mobile_scanner` needs ML Kit.
 
 ## Develop
 

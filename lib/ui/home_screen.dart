@@ -39,8 +39,9 @@ class HomeScreen extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.all(32),
                   child: Text(
-                    'No groups yet.\nCreate one, or scan a friend\'s invite.\n\n'
-                    'Groups live only on the members\' phones.',
+                    'No groups yet.\nCreate one, or join with an invite from a '
+                    'friend.\n\nGroups are stored only on their members\' '
+                    'phones.',
                     textAlign: TextAlign.center,
                   ),
                 ),

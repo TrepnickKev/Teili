@@ -100,8 +100,9 @@ class GroupScreen extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.all(32),
                     child: Text(
-                      'You are in once you have synced with a member.\n'
-                      'Tap the sync button and scan their sync code.',
+                      'You can see the group after your first sync with a '
+                      'member.\nTap the sync button, then scan or paste their '
+                      'sync code.',
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -143,7 +144,7 @@ class GroupScreen extends StatelessWidget {
               'Let the new member scan this in Tabkin, or copy the link and '
               'send it to them to paste. Anyone with this '
               'code can join, so only share it with people you invite.\n\n'
-              'Stay on the same Wi-Fi so their phone can fetch all bills now.',
+              'On the same Wi-Fi, their phone fetches all bills right away.',
         ),
       ),
     );
@@ -267,8 +268,8 @@ class GroupScreen extends StatelessWidget {
               const Text(
                 'Lets members who are not nearby stay up to date through '
                 'public Nostr relays. Relays only store encrypted entries '
-                'that expire after 90 days; they cannot read them. This '
-                'applies to every member of the group.',
+                'that expire after 90 days; they cannot read them. The '
+                'setting changes for every member of the group.',
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,

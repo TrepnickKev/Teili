@@ -53,6 +53,7 @@ Native Android libraries pulled in by plugins, all open source:
 | workmanager (background check) | AndroidX WorkManager | Apache-2.0 |
 | flutter_local_notifications | AndroidX Core, Gson | Apache-2.0 |
 | package_info_plus (About) | none | BSD-3-Clause |
+| url_launcher (donation link) | AndroidX Core, Browser | Apache-2.0 |
 | path_provider | none (JNI) | BSD-3-Clause |
 
 QR scanning uses zxing-cpp, because the more common `mobile_scanner` needs
@@ -68,3 +69,9 @@ flutter analyze
 flutter test
 flutter run
 ```
+
+## Support
+
+Tabkin is built and maintained in spare time. If it makes splitting bills
+with friends easier, the Lightning donation address is shown inside the app
+at **Settings → About**. Every bit keeps the project alive. Thank you.

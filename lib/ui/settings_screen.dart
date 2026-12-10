@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
 import '../background/background_check.dart';
 import '../state/app_controller.dart';
 import '../storage/settings_store.dart';
+import 'about_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.app, this.store});
@@ -51,27 +51,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) setState(() => _notifications = on);
   }
 
-  Future<void> _about() async {
-    final info = await PackageInfo.fromPlatform();
-    if (!mounted) return;
-    showAboutDialog(
-      context: context,
-      applicationName: 'Tabkin',
-      applicationVersion: info.version,
-      applicationLegalese: 'Licensed under the GNU GPL v3.',
-      children: const [
-        SizedBox(height: 16),
-        Text(
-          'Tabkin splits bills within a group. Each group lives only on its '
-          'members\' phones and syncs directly between them, or through '
-          'Nostr relays that only see encrypted data. There is no account '
-          'and no Tabkin server. Once every member deletes a group, it is '
-          'gone.',
-        ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final supported = BackgroundCheck.supported;
@@ -100,7 +79,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: const Text('About'),
-            onTap: _about,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
+            ),
           ),
         ],
       ),

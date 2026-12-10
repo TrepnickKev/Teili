@@ -268,7 +268,7 @@ class GroupScreen extends StatelessWidget {
               const Text(
                 'Lets members who are not nearby stay up to date through '
                 'public Nostr relays. Relays only store encrypted entries '
-                'that expire after 90 days; they cannot read them. The '
+                'that expire after 90 days, and they cannot read them. The '
                 'setting changes for every member of the group.',
               ),
               SwitchListTile(

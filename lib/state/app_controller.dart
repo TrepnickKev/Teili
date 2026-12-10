@@ -1,4 +1,6 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 
 import '../core/bytes.dart';
 import '../core/events.dart';
@@ -22,8 +24,18 @@ class AppController extends ChangeNotifier {
       _groupStore = groupStore ?? GroupStore();
 
   final NostrSync _nostr = NostrSync();
-  final Set<String> _relaySyncRunning = {};
-  final Set<String> _relaySyncAgain = {};
+  final Set<String> _syncRunning = {};
+  final Set<String> _syncAgain = {};
+  Timer? _syncTimer;
+  AppLifecycleListener? _lifecycle;
+  bool _syncingAll = false;
+
+  /// Port the app listens on for nearby phones. Fixed, so a phone's address
+  /// stays the same across restarts and others can reconnect without a QR.
+  static const preferredPort = 47321;
+
+  /// How often groups sync in the background while the app is open.
+  static const syncInterval = Duration(seconds: 30);
   final IdentityStore _identityStore;
   final GroupStore _groupStore;
 
@@ -48,6 +60,86 @@ class AppController extends ChangeNotifier {
     }
     ready = true;
     notifyListeners();
+    await _startBackgroundSync();
+  }
+
+  /// Keeps groups up to date without the user doing anything: listens for
+  /// nearby members, and while the app is open syncs every group with the
+  /// members' phones it has met before and, if enabled, the Nostr relays.
+  /// Runs right away, every [syncInterval], and whenever the app comes back
+  /// to the foreground. Phones cannot sync while the app is closed.
+  Future<void> _startBackgroundSync() async {
+    try {
+      await ensureListening();
+    } catch (_) {
+      // No network permission or no interface; relays may still work.
+    }
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _restartTimer();
+        syncAllInBackground();
+      },
+      onPause: () => _syncTimer?.cancel(),
+    );
+    _restartTimer();
+    unawaited(syncAllInBackground());
+  }
+
+  void _restartTimer() {
+    _syncTimer?.cancel();
+    _syncTimer = Timer.periodic(syncInterval, (_) => syncAllInBackground());
+  }
+
+  /// Syncs every group once; failures are silent and retried next round.
+  Future<void> syncAllInBackground() async {
+    if (_syncingAll) return;
+    _syncingAll = true;
+    try {
+      for (final g in _groups.values.toList()) {
+        await syncGroupInBackground(g);
+      }
+    } finally {
+      _syncingAll = false;
+    }
+  }
+
+  /// Syncs [g] with known nearby members, then with its relays if enabled.
+  /// If called while a sync of [g] runs, it runs once more afterwards so
+  /// fresh local changes still go out.
+  Future<void> syncGroupInBackground(GroupReplica g) async {
+    if (!_syncRunning.add(g.groupId)) {
+      _syncAgain.add(g.groupId);
+      return;
+    }
+    try {
+      for (final address in g.peerAddresses.take(3).toList()) {
+        final addr = parseAddress(address);
+        // Skip this phone's own address. Android emulators all share
+        // 10.0.2.15, so an emulator's invite can point back at itself.
+        if (addr == null || address == _localAddress) continue;
+        try {
+          await syncWith(
+            g,
+            addr.$1,
+            addr.$2,
+            connectTimeout: const Duration(seconds: 3),
+          );
+        } catch (_) {
+          // That phone is off, asleep or on another network.
+        }
+      }
+      if (g.state.nostrRelays.isNotEmpty) {
+        try {
+          final r = await _nostr.sync(g, g.state.nostrRelays);
+          if (r.received > 0) await _commit(g);
+        } catch (_) {
+          // Offline; next round.
+        }
+      }
+    } finally {
+      _syncRunning.remove(g.groupId);
+      if (_syncAgain.remove(g.groupId)) _pushChanges(g);
+    }
   }
 
   Future<void> setDisplayName(String name) async {
@@ -85,7 +177,7 @@ class AppController extends ChangeNotifier {
       'date': date.millisecondsSinceEpoch,
     });
     await _commit(g);
-    _pushToRelays(g);
+    _pushChanges(g);
   }
 
   Future<void> editExpense(
@@ -98,13 +190,13 @@ class AppController extends ChangeNotifier {
       ...changes,
     });
     await _commit(g);
-    _pushToRelays(g);
+    _pushChanges(g);
   }
 
   Future<void> deleteExpense(GroupReplica g, String expenseId) async {
     await g.append(me, EventType.expenseDeleted, {'expenseId': expenseId});
     await _commit(g);
-    _pushToRelays(g);
+    _pushChanges(g);
   }
 
   /// Members I invited who joined after some bills were added and whom I
@@ -138,7 +230,7 @@ class AppController extends ChangeNotifier {
       });
     }
     await markJoinPromptHandled(g, memberId);
-    _pushToRelays(g);
+    _pushChanges(g);
   }
 
   Future<void> markJoinPromptHandled(GroupReplica g, String memberId) async {
@@ -160,9 +252,11 @@ class AppController extends ChangeNotifier {
   /// `host:port` to put in QR codes, or null when there is no network.
   Future<String?> ensureListening() async {
     _server ??= await LanSyncServer.start(
+      port: preferredPort,
       lookup: (id) async => _groups[id],
-      onSynced: (g, r) {
-        if (r.received > 0) _commit(g);
+      onSynced: (g, r, peerAddress) {
+        final newPeer = peerAddress != null && g.rememberPeer(peerAddress);
+        if (r.received > 0 || newPeer) _commit(g);
       },
     );
     final ip = await localIpv4();
@@ -200,8 +294,16 @@ class AppController extends ChangeNotifier {
     SyncResult? result;
     final addr = inv.address == null ? null : parseAddress(inv.address!);
     if (addr != null) {
+      // Remember the inviter even if unreachable now: background sync
+      // keeps trying while the app is open.
+      if (g.rememberPeer(inv.address!)) await _commit(g);
       try {
-        result = await syncWith(g, addr.$1, addr.$2);
+        await ensureListening();
+      } catch (_) {}
+      try {
+        if (inv.address != _localAddress) {
+          result = await syncWith(g, addr.$1, addr.$2);
+        }
       } catch (_) {
         // Not reachable now; try the relays, if the group uses them.
       }
@@ -217,9 +319,21 @@ class AppController extends ChangeNotifier {
     return (g, result);
   }
 
-  Future<SyncResult> syncWith(GroupReplica g, String host, int port) async {
-    final r = await lanSync(host, port, g);
-    await _commit(g);
+  Future<SyncResult> syncWith(
+    GroupReplica g,
+    String host,
+    int port, {
+    Duration connectTimeout = const Duration(seconds: 10),
+  }) async {
+    final r = await lanSync(
+      host,
+      port,
+      g,
+      listenPort: _server?.port,
+      connectTimeout: connectTimeout,
+    );
+    final newPeer = g.rememberPeer('$host:$port');
+    if (r.received > 0 || newPeer) await _commit(g);
     return r;
   }
 
@@ -228,7 +342,7 @@ class AppController extends ChangeNotifier {
   Future<void> setNostrRelays(GroupReplica g, List<String> relays) async {
     await g.append(me, EventType.groupSettings, {'nostrRelays': relays});
     await _commit(g);
-    _pushToRelays(g);
+    _pushChanges(g);
   }
 
   /// Fetches from and publishes to the group's relays. No-op when the group
@@ -236,23 +350,14 @@ class AppController extends ChangeNotifier {
   Future<SyncResult?> syncViaRelays(GroupReplica g) async {
     final relays = g.state.nostrRelays;
     if (relays.isEmpty) return null;
-    if (!_relaySyncRunning.add(g.groupId)) {
-      // A sync is running; run once more afterwards to publish new changes.
-      _relaySyncAgain.add(g.groupId);
-      return null;
-    }
-    try {
-      final r = await _nostr.sync(g, relays);
-      if (r.received > 0) await _commit(g);
-      return r;
-    } finally {
-      _relaySyncRunning.remove(g.groupId);
-      if (_relaySyncAgain.remove(g.groupId)) _pushToRelays(g);
-    }
+    final r = await _nostr.sync(g, relays);
+    if (r.received > 0) await _commit(g);
+    return r;
   }
 
-  void _pushToRelays(GroupReplica g) {
-    syncViaRelays(g).catchError((Object _) => null);
+  /// Sends local changes out right away instead of waiting for the timer.
+  void _pushChanges(GroupReplica g) {
+    unawaited(syncGroupInBackground(g));
   }
 
   Future<void> _commit(GroupReplica g) async {
@@ -263,6 +368,8 @@ class AppController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _syncTimer?.cancel();
+    _lifecycle?.dispose();
     _server?.stop();
     super.dispose();
   }

@@ -1,7 +1,7 @@
 # Tabkin
 
 Split bills with friends and family, Splitwise-style, without servers.
-A group lives only on its members' phones and syncs peer-to-peer; once every
+A group lives only on its members' phones and syncs peer-to-peer. Once every
 member deletes it, it is gone.
 
 ## How it works
@@ -10,7 +10,7 @@ member deletes it, it is gone.
   public key is the member id and seeds the avatar, drawn with the same
   `animal_avatar` generator as EmberSpark (`lib/ui/avatar.dart`).
 - **Group = signed event log** (`lib/core/events.dart`,
-  `lib/core/group_replica.dart`). Events are immutable and signed; merging is a
+  `lib/core/group_replica.dart`). Events are immutable and signed, and merging is a
   set union, so replicas converge in any sync order. State is a deterministic
   fold (`lib/core/group_state.dart`).
 - **Splitting** in integer minor units with deterministic rounding and
@@ -20,9 +20,12 @@ member deletes it, it is gone.
 - **Sync** exchanges version vectors and missing events, encrypted with the
   group key (`lib/sync/sync_session.dart`), over any `FrameChannel`.
   Implemented: TCP on the local network (`lib/sync/lan_sync.dart`).
-  Opt-in per group: Nostr relays (`lib/sync/nostr_sync.dart`); relays only
+  Opt-in per group: Nostr relays (`lib/sync/nostr_sync.dart`). Relays only
   see ciphertext under a key-derived topic, with a 90-day NIP-40 expiry.
-  Planned: mDNS discovery, encrypted sync file.
+  While the app is open, each group syncs every 30 seconds, when the app comes
+  back to the foreground and right after a change. It syncs with members'
+  phones it has met before and with the relays if enabled. Planned: mDNS
+  discovery, encrypted sync file.
 
 ## F-Droid compatibility
 
@@ -39,7 +42,8 @@ Native Android libraries pulled in by plugins, all open source:
 | image_picker (via flutter_zxing) | AndroidX | Apache-2.0 |
 | path_provider | none (JNI) | BSD-3-Clause |
 
-QR scanning uses zxing-cpp; the more common `mobile_scanner` needs ML Kit.
+QR scanning uses zxing-cpp, because the more common `mobile_scanner` needs
+ML Kit.
 
 ## Develop
 

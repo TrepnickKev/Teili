@@ -71,7 +71,12 @@ class LanSyncServer {
 
   final ServerSocket _server;
   final Future<GroupReplica?> Function(String groupId) _lookup;
-  final void Function(GroupReplica replica, SyncResult result)? _onSynced;
+  final void Function(
+    GroupReplica replica,
+    SyncResult result,
+    String? peerAddress,
+  )?
+  _onSynced;
 
   int get port => _server.port;
 
@@ -79,10 +84,17 @@ class LanSyncServer {
   /// this phone is a member of, or null to refuse.
   static Future<LanSyncServer> start({
     required Future<GroupReplica?> Function(String groupId) lookup,
-    void Function(GroupReplica replica, SyncResult result)? onSynced,
+    void Function(GroupReplica replica, SyncResult result, String? peerAddress)?
+    onSynced,
     int port = 0,
   }) async {
-    final server = await ServerSocket.bind(InternetAddress.anyIPv4, port);
+    ServerSocket server;
+    try {
+      server = await ServerSocket.bind(InternetAddress.anyIPv4, port);
+    } on SocketException {
+      // Preferred port taken (e.g. a second app instance): any free port.
+      server = await ServerSocket.bind(InternetAddress.anyIPv4, 0);
+    }
     final s = LanSyncServer._(server, lookup, onSynced);
     server.listen(s._handle);
     return s;
@@ -95,11 +107,17 @@ class LanSyncServer {
       final msg = jsonDecode(utf8.decode(hello.$1)) as Map<String, Object?>;
       final replica = await _lookup(msg['group'] as String? ?? '');
       if (replica == null) return socket.destroy();
+      // Where the peer itself listens: its IP as seen here plus the port it
+      // announced, so this phone can sync back later without a QR code.
+      final listenPort = msg['listen'];
+      final peerAddress = listenPort is int
+          ? '${socket.remoteAddress.address}:$listenPort'
+          : null;
       final result = await SyncSession(
         _SocketChannel(socket, hello.$2),
         replica,
       ).run();
-      _onSynced?.call(replica, result);
+      _onSynced?.call(replica, result, peerAddress);
     } catch (_) {
       socket.destroy();
     }
@@ -109,15 +127,25 @@ class LanSyncServer {
 }
 
 /// Connects to a listening phone at [host]:[port] and syncs [replica].
-Future<SyncResult> lanSync(String host, int port, GroupReplica replica) async {
-  final socket = await Socket.connect(
-    host,
-    port,
-    timeout: const Duration(seconds: 10),
-  );
+/// [listenPort] is this phone's own listening port, announced so the other
+/// phone can connect back later.
+Future<SyncResult> lanSync(
+  String host,
+  int port,
+  GroupReplica replica, {
+  int? listenPort,
+  Duration connectTimeout = const Duration(seconds: 10),
+}) async {
+  final socket = await Socket.connect(host, port, timeout: connectTimeout);
   socket.add(
     lengthPrefixed(
-      utf8.encode(jsonEncode({'hello': 1, 'group': replica.groupId})),
+      utf8.encode(
+        jsonEncode({
+          'hello': 1,
+          'group': replica.groupId,
+          'listen': ?listenPort,
+        }),
+      ),
     ),
   );
   final channel = _SocketChannel(

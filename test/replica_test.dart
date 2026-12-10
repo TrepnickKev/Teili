@@ -246,7 +246,7 @@ void main() {
     SyncResult? serverResult;
     final server = await LanSyncServer.start(
       lookup: (id) async => id == a.groupId ? a : null,
-      onSynced: (_, r) => serverResult = r,
+      onSynced: (_, r, _) => serverResult = r,
     );
     addTearDown(server.stop);
     final r = await lanSync('127.0.0.1', server.port, b);
@@ -255,5 +255,37 @@ void main() {
     expect(serverResult?.received, 1);
     expect(a.state.members.length, 2);
     expect(b.state.members.length, 2);
+  });
+
+  test('the listener learns where a connecting peer listens', () async {
+    final a = await GroupReplica.found(
+      creator: alice,
+      name: 'LAN',
+      creatorName: 'Alice',
+    );
+    final b = await joinFromInvite(bob, 'Bob', inviteFrom(a, alice));
+    String? learned;
+    final server = await LanSyncServer.start(
+      lookup: (id) async => a,
+      onSynced: (_, _, peer) => learned = peer,
+    );
+    addTearDown(server.stop);
+    await lanSync('127.0.0.1', server.port, b, listenPort: 47999);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(learned, '127.0.0.1:47999');
+  });
+
+  test('peer address book keeps the most recent addresses first', () {
+    final r = GroupReplica(groupId: 'g', groupKey: List.filled(32, 0));
+    expect(r.rememberPeer('a:1'), isTrue);
+    expect(r.rememberPeer('a:1'), isFalse);
+    r.rememberPeer('b:2');
+    r.rememberPeer('a:1');
+    expect(r.peerAddresses, ['a:1', 'b:2']);
+    for (var i = 0; i < 20; i++) {
+      r.rememberPeer('h$i:1');
+    }
+    expect(r.peerAddresses.length, GroupReplica.maxPeerAddresses);
+    expect(GroupReplica.fromJson(r.toJson()).peerAddresses, r.peerAddresses);
   });
 }

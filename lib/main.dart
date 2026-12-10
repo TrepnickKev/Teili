@@ -61,7 +61,7 @@ class _WelcomeState extends State<_Welcome> {
             const SizedBox(height: 24),
             const Text(
               'This is you. Your avatar comes from a key created on this '
-              'phone; there is no account and no server.',
+              'phone. There is no account and no server.',
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),

@@ -17,7 +17,9 @@ class GroupReplica {
     required this.groupKey,
     Iterable<GroupEvent> events = const [],
     Iterable<String> handledJoinPrompts = const [],
-  }) : handledJoinPrompts = {...handledJoinPrompts} {
+    Iterable<String> peerAddresses = const [],
+  }) : handledJoinPrompts = {...handledJoinPrompts},
+       peerAddresses = [...peerAddresses] {
     for (final e in events) {
       _insert(e);
     }
@@ -31,6 +33,27 @@ class GroupReplica {
   /// Members this phone already asked "include in earlier bills?" about.
   /// Local only, never synced.
   final Set<String> handledJoinPrompts;
+
+  /// `host:port` of members' phones this phone has synced with on the local
+  /// network, most recent first. Local only, never synced.
+  final List<String> peerAddresses;
+
+  static const maxPeerAddresses = 8;
+
+  /// Remembers [address] as the most recent peer. Returns true if it changed.
+  bool rememberPeer(String address) {
+    if (peerAddresses.isNotEmpty && peerAddresses.first == address) {
+      return false;
+    }
+    peerAddresses
+      ..remove(address)
+      ..insert(0, address);
+    if (peerAddresses.length > maxPeerAddresses) {
+      peerAddresses.removeRange(maxPeerAddresses, peerAddresses.length);
+    }
+    return true;
+  }
+
   final Map<String, GroupEvent> _events = {};
   final Map<String, Map<int, GroupEvent>> _byAuthor = {};
   GroupState? _state;
@@ -131,6 +154,7 @@ class GroupReplica {
     'key': toB64Url(groupKey),
     'events': [for (final e in _events.values) e.toJson()],
     'handledJoinPrompts': handledJoinPrompts.toList(),
+    'peerAddresses': peerAddresses,
   };
 
   static GroupReplica fromJson(Map<String, Object?> json) => GroupReplica(
@@ -142,6 +166,9 @@ class GroupReplica {
     handledJoinPrompts: [
       ...((json['handledJoinPrompts'] as List?) ?? const [])
           .whereType<String>(),
+    ],
+    peerAddresses: [
+      ...((json['peerAddresses'] as List?) ?? const []).whereType<String>(),
     ],
   );
 }

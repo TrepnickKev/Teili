@@ -63,9 +63,8 @@ class HomeScreen extends StatelessWidget {
                                 : 'Waiting for the first sync with a member',
                           ),
                           onTap: () {
-                            // Pull remote changes in the background, if the
-                            // group opted in to relay sync.
-                            app.syncViaRelays(g).ignore();
+                            // Fetch the latest changes while the group opens.
+                            app.syncGroupInBackground(g).ignore();
                             Navigator.of(context).push(
                               MaterialPageRoute<void>(
                                 builder: (_) =>

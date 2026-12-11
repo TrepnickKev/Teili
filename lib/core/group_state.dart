@@ -109,6 +109,10 @@ class GroupState {
 
   /// Relays for Nostr Relay sync; empty means WLAN Only.
   List<String> nostrRelays = const [];
+
+  /// Whether a settings entry has set [nostrRelays] yet. Until then an
+  /// empty list only means that entry has not arrived.
+  bool relaysKnown = false;
   final Map<String, Member> members = {};
   final Map<String, Expense> _expenses = {};
 
@@ -255,6 +259,7 @@ class GroupState {
       case EventType.groupSettings:
         final relays = b['nostrRelays'];
         if (relays is List) {
+          relaysKnown = true;
           nostrRelays = relays
               .whereType<String>()
               .where((r) => r.startsWith('wss://'))

@@ -22,9 +22,13 @@ import 'package:cryptography/cryptography.dart';
 /// App-wide state: who I am, which groups are on this phone, and the local
 /// sync listener. Screens listen to it and call its methods.
 class AppController extends ChangeNotifier {
-  AppController({IdentityStore? identityStore, GroupStore? groupStore})
-    : _identityStore = identityStore ?? const IdentityStore(),
-      _groupStore = groupStore ?? GroupStore();
+  AppController({
+    IdentityStore? identityStore,
+    GroupStore? groupStore,
+    SettingsStore? settingsStore,
+  }) : _identityStore = identityStore ?? const IdentityStore(),
+       _groupStore = groupStore ?? GroupStore(),
+       _settings = settingsStore ?? SettingsStore();
 
   final NostrSync _nostr = NostrSync();
   final Set<String> _syncRunning = {};
@@ -46,6 +50,7 @@ class AppController extends ChangeNotifier {
   static const syncInterval = Duration(seconds: 30);
   final IdentityStore _identityStore;
   final GroupStore _groupStore;
+  final SettingsStore _settings;
 
   late Identity me;
   String displayName = '';
@@ -201,15 +206,41 @@ class AppController extends ChangeNotifier {
 
   /// Rolls a new identity, and with it a new member id and avatar. Only
   /// before the first group, see [canChangeIdentity].
-  Future<void> rerollIdentity() async {
-    if (!canChangeIdentity) throw StateError('This phone already has groups');
+  Future<void> rerollIdentity() => _changeIdentity(() async {
     final id = await Identity.generate();
     await _identityStore.save(id);
     me = id;
-    notifyListeners();
+    await _keepNotificationsFor(id);
+  });
+
+  /// Identity changes run one after another, so a roll that is still
+  /// saving cannot overwrite a restored identity, and the check for groups
+  /// happens right before each change.
+  Future<void> _identityChange = Future.value();
+
+  Future<void> _changeIdentity(Future<void> Function() change) {
+    final next = _identityChange.then((_) async {
+      if (!canChangeIdentity) {
+        throw StateError('This phone already has groups');
+      }
+      await change();
+      notifyListeners();
+    });
+    _identityChange = next.catchError((_) {});
+    return next;
   }
 
-  /// Everything a new phone needs to continue as this member.
+  /// The background check tells this phone's own entries apart by the
+  /// member id it stored when notifications were turned on.
+  Future<void> _keepNotificationsFor(Identity id) async {
+    if (await _settings.notificationsEnabled()) {
+      await _settings.setNotifications(true, id.publicKeyHex);
+    }
+  }
+
+  /// Everything a new phone needs to continue as this member. Join prompts
+  /// already answered stay behind: that list only grows and would make the
+  /// code too big for a QR code. At worst the new phone asks once more.
   IdentityMove identityMove() => IdentityMove(
     seed: me.seed,
     name: displayName,
@@ -220,7 +251,6 @@ class AppController extends ChangeNotifier {
           groupKey: g.groupKey,
           relays: g.relays,
           peerAddresses: g.peerAddresses.take(3).toList(),
-          handledJoinPrompts: g.handledJoinPrompts.toList(),
         ),
     ],
   );
@@ -229,7 +259,11 @@ class AppController extends ChangeNotifier {
   /// empty and fills in from the other members' phones and the relays; no
   /// join is written, because this member already is one.
   Future<void> restoreIdentity(IdentityMove move) async {
-    if (!canChangeIdentity) throw StateError('This phone already has groups');
+    await _changeIdentity(() => _restore(move));
+    unawaited(syncAllInBackground());
+  }
+
+  Future<void> _restore(IdentityMove move) async {
     final id = await Identity.fromSeed(move.seed);
     await _identityStore.save(id);
     me = id;
@@ -237,10 +271,7 @@ class AppController extends ChangeNotifier {
       displayName = move.name.trim();
       await _identityStore.setDisplayName(displayName);
     }
-    final settings = SettingsStore();
-    if (await settings.notificationsEnabled()) {
-      await settings.setNotifications(true, me.publicKeyHex);
-    }
+    await _keepNotificationsFor(id);
     for (final m in move.groups) {
       _deleted.remove(m.groupId);
       await _commit(
@@ -253,8 +284,6 @@ class AppController extends ChangeNotifier {
         ),
       );
     }
-    notifyListeners();
-    unawaited(syncAllInBackground());
   }
 
   Future<GroupReplica> createGroup(String name, String currency) async {
@@ -429,7 +458,13 @@ class AppController extends ChangeNotifier {
     _deleted.remove(inv.groupId);
     final g =
         _groups[inv.groupId] ??
-        GroupReplica(groupId: inv.groupId, groupKey: inv.groupKey);
+        GroupReplica(
+          groupId: inv.groupId,
+          groupKey: inv.groupKey,
+          // Kept until the group's own relay list arrives, so a join made
+          // offline still finds the history on the relays later.
+          bootstrapRelays: inv.relays.where((r) => r.startsWith('wss://')),
+        );
     SyncResult? result;
     final addr = inv.address == null ? null : parseAddress(inv.address!);
     if (addr != null) {

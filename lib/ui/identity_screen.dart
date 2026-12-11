@@ -60,7 +60,11 @@ class IdentityScreen extends StatelessWidget {
               subtitle: const Text(
                 'Rolls a new key. Possible until you create or join a group.',
               ),
-              onTap: app.rerollIdentity,
+              onTap: () => app.rerollIdentity().catchError((Object _) {
+                if (context.mounted) {
+                  _tell(context, 'Not possible any more: you are in a group');
+                }
+              }),
             ),
         ],
       ),

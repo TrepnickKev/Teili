@@ -2,6 +2,22 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+/// Whether [data] fits a QR code. QrImageView throws while building when it
+/// does not, and only laying out the code finds that out.
+bool fitsQrCode(String data) {
+  try {
+    final r = QrValidator.validate(
+      data: data,
+      errorCorrectionLevel: QrErrorCorrectLevel.L,
+    );
+    if (r.status != QrValidationStatus.valid) return false;
+    QrImage(r.qrCode!);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 /// Shows a QR code for another phone to scan, with a copy button as a
 /// fallback for sending it through a messenger.
 class QrShowScreen extends StatelessWidget {
@@ -36,7 +52,17 @@ class QrShowScreen extends StatelessWidget {
           child: Container(
             color: Colors.white,
             padding: const EdgeInsets.all(12),
-            child: QrImageView(data: data, size: 280),
+            child: fitsQrCode(data)
+                ? QrImageView(data: data, size: 280)
+                : SizedBox(
+                    width: 280,
+                    child: Text(
+                      'Too long for a QR code. Use "$copyLabel" below '
+                      'instead.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.black),
+                    ),
+                  ),
           ),
         ),
         if (showText) ...[

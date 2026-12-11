@@ -56,6 +56,8 @@ class _WelcomeState extends State<_Welcome> {
     setState(() => _rolling = true);
     try {
       await widget.app.rerollIdentity();
+    } on StateError {
+      // A restore got in first; keep what it brought.
     } finally {
       if (mounted) setState(() => _rolling = false);
     }
@@ -81,8 +83,8 @@ class _WelcomeState extends State<_Welcome> {
               const Text(
                 'This is you. Your avatar comes from a key created on this '
                 'phone. There is no account and no server. Roll until you '
-                'like it: it stays fixed once you continue, also when you '
-                'move to a new phone later.',
+                'like it: it stays fixed once you create or join a group, also '
+                'when you move to a new phone later.',
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
@@ -105,7 +107,9 @@ class _WelcomeState extends State<_Welcome> {
               OutlinedButton.icon(
                 icon: const Icon(Icons.restore),
                 label: const Text('Restore from old phone'),
-                onPressed: () => restoreIdentity(context, widget.app),
+                onPressed: _rolling
+                    ? null
+                    : () => restoreIdentity(context, widget.app),
               ),
             ],
           ),

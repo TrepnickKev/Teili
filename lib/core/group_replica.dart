@@ -48,8 +48,9 @@ class GroupReplica {
 
   /// The relays to sync with: the group's own setting once its history is
   /// here, [bootstrapRelays] until then.
-  List<String> get relays =>
-      state.creator == null ? bootstrapRelays : state.nostrRelays;
+  List<String> get relays => state.relaysKnown || bootstrapRelays.isEmpty
+      ? state.nostrRelays
+      : bootstrapRelays;
 
   /// Remembers [address] as the most recent peer. Returns true if it changed.
   bool rememberPeer(String address) {

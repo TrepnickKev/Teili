@@ -154,19 +154,15 @@ Future<void> payWithLightning(
   try {
     opened = await launchUrl(payment.uri, mode: LaunchMode.externalApplication);
   } catch (_) {}
+  // Said inside the next dialog: a snackbar would sit hidden behind it.
+  String? copied;
   if (!opened) {
     await Clipboard.setData(ClipboardData(text: payment.uri.path));
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            payment.withAmount
-                ? 'No Lightning wallet found. Invoice copied.'
-                : 'No Lightning wallet found. Address copied.',
-          ),
-        ),
-      );
-    }
+    copied = payment.withAmount
+        ? 'No Lightning wallet was found, so the invoice was copied. Paste '
+              'it into a wallet to pay.\n\n'
+        : 'No Lightning wallet was found, so the address was copied. Pay '
+              '$fiat to it from a wallet.\n\n';
   }
   if (!context.mounted) return;
 
@@ -176,8 +172,8 @@ Future<void> payWithLightning(
     builder: (context) => AlertDialog(
       title: const Text('Did the payment go through?'),
       content: Text(
-        'If yes, Tabkin records that you paid $to $fiat, and the balances '
-        'update for everyone in the group.',
+        '${copied ?? ''}If yes, Tabkin records that you paid $to $fiat, and '
+        'the balances update for everyone in the group.',
       ),
       actions: [
         TextButton(

@@ -307,6 +307,7 @@ class AppController extends ChangeNotifier {
   IdentityMove identityMove() => IdentityMove(
     seed: me.seed,
     name: displayName,
+    lightningAddress: lightningAddress,
     groups: [
       for (final g in _groups.values)
         MovedGroup(
@@ -334,6 +335,9 @@ class AppController extends ChangeNotifier {
       displayName = move.name.trim();
       await _identityStore.setDisplayName(displayName);
     }
+    final address = normalizePayTarget(move.lightningAddress ?? '');
+    lightningAddress = address;
+    await _identityStore.setLightningAddress(address);
     await _keepNotificationsFor(id);
     for (final m in move.groups) {
       _deleted.remove(m.groupId);
@@ -564,7 +568,9 @@ class AppController extends ChangeNotifier {
       await g.append(me, EventType.memberJoined, {
         'name': displayName,
         'invitedBy': inv.inviter,
-        'lightningAddress': ?lightningAddress,
+        // Always said, also when there is none: on a rejoin an old one
+        // must not come back.
+        'lightningAddress': lightningAddress ?? '',
       }, minLamport: inv.lamport + 1);
     }
     await _commit(g);

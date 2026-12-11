@@ -133,10 +133,12 @@ bool isLnurl(String target) => target.startsWith('lnurl1');
 Uri payTargetUrl(String target) {
   if (isLnurl(target)) return decodeLnurl(target)!;
   final at = target.indexOf('@');
-  return Uri.https(
-    target.substring(at + 1),
-    '/.well-known/lnurlp/${target.substring(0, at)}',
-  );
+  final domain = target.substring(at + 1);
+  final path = '/.well-known/lnurlp/${target.substring(0, at)}';
+  // LUD-16: plain http for Tor onion services, which encrypt themselves.
+  return domain.endsWith('.onion')
+      ? Uri.http(domain, path)
+      : Uri.https(domain, path);
 }
 
 /// How a target is shown: the address itself, or "LNURL …" and the last
@@ -198,7 +200,7 @@ typedef GetJson = Future<Map<String, Object?>> Function(Uri uri);
 /// are asked: the price source and the recipient's (LNURL-pay).
 class LightningPay {
   LightningPay({GetJson? getJson, Uri? priceSource})
-    : _getJson = getJson ?? _httpGetJson,
+    : _getJson = getJson ?? httpGetJson,
       _priceSource =
           priceSource ?? Uri.parse('https://mempool.space/api/v1/prices');
 
@@ -280,7 +282,9 @@ class LightningPay {
         cb.replace(queryParameters: {...cb.queryParameters, 'amount': '$msat'}),
       );
       final pr = answer['pr'];
-      if (pr is! String || !pr.toLowerCase().startsWith('ln')) return bare;
+      // The wallet would pay what the invoice says, so it must be exactly
+      // what was asked for (LUD-06).
+      if (pr is! String || invoiceMsat(pr) != msat) return bare;
       return LightningPayment.invoice(Uri.parse('lightning:$pr'), sats);
     } catch (_) {
       return bare;
@@ -288,15 +292,53 @@ class LightningPay {
   }
 }
 
-Future<Map<String, Object?>> _httpGetJson(Uri uri) async {
+/// The amount of a mainnet BOLT11 invoice in millisats, from its
+/// human-readable part ("lnbc" + amount + multiplier). Null when it is not
+/// one or has no amount.
+int? invoiceMsat(String invoice) {
+  final t = invoice.trim().toLowerCase();
+  final sep = t.lastIndexOf('1');
+  if (sep < 0) return null;
+  final m = RegExp(r'^lnbc(\d+)([munp]?)$').firstMatch(t.substring(0, sep));
+  if (m == null) return null;
+  final n = BigInt.parse(m.group(1)!);
+  // msat per unit: 1 BTC is 10^11 msat.
+  final msat = switch (m.group(2)) {
+    'm' => n * BigInt.from(100000000),
+    'u' => n * BigInt.from(100000),
+    'n' => n * BigInt.from(100),
+    'p' => n % BigInt.from(10) == BigInt.zero ? n ~/ BigInt.from(10) : null,
+    _ => n * BigInt.from(100000000000),
+  };
+  if (msat == null || msat <= BigInt.zero || !msat.isValidInt) return null;
+  return msat.toInt();
+}
+
+/// GETs JSON from [uri]. The whole request, body included, must be done
+/// within [timeout] and stay under 64 KiB, so a server that stalls or
+/// floods cannot keep the app waiting.
+Future<Map<String, Object?>> httpGetJson(
+  Uri uri, {
+  Duration timeout = const Duration(seconds: 15),
+}) async {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
   try {
-    final req = await client.getUrl(uri);
-    final res = await req.close().timeout(const Duration(seconds: 10));
-    if (res.statusCode != 200) throw HttpException('${res.statusCode}');
-    final text = await res.transform(utf8.decoder).join();
-    return (jsonDecode(text) as Map).cast();
+    return await _fetchJson(client, uri).timeout(timeout);
   } finally {
     client.close(force: true);
   }
+}
+
+const _maxBody = 64 * 1024;
+
+Future<Map<String, Object?>> _fetchJson(HttpClient client, Uri uri) async {
+  final req = await client.getUrl(uri);
+  final res = await req.close();
+  if (res.statusCode != 200) throw HttpException('${res.statusCode}');
+  final bytes = <int>[];
+  await for (final chunk in res) {
+    bytes.addAll(chunk);
+    if (bytes.length > _maxBody) throw const HttpException('too large');
+  }
+  return (jsonDecode(utf8.decode(bytes)) as Map).cast();
 }

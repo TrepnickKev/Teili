@@ -60,6 +60,17 @@ Future<GroupNews?> newsFor(
     final b = e.body;
     switch (e.type) {
       case EventType.expenseAdded:
+        final exp = s.expense(b['expenseId'] as String? ?? '');
+        if (exp != null && exp.settlement) {
+          lines.add(
+            l.activityPaid(
+              s.members[exp.payer]?.name ?? '?',
+              s.members[exp.participants.single]?.name ?? '?',
+              formatMoney(exp.amount, s.currency, l),
+            ),
+          );
+          continue;
+        }
         final amount = b['amount'];
         final title = b['title'] as String? ?? l.newsABill;
         lines.add(

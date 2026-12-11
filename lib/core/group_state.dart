@@ -149,7 +149,6 @@ class GroupState {
 
   Expense? expense(String id) => _expenses[id];
 
-  /// Dates of the earliest and latest bill, or null without bills.
   /// Bills only, without payments between members.
   List<Expense> get bills => expenses.where((e) => !e.settlement).toList();
 
@@ -181,7 +180,8 @@ class GroupState {
 
   /// Bills added before [memberId] joined that do not include them yet.
   /// Bills split by percentage are left out: adding someone to them would
-  /// need new percentages for everyone.
+  /// need new percentages for everyone. Payments are left out too: they
+  /// were between two members only.
   List<Expense> earlierBillsWithout(String memberId) {
     final m = members[memberId];
     if (m == null || m.left) return const [];
@@ -189,6 +189,7 @@ class GroupState {
         .where(
           (e) =>
               e.addedLamport < m.joinLamport &&
+              !e.settlement &&
               e.percentages == null &&
               !e.participants.contains(memberId),
         )
@@ -334,16 +335,20 @@ class GroupState {
             'payer': exp.payer,
             'participants': exp.participants,
             'date': exp.date,
-            'settlement': exp.settlement,
             // Keep the percentages unless the participants change; new
             // participants without new percentages are split equally.
             if (!b.containsKey('participants')) 'percentages': exp.percentages,
             ...b,
+            // Whether it is a payment is fixed when it is added.
+            'settlement': exp.settlement,
           },
           exp.createdBy,
           exp.addedLamport,
         );
-        if (updated == null) return false;
+        // A payment stays one, between the payer and one recipient.
+        if (updated == null || updated.settlement != exp.settlement) {
+          return false;
+        }
         _expenses[exp.id] = updated;
         _before = exp;
         _after = updated;
@@ -400,7 +405,8 @@ class GroupState {
       createdBy: createdBy,
       addedLamport: addedLamport,
       percentages: percentages,
-      settlement: b['settlement'] == true && people.length == 1,
+      settlement:
+          b['settlement'] == true && people.length == 1 && percentages == null,
     );
   }
 }

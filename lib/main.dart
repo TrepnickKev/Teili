@@ -18,17 +18,21 @@ class TabkinApp extends StatelessWidget {
   const TabkinApp({super.key, required this.app});
   final AppController app;
 
+  // Built once: the app root rebuilds on every change, also each sync.
+  static final _light = ThemeData(colorSchemeSeed: Colors.teal);
+  static final _dark = ThemeData(
+    colorSchemeSeed: Colors.teal,
+    brightness: Brightness.dark,
+  );
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: app,
     // Rebuilt on every change, so a new language applies right away.
     builder: (context, _) => MaterialApp(
       title: 'Tabkin',
-      theme: ThemeData(colorSchemeSeed: Colors.teal),
-      darkTheme: ThemeData(
-        colorSchemeSeed: Colors.teal,
-        brightness: Brightness.dark,
-      ),
+      theme: _light,
+      darkTheme: _dark,
       locale: app.locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

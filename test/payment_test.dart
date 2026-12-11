@@ -12,6 +12,7 @@ import 'package:tabkin/state/app_controller.dart';
 import 'package:tabkin/storage/group_store.dart';
 import 'package:tabkin/storage/identity_store.dart';
 import 'package:tabkin/storage/settings_store.dart';
+import 'package:tabkin/ui/activity_text.dart';
 import 'package:tabkin/ui/payment_screen.dart';
 
 void main() {
@@ -159,8 +160,8 @@ void main() {
     final de = lookupAppLocalizations(const Locale('de'));
     expect(en.billSettledUp, 'Settled up');
     expect(de.billSettledUp, 'Quitt');
-    expect(paymentTitle(paid, g.state, en), 'Me paid Bob');
-    expect(paymentTitle(paid, g.state, de), 'Me hat Bob bezahlt');
+    expect(expenseTitle(paid, g.state, en), 'Me paid Bob');
+    expect(expenseTitle(paid, g.state, de), 'Me hat Bob bezahlt');
     expect(de.billSettlementPair('Me', 'Bob'), 'Me → Bob');
     expect(
       de.billSettlementLine('Me', 'Bob', de.billSettledWithLightning),

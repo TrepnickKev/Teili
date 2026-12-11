@@ -12,16 +12,26 @@ import 'crypto_box.dart';
 /// seed, the name, and the keys of their groups. The bills themselves are
 /// not in it; they come back from the other members and the relays.
 class IdentityMove {
-  IdentityMove({required this.seed, required this.name, required this.groups});
+  IdentityMove({
+    required this.seed,
+    required this.name,
+    required this.groups,
+    this.lightningAddress,
+  });
 
   final List<int> seed;
   final String name;
+
+  /// Where others pay this member back. Codes made before it was carried
+  /// have none.
+  final String? lightningAddress;
   final List<MovedGroup> groups;
 
   Map<String, Object?> toJson() => {
     'v': 1,
     'seed': toB64Url(seed),
     'name': name,
+    'ln': ?lightningAddress,
     'groups': [for (final g in groups) g.toJson()],
   };
 
@@ -32,6 +42,7 @@ class IdentityMove {
     return IdentityMove(
       seed: seed,
       name: json['name'] as String? ?? '',
+      lightningAddress: json['ln'] as String?,
       groups: [
         for (final g in (json['groups'] as List? ?? const []))
           MovedGroup.fromJson((g as Map).cast()),

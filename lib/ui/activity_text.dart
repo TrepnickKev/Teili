@@ -2,7 +2,20 @@ import '../core/lightning.dart';
 import '../core/events.dart';
 import '../core/group_state.dart';
 import '../l10n/app_localizations.dart';
+import '../state/app_controller.dart' show settledWithLightningTitle;
 import 'format.dart';
+
+/// How a bill or payment is named on screen. A payment stored without a
+/// title was left as suggested, so each phone says it in its own language.
+String expenseTitle(Expense e, GroupState s, AppLocalizations l) {
+  if (!e.settlement) return e.title;
+  if (e.title == settledWithLightningTitle) return l.billSettledWithLightning;
+  if (e.title.isNotEmpty) return e.title;
+  return l.billSettlement(
+    s.members[e.payer]?.name ?? '?',
+    s.members[e.participants.single]?.name ?? '?',
+  );
+}
 
 /// Words a history entry, e.g. "Bob added Dinner (45.00 EUR)".
 String describeActivity(Activity a, GroupState s, AppLocalizations l) {
@@ -40,10 +53,14 @@ String describeActivity(Activity a, GroupState s, AppLocalizations l) {
       return l.activityAdded(who, e.title, formatMoney(e.amount, cur, l));
     case EventType.expenseDeleted:
       final e = a.before!;
-      return l.activityDeleted(who, e.title, formatMoney(e.amount, cur, l));
+      return l.activityDeleted(
+        who,
+        expenseTitle(e, s, l),
+        formatMoney(e.amount, cur, l),
+      );
     case EventType.expenseEdited:
       final changes = billChanges(a.before!, a.after!, s, l);
-      final title = a.after!.title;
+      final title = expenseTitle(a.after!, s, l);
       return changes.isEmpty
           ? l.activityEdited(who, title)
           : l.activityEditedChanges(who, title, changes.join(', '));
@@ -58,7 +75,9 @@ List<String> billChanges(
   AppLocalizations l,
 ) {
   final out = <String>[];
-  if (before.title != after.title) out.add(l.changeRenamedFrom(before.title));
+  if (before.title != after.title) {
+    out.add(l.changeRenamedFrom(expenseTitle(before, s, l)));
+  }
   if (before.amount != after.amount) {
     out.add(
       l.changeAmount(

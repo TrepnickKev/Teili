@@ -4,6 +4,7 @@ import '../core/group_state.dart';
 import '../core/split.dart';
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
+import 'activity_text.dart' show expenseTitle;
 import 'add_expense_screen.dart' show billHistory;
 import 'format.dart';
 
@@ -28,18 +29,6 @@ class PaymentScreen extends StatefulWidget {
 
   @override
   State<PaymentScreen> createState() => _PaymentScreenState();
-}
-
-/// The title shown for a payment. A stored title of '' means the
-/// description was left as suggested, so each phone says it in its own
-/// language.
-String paymentTitle(Expense e, GroupState s, AppLocalizations l) {
-  if (e.title == settledWithLightningTitle) return l.billSettledWithLightning;
-  if (e.title.isNotEmpty) return e.title;
-  return l.billSettlement(
-    s.members[e.payer]?.name ?? '?',
-    s.members[e.participants.single]?.name ?? '?',
-  );
 }
 
 class _PaymentScreenState extends State<PaymentScreen> {
@@ -84,7 +73,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     final e = widget.existing;
     final amount = e?.amount ?? widget.transfer?.amount;
     if (amount != null) _amount.text = formatMoney(amount, '', l).trim();
-    _shownTitle = e == null ? _suggested(l) : paymentTitle(e, _state, l);
+    _shownTitle = e == null ? _suggested(l) : expenseTitle(e, _state, l);
     _title.text = _shownTitle;
   }
 
@@ -116,7 +105,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
   String _storedTitle(AppLocalizations l) {
     final text = _title.text.trim();
     final e = widget.existing;
-    if (e != null && text == _shownTitle && _from == e.payer) return e.title;
+    // An untouched stored title stays, whoever paid: the Lightning one
+    // keeps its icon, a typed one stays as typed.
+    if (e != null && text == _shownTitle && e.title.isNotEmpty) return e.title;
     if (text.isEmpty || text == _suggested(l)) return '';
     return text;
   }

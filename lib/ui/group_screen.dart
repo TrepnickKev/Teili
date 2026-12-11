@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import '../sync/lan_sync.dart';
 import '../sync/nostr_sync.dart';
+import 'activity_text.dart' show expenseTitle;
 import 'add_expense_screen.dart';
 import 'avatar.dart';
 import 'earlier_bills_dialog.dart';
@@ -419,7 +420,7 @@ class _Bills extends StatelessWidget {
                 : l.billSettlementLine(
                     state.members[e.payer]?.name ?? '?',
                     state.members[e.participants.single]?.name ?? '?',
-                    paymentTitle(e, state, l),
+                    expenseTitle(e, state, l),
                   )
           : l.billLine(
               l.billPaidBy(state.members[e.payer]?.name ?? '?'),
@@ -440,7 +441,7 @@ class _Bills extends StatelessWidget {
       final ok = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(l.billDeleteTitle(e.title)),
+          title: Text(l.billDeleteTitle(expenseTitle(e, state, l))),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),

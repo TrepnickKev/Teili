@@ -215,12 +215,12 @@ class AppController extends ChangeNotifier {
   /// Where others can pay this member back; shared with every group.
   String? lightningAddress;
 
-  /// Sets or, with null or '', removes the Lightning address, and tells
-  /// every group this phone is a member of. Throws [FormatException] for
-  /// something that is not name@domain.
+  /// Sets or, with null or '', removes the Lightning address or LNURL-pay,
+  /// and tells every group this phone is a member of. Throws
+  /// [FormatException] for something that is neither.
   Future<void> setLightningAddress(String? text) async {
     final t = text?.trim() ?? '';
-    final address = t.isEmpty ? null : normalizeLightningAddress(t);
+    final address = t.isEmpty ? null : normalizePayTarget(t);
     if (t.isNotEmpty && address == null) {
       throw const FormatException('Not a Lightning address');
     }

@@ -11,7 +11,7 @@ import '../state/app_controller.dart';
 import 'format.dart';
 import 'qr_scan_screen.dart';
 
-/// Lets the user set, change or remove their Lightning address.
+/// Lets the user set, change or remove their Lightning address or LNURL.
 Future<void> editLightningAddress(
   BuildContext context,
   AppController app,
@@ -29,7 +29,7 @@ Future<void> editLightningAddress(
       content: Text(
         app.lightningAddress == null
             ? l.lightningRemoved
-            : l.lightningGroupsNowShow(app.lightningAddress!),
+            : l.lightningGroupsNowShow(shortPayTarget(app.lightningAddress!)),
       ),
     ),
   );
@@ -44,24 +44,26 @@ class _AddressDialog extends StatefulWidget {
 }
 
 class _AddressDialogState extends State<_AddressDialog> {
-  late final _field = TextEditingController(text: widget.initial);
+  late final _field = TextEditingController(text: _shown(widget.initial));
 
-  /// Shown instead of the format hint after a paste or scan that did not
-  /// bring an address.
+  /// The field shows an LNURL in upper case, as wallets write it.
+  static String _shown(String t) => isLnurl(t) ? t.toUpperCase() : t;
+
+  /// Shown instead of the format hint after a paste, scan or check that
+  /// did not work out.
   String? _problem;
+  bool _checking = false;
 
   void _take(String? text) {
     if (text == null || !mounted) return;
     final l = AppLocalizations.of(context)!;
     setState(() {
-      switch (parseAddressInput(text)) {
-        case AddressFound(:final address):
-          _field.text = address;
-          _problem = null;
-        case AddressIsLnurl():
-          _problem = l.lightningIsLnurl;
-        case AddressInvalid():
-          _problem = l.lightningNotFound;
+      final target = normalizePayTarget(text);
+      if (target == null) {
+        _problem = l.lightningNotFound;
+      } else {
+        _field.text = _shown(target);
+        _problem = null;
       }
     });
   }
@@ -80,8 +82,33 @@ class _AddressDialogState extends State<_AddressDialog> {
   );
 
   bool get _valid =>
-      _field.text.trim().isEmpty ||
-      parseAddressInput(_field.text) is AddressFound;
+      _field.text.trim().isEmpty || normalizePayTarget(_field.text) != null;
+
+  Future<void> _save() async {
+    final l = AppLocalizations.of(context)!;
+    final target = normalizePayTarget(_field.text);
+    if (target == null) {
+      Navigator.pop(context, '');
+      return;
+    }
+    setState(() => _checking = true);
+    final result = await LightningPay().check(target);
+    if (!mounted) return;
+    switch (result) {
+      case TargetOk(:final target):
+        Navigator.pop(context, target);
+      case TargetNotPay():
+        setState(() {
+          _checking = false;
+          _problem = l.lightningNotPayRequest;
+        });
+      case TargetUnreachable():
+        setState(() {
+          _checking = false;
+          _problem = l.lightningUnreachable;
+        });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +123,7 @@ class _AddressDialogState extends State<_AddressDialog> {
           TextField(
             controller: _field,
             autofocus: true,
+            enabled: !_checking,
             keyboardType: TextInputType.emailAddress,
             autocorrect: false,
             decoration: InputDecoration(
@@ -111,12 +139,12 @@ class _AddressDialogState extends State<_AddressDialog> {
               TextButton.icon(
                 icon: const Icon(Icons.content_paste),
                 label: Text(l.commonPaste),
-                onPressed: _paste,
+                onPressed: _checking ? null : _paste,
               ),
               TextButton.icon(
                 icon: const Icon(Icons.qr_code_scanner),
                 label: Text(l.commonScanQr),
-                onPressed: _scan,
+                onPressed: _checking ? null : _scan,
               ),
             ],
           ),
@@ -128,15 +156,13 @@ class _AddressDialogState extends State<_AddressDialog> {
           child: Text(l.commonCancel),
         ),
         FilledButton(
-          onPressed: _valid
-              ? () => Navigator.pop(context, switch (parseAddressInput(
-                  _field.text,
-                )) {
-                  AddressFound(:final address) => address,
-                  _ => '',
-                })
-              : null,
-          child: Text(l.commonSave),
+          onPressed: _valid && !_checking ? _save : null,
+          child: _checking
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(l.commonSave),
         ),
       ],
     );
@@ -151,9 +177,10 @@ Future<void> payWithLightning(
   AppController app,
   GroupReplica g, {
   required Transfer t,
-  required String address,
+  required String target,
   LightningPay? pay,
 }) async {
+  final shown = shortPayTarget(target);
   final l = AppLocalizations.of(context)!;
   final s = g.state;
   final fiat = formatMoney(t.amount, s.currency, l);
@@ -176,7 +203,7 @@ Future<void> payWithLightning(
     ),
   );
   final payment = await (pay ?? LightningPay()).prepare(
-    address: address,
+    target: target,
     minor: t.amount,
     currency: s.currency,
   );
@@ -192,9 +219,9 @@ Future<void> payWithLightning(
             ? l.lightningPayEstimate(
                 _groupDigits(payment.sats!, l),
                 fiat,
-                address,
+                shown,
               )
-            : l.lightningPayNoInvoice(address, fiat),
+            : l.lightningPayNoInvoice(shown, fiat),
       ),
       actions: [
         TextButton(

@@ -1121,34 +1121,40 @@ abstract class AppLocalizations {
   /// **'Your groups now show {address}'**
   String lightningGroupsNowShow(String address);
 
-  /// No description provided for @lightningIsLnurl.
-  ///
-  /// In en, this message translates to:
-  /// **'That is an LNURL. Tabkin needs a Lightning address that looks like name@domain.'**
-  String get lightningIsLnurl;
-
   /// No description provided for @lightningNotFound.
   ///
   /// In en, this message translates to:
-  /// **'No Lightning address found in it'**
+  /// **'No Lightning address or LNURL found in it'**
   String get lightningNotFound;
+
+  /// No description provided for @lightningNotPayRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'This LNURL is not for receiving payments (it may be for withdrawing or logging in). Use the receive LNURL or Lightning address of your wallet.'**
+  String get lightningNotPayRequest;
+
+  /// No description provided for @lightningUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check this LNURL. Check the connection and try again.'**
+  String get lightningUnreachable;
 
   /// No description provided for @lightningScanTitle.
   ///
   /// In en, this message translates to:
-  /// **'Scan Lightning address'**
+  /// **'Scan Lightning address or LNURL'**
   String get lightningScanTitle;
 
   /// No description provided for @lightningDialogText.
   ///
   /// In en, this message translates to:
-  /// **'Optional. Members who owe you money can then pay you back with any Lightning wallet. Leave empty to remove it.'**
+  /// **'Optional. Members who owe you money can then pay you back with any Lightning wallet. Enter a Lightning address (name@domain) or an LNURL-pay. Leave empty to remove it.'**
   String get lightningDialogText;
 
   /// No description provided for @lightningFormatHint.
   ///
   /// In en, this message translates to:
-  /// **'Looks like name@domain'**
+  /// **'Looks like name@domain or LNURL1…'**
   String get lightningFormatHint;
 
   /// No description provided for @lightningAskingInvoice.
@@ -1190,7 +1196,7 @@ abstract class AppLocalizations {
   /// No description provided for @lightningAddressCopied.
   ///
   /// In en, this message translates to:
-  /// **'No Lightning wallet was found, so the address was copied. Pay {amount} to it from a wallet.'**
+  /// **'No Lightning wallet was found, so the address or LNURL was copied. Pay {amount} to it from a wallet.'**
   String lightningAddressCopied(String amount);
 
   /// No description provided for @lightningDidPay.

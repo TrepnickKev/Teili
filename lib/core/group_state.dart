@@ -30,7 +30,7 @@ class Member {
 String? _lightningFrom(Map<String, Object?> b, String? current) {
   if (!b.containsKey('lightningAddress')) return current;
   final v = b['lightningAddress'];
-  return v is String ? normalizeLightningAddress(v) : null;
+  return v is String ? normalizePayTarget(v) : null;
 }
 
 class Expense {

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/lightning.dart';
 import '../background/background_check.dart';
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
@@ -128,7 +129,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               leading: const Icon(Icons.bolt),
               title: Text(l.settingsLightningAddress),
               subtitle: Text(
-                widget.app.lightningAddress ?? l.settingsLightningAddressEmpty,
+                widget.app.lightningAddress == null
+                    ? l.settingsLightningAddressEmpty
+                    : shortPayTarget(widget.app.lightningAddress!),
               ),
               onTap: () => editLightningAddress(context, widget.app),
             ),

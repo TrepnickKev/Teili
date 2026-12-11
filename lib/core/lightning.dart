@@ -9,31 +9,157 @@ String? normalizeLightningAddress(String text) {
   return ok && t.length <= 200 ? t : null;
 }
 
-/// What was pasted or scanned where a Lightning address is expected.
-sealed class AddressInput {}
+// LNURL (LUD-01): an https URL, bech32-encoded with the prefix "lnurl".
+// LNURLs are longer than bech32's 90-character limit, so none is applied.
+const _charset = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
 
-class AddressFound extends AddressInput {
-  AddressFound(this.address);
-  final String address;
+int _polymod(List<int> values) {
+  const gen = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+  var chk = 1;
+  for (final v in values) {
+    final top = chk >> 25;
+    chk = (chk & 0x1ffffff) << 5 ^ v;
+    for (var i = 0; i < 5; i++) {
+      if ((top >> i) & 1 == 1) chk ^= gen[i];
+    }
+  }
+  return chk;
 }
 
-/// An LNURL (lnurl1…): it names a wallet, but is not name@domain.
-class AddressIsLnurl extends AddressInput {}
+List<int> _hrpExpand(String hrp) => [
+  for (final c in hrp.codeUnits) c >> 5,
+  0,
+  for (final c in hrp.codeUnits) c & 31,
+];
 
-class AddressInvalid extends AddressInput {}
+List<int>? _convertBits(List<int> data, int from, int to, bool pad) {
+  var acc = 0, bits = 0;
+  final out = <int>[];
+  final maxv = (1 << to) - 1;
+  for (final v in data) {
+    if (v < 0 || v >> from != 0) return null;
+    acc = (acc << from) | v;
+    bits += from;
+    while (bits >= to) {
+      bits -= to;
+      out.add((acc >> bits) & maxv);
+    }
+  }
+  if (pad) {
+    if (bits > 0) out.add((acc << (to - bits)) & maxv);
+  } else if (bits >= from || ((acc << (to - bits)) & maxv) != 0) {
+    return null;
+  }
+  return out;
+}
 
-/// Reads a Lightning address from a QR code or the clipboard. Accepts
-/// "name@domain", "lightning:name@domain" (any case) and surrounding white
-/// space.
-AddressInput parseAddressInput(String text) {
+/// The URL inside an LNURL ("lnurl1…", any case), or null if it is not a
+/// valid one or the URL is not https (http only for .onion).
+Uri? decodeLnurl(String text) {
+  final t = text.trim();
+  if (t != t.toLowerCase() && t != t.toUpperCase()) return null;
+  final s = t.toLowerCase();
+  final sep = s.lastIndexOf('1');
+  if (sep < 1 || s.substring(0, sep) != 'lnurl' || s.length - sep < 7) {
+    return null;
+  }
+  final values = <int>[];
+  for (final c in s.substring(sep + 1).split('')) {
+    final v = _charset.indexOf(c);
+    if (v < 0) return null;
+    values.add(v);
+  }
+  if (_polymod([..._hrpExpand('lnurl'), ...values]) != 1) return null;
+  final bytes = _convertBits(values.sublist(0, values.length - 6), 5, 8, false);
+  if (bytes == null) return null;
+  try {
+    return _payUrl(Uri.parse(utf8.decode(bytes)));
+  } catch (_) {
+    return null;
+  }
+}
+
+/// [url] as an LNURL in upper case, as wallets and QR codes use it.
+String encodeLnurl(Uri url) {
+  final data = _convertBits(utf8.encode(url.toString()), 8, 5, true)!;
+  final values = [..._hrpExpand('lnurl'), ...data, 0, 0, 0, 0, 0, 0];
+  final mod = _polymod(values) ^ 1;
+  final checksum = [for (var i = 0; i < 6; i++) (mod >> 5 * (5 - i)) & 31];
+  return 'lnurl1${[...data, ...checksum].map((v) => _charset[v]).join()}'
+      .toUpperCase();
+}
+
+/// Only https, or http for a Tor .onion host.
+Uri? _payUrl(Uri u) {
+  if (u.host.isEmpty) return null;
+  if (u.scheme == 'https') return u;
+  if (u.scheme == 'http' && u.host.endsWith('.onion')) return u;
+  return null;
+}
+
+/// Where a member can be paid: a Lightning address (name@domain) or an
+/// LNURL-pay. Stored in lower case: "name@domain" or "lnurl1…".
+///
+/// Accepts what wallets put in QR codes and the clipboard: "name@domain",
+/// "lightning:" in front of either, "LNURL1…" in any case, the LUD-17
+/// "lnurlp://" form, and surrounding white space. Null when it is none of
+/// these.
+String? normalizePayTarget(String text) {
   var t = text.trim();
   if (t.toLowerCase().startsWith('lightning:')) {
     t = t.substring('lightning:'.length).trim();
   }
-  if (t.toLowerCase().startsWith('lnurl1')) return AddressIsLnurl();
-  final address = normalizeLightningAddress(t);
-  return address == null ? AddressInvalid() : AddressFound(address);
+  if (t.length > 2000) return null;
+  final lower = t.toLowerCase();
+  if (lower.startsWith('lnurlp://')) {
+    final rest = t.substring('lnurlp://'.length);
+    final host = Uri.tryParse('https://$rest')?.host ?? '';
+    final url = Uri.tryParse(
+      '${host.endsWith('.onion') ? 'http' : 'https'}://$rest',
+    );
+    return url == null || _payUrl(url) == null
+        ? null
+        : encodeLnurl(url).toLowerCase();
+  }
+  if (lower.startsWith('lnurl1')) {
+    return decodeLnurl(t) == null ? null : lower;
+  }
+  return normalizeLightningAddress(t);
 }
+
+bool isLnurl(String target) => target.startsWith('lnurl1');
+
+/// The LNURL-pay URL for a target from [normalizePayTarget].
+Uri payTargetUrl(String target) {
+  if (isLnurl(target)) return decodeLnurl(target)!;
+  final at = target.indexOf('@');
+  return Uri.https(
+    target.substring(at + 1),
+    '/.well-known/lnurlp/${target.substring(0, at)}',
+  );
+}
+
+/// How a target is shown: the address itself, or "LNURL …" and the last
+/// eight characters.
+String shortPayTarget(String target) => isLnurl(target)
+    ? 'LNURL …${target.substring(target.length - 8).toUpperCase()}'
+    : target;
+
+/// What saving a pay target found out.
+sealed class TargetCheck {}
+
+/// Good to store. For an LNURL whose wallet names its Lightning address,
+/// [target] is that address, which reads better.
+class TargetOk extends TargetCheck {
+  TargetOk(this.target);
+  final String target;
+}
+
+/// It answers, but not with a pay request (e.g. withdraw or login).
+class TargetNotPay extends TargetCheck {}
+
+/// It could not be reached or did not answer properly.
+class TargetUnreachable extends TargetCheck {}
 
 /// Sats for [minor] units (cents) of a currency at [pricePerBtc] in that
 /// currency. Rounded up, so the recipient does not get less.
@@ -68,8 +194,8 @@ class LightningPayment {
 
 typedef GetJson = Future<Map<String, Object?>> Function(Uri uri);
 
-/// Prepares a payment to a Lightning address. Only two hosts are asked:
-/// the price source and the recipient's domain (LNURL-pay).
+/// Prepares a payment to a Lightning address or LNURL-pay. Only two hosts
+/// are asked: the price source and the recipient's (LNURL-pay).
 class LightningPay {
   LightningPay({GetJson? getJson, Uri? priceSource})
     : _getJson = getJson ?? _httpGetJson,
@@ -79,14 +205,60 @@ class LightningPay {
   final GetJson _getJson;
   final Uri _priceSource;
 
-  /// An invoice for [minor] units of [currency] to [address], or the bare
-  /// address if anything on the way fails.
+  /// Checks a target before it is saved. A Lightning address is taken as
+  /// it is; an LNURL is asked once and must be a pay request.
+  Future<TargetCheck> check(String target) async {
+    if (!isLnurl(target)) return TargetOk(target);
+    final Map<String, Object?> pay;
+    try {
+      pay = await _getJson(payTargetUrl(target));
+    } catch (_) {
+      return TargetUnreachable();
+    }
+    if (pay['tag'] != 'payRequest') {
+      return pay['tag'] is String ? TargetNotPay() : TargetUnreachable();
+    }
+    // LUD-16: the wallet may name its address in the metadata. Use it only
+    // when it leads to the same pay request.
+    final named = _identifier(pay['metadata']);
+    if (named != null) {
+      try {
+        final again = await _getJson(payTargetUrl(named));
+        if (again['tag'] == 'payRequest' &&
+            again['callback'] == pay['callback']) {
+          return TargetOk(named);
+        }
+      } catch (_) {}
+    }
+    return TargetOk(target);
+  }
+
+  static String? _identifier(Object? metadata) {
+    try {
+      final list = jsonDecode(metadata as String) as List;
+      for (final e in list) {
+        if (e is List && e.length == 2) {
+          if (e[0] == 'text/identifier' || e[0] == 'text/email') {
+            final a = normalizeLightningAddress(e[1] as String);
+            if (a != null) return a;
+          }
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  /// An invoice for [minor] units of [currency] to [target] (from
+  /// [normalizePayTarget]), or the bare target if anything on the way
+  /// fails.
   Future<LightningPayment> prepare({
-    required String address,
+    required String target,
     required int minor,
     required String currency,
   }) async {
-    final bare = LightningPayment.addressOnly(Uri.parse('lightning:$address'));
+    final bare = LightningPayment.addressOnly(
+      Uri.parse('lightning:${isLnurl(target) ? target.toUpperCase() : target}'),
+    );
     try {
       if (!priceCurrencies.contains(currency)) return bare;
       final prices = await _getJson(_priceSource);
@@ -94,12 +266,7 @@ class LightningPay {
       if (price is! num || price <= 0) return bare;
       final sats = satsFor(minor, price.toDouble());
 
-      final at = address.indexOf('@');
-      final lnurlp = Uri.https(
-        address.substring(at + 1),
-        '/.well-known/lnurlp/${address.substring(0, at)}',
-      );
-      final pay = await _getJson(lnurlp);
+      final pay = await _getJson(payTargetUrl(target));
       final callback = pay['callback'];
       final min = pay['minSendable'];
       final max = pay['maxSendable'];
@@ -108,7 +275,7 @@ class LightningPay {
       if (min is num && msat < min) return bare;
       if (max is num && msat > max) return bare;
       final cb = Uri.parse(callback);
-      if (cb.scheme != 'https') return bare;
+      if (_payUrl(cb) == null) return bare;
       final answer = await _getJson(
         cb.replace(queryParameters: {...cb.queryParameters, 'amount': '$msat'}),
       );

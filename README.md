@@ -34,12 +34,15 @@ member deletes it, it is gone.
   "WLAN Only". Nostr relays (`lib/sync/nostr_sync.dart`) only see ciphertext
   under a key-derived topic, with a 90-day NIP-40 expiry.
 - **Settle up with Lightning** (optional, `lib/core/lightning.dart`): a
-  member can set a Lightning address in Settings, and it is shared with
-  their groups. Whoever owes them money gets a "Pay with Lightning" button
+  member can set a Lightning address (name@domain) or an LNURL-pay in
+  Settings, by typing, pasting or scanning it, and it is shared with their
+  groups. An LNURL is checked once when saved and must be a pay request;
+  if its wallet names a Lightning address that leads to the same place,
+  that address is stored instead because it reads better. Whoever owes them money gets a "Pay with Lightning" button
   under To settle up. Tabkin converts the amount to sats at the current
   rate, asks the recipient's wallet for an invoice (LNURL-pay) and hands
   it to any installed Lightning wallet; if that fails, the wallet gets the
-  bare address. After "Yes, paid" the payment is recorded as a settlement
+  bare address or LNURL. After "Yes, paid" the payment is recorded as a settlement
   for everyone. Only two hosts are asked, and only when you tap the button:
   mempool.space for the exchange rate and the recipient's wallet domain.
   Members without a Lightning address see no change.

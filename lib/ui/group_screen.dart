@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/lightning.dart';
 import '../core/group_state.dart';
 import '../core/invite.dart';
 import '../l10n/app_localizations.dart';
@@ -580,7 +581,7 @@ class _Balances extends StatelessWidget {
                     app,
                     app.group(groupId)!,
                     t: t,
-                    address: state.members[t.to]!.lightningAddress!,
+                    target: state.members[t.to]!.lightningAddress!,
                   ),
                 ),
               ),
@@ -613,7 +614,7 @@ class _Members extends StatelessWidget {
             title: Text(m.id == me ? l.membersYou(m.name) : m.name),
             subtitle: Text(
               '${m.left ? '${l.membersLeft} · ' : ''}ID ${m.id.substring(0, 12)}…'
-              '${m.lightningAddress == null ? '' : '\n⚡ ${m.lightningAddress}'}',
+              '${m.lightningAddress == null ? '' : '\n⚡ ${shortPayTarget(m.lightningAddress!)}'}',
             ),
             isThreeLine: m.lightningAddress != null,
             trailing: state.earlierBillsWithout(m.id).isEmpty

@@ -34,26 +34,70 @@ void main() {
     }
   });
 
-  test('pasted or scanned addresses are read like wallets write them', () {
-    String? read(String t) => switch (parseAddressInput(t)) {
-      AddressFound(:final address) => address,
-      _ => null,
-    };
-    expect(read('bob@wallet.example'), 'bob@wallet.example');
-    expect(read('  lightning:Bob@Wallet.Example \n'), 'bob@wallet.example');
-    expect(read('LIGHTNING:bob@wallet.example'), 'bob@wallet.example');
-    expect(read('lightning: bob@wallet.example'), 'bob@wallet.example');
+  // From LUD-01.
+  const ludExample =
+      'LNURL1DP68GURN8GHJ7UM9WFMXJCM99E3K7MF0V9CXJ0M385EKVCENXC6R2C35XVUKXEFCV5'
+      'MKVV34X5EKZD3EV56NYD3HXQURZEPEXEJXXEPNXSCRVWFNV9NXZCN9XQ6XYEFHVGCXXCMY'
+      'XYMNSERXFQ5FNS';
+  const ludUrl =
+      'https://service.com/api?q=3fc3645b439ce8e7f2553a69e5267081d96dcd340693'
+      'afabe04be7b0ccd178df';
+
+  test('pasted or scanned targets are read like wallets write them', () {
+    final n = normalizePayTarget;
+    expect(n('bob@wallet.example'), 'bob@wallet.example');
+    expect(n('  lightning:Bob@Wallet.Example \n'), 'bob@wallet.example');
+    expect(n('LIGHTNING:bob@wallet.example'), 'bob@wallet.example');
+    expect(n('lightning: bob@wallet.example'), 'bob@wallet.example');
+    expect(n(ludExample), ludExample.toLowerCase());
     expect(
-      parseAddressInput('LNURL1DP68GURN8GHJ7MRWVF5HGUEWW3EX2URWD93KK'),
-      isA<AddressIsLnurl>(),
+      n('lightning:${ludExample.toLowerCase()}'),
+      ludExample.toLowerCase(),
     );
+    expect(n('lnbc10u1p3xyz'), isNull);
+    expect(n('https://example.com'), isNull);
+    expect(n('lnurl1dp68gurn8ghj7'), isNull); // cut short
+    expect(n(''), isNull);
+  });
+
+  test('LNURLs decode to their URL, https only', () {
+    expect(decodeLnurl(ludExample).toString(), ludUrl);
+    expect(decodeLnurl(ludExample.toLowerCase()).toString(), ludUrl);
+    // Mixed case is not bech32.
+    expect(decodeLnurl('L${ludExample.substring(1).toLowerCase()}'), isNull);
+    // One wrong character breaks the checksum.
     expect(
-      parseAddressInput('lightning:lnurl1dp68gurn8ghj7'),
-      isA<AddressIsLnurl>(),
+      decodeLnurl('${ludExample.substring(0, 30)}Q${ludExample.substring(31)}'),
+      isNull,
     );
-    expect(parseAddressInput('lnbc10u1p3xyz'), isA<AddressInvalid>());
-    expect(parseAddressInput('https://example.com'), isA<AddressInvalid>());
-    expect(parseAddressInput(''), isA<AddressInvalid>());
+    for (final url in [
+      'https://wallet.example/lnurlp/bob',
+      'http://abcdef.onion/lnurlp/bob',
+    ]) {
+      expect(decodeLnurl(encodeLnurl(Uri.parse(url))).toString(), url);
+    }
+    expect(
+      decodeLnurl(encodeLnurl(Uri.parse('http://wallet.example/p'))),
+      isNull,
+    );
+  });
+
+  test('lnurlp:// becomes an LNURL for the same https URL', () {
+    final t = normalizePayTarget('lnurlp://wallet.example/lnurlp/bob')!;
+    expect(isLnurl(t), isTrue);
+    expect(payTargetUrl(t).toString(), 'https://wallet.example/lnurlp/bob');
+    final onion = normalizePayTarget('LNURLP://abcdef.onion/p')!;
+    expect(payTargetUrl(onion).toString(), 'http://abcdef.onion/p');
+    expect(normalizePayTarget('lnurlp://'), isNull);
+  });
+
+  test('targets are shown short', () {
+    expect(shortPayTarget('bob@wallet.example'), 'bob@wallet.example');
+    final t = normalizePayTarget(ludExample)!;
+    expect(
+      shortPayTarget(t),
+      'LNURL …${ludExample.substring(ludExample.length - 8)}',
+    );
   });
 
   test('sats are rounded up from cents at the price', () {
@@ -95,7 +139,7 @@ void main() {
 
     test('gets an invoice for the amount in sats', () async {
       final p = await pay().prepare(
-        address: 'bob@wallet.example',
+        target: 'bob@wallet.example',
         minor: 4050,
         currency: 'EUR',
       );
@@ -113,7 +157,7 @@ void main() {
     test('falls back to the bare address', () async {
       Future<void> bare(String currency, {int minor = 4050}) async {
         final p = await pay().prepare(
-          address: 'bob@wallet.example',
+          target: 'bob@wallet.example',
           minor: minor,
           currency: currency,
         );
@@ -128,11 +172,78 @@ void main() {
       await bare('EUR'); // offline
     });
 
+    final bobLnurl = encodeLnurl(Uri.parse('https://wallet.example/lnurlp/x7'))
+        .toLowerCase();
+
+    test('pays an LNURL at its own URL', () async {
+      answers['https://wallet.example/lnurlp/x7'] =
+          answers['https://wallet.example/.well-known/lnurlp/bob']!;
+      final p = await pay().prepare(
+        target: bobLnurl,
+        minor: 4050,
+        currency: 'EUR',
+      );
+      expect(p.withAmount, isTrue);
+      expect(p.uri.toString(), 'lightning:lnbc405000n1test');
+      expect(
+        asked.map((u) => u.path),
+        isNot(contains(startsWith('/.well-known'))),
+      );
+      answers.remove('https://wallet.example/cb/bob');
+      final bare = await pay().prepare(
+        target: bobLnurl,
+        minor: 4050,
+        currency: 'EUR',
+      );
+      expect(bare.withAmount, isFalse);
+      expect(bare.uri.toString(), 'lightning:${bobLnurl.toUpperCase()}');
+    });
+
+    test('an LNURL is checked once before it is saved', () async {
+      expect(
+        ((await pay().check('bob@wallet.example')) as TargetOk).target,
+        'bob@wallet.example',
+      );
+      expect(asked, isEmpty); // addresses are not asked
+
+      answers['https://wallet.example/lnurlp/x7'] = {
+        'tag': 'withdrawRequest',
+        'callback': 'https://wallet.example/w',
+      };
+      expect(await pay().check(bobLnurl), isA<TargetNotPay>());
+      answers['https://wallet.example/lnurlp/x7'] = {'tag': 'login'};
+      expect(await pay().check(bobLnurl), isA<TargetNotPay>());
+      answers.remove('https://wallet.example/lnurlp/x7');
+      expect(await pay().check(bobLnurl), isA<TargetUnreachable>());
+
+      answers['https://wallet.example/lnurlp/x7'] = {
+        'tag': 'payRequest',
+        'callback': 'https://wallet.example/cb/other',
+        'metadata': '[["text/plain","Pay Bob"]]',
+      };
+      expect(((await pay().check(bobLnurl)) as TargetOk).target, bobLnurl);
+
+      // The wallet names its address, and it leads to the same place.
+      answers['https://wallet.example/lnurlp/x7'] = {
+        'tag': 'payRequest',
+        'callback': 'https://wallet.example/cb/bob',
+        'metadata': '[["text/plain","Pay Bob"],["text/identifier","Bob@Wallet.Example"]]',
+      };
+      expect(
+        ((await pay().check(bobLnurl)) as TargetOk).target,
+        'bob@wallet.example',
+      );
+      // A named address that leads elsewhere is not trusted.
+      answers['https://wallet.example/.well-known/lnurlp/bob']!['callback'] =
+          'https://wallet.example/cb/someone-else';
+      expect(((await pay().check(bobLnurl)) as TargetOk).target, bobLnurl);
+    });
+
     test('respects the wallet limits', () async {
       answers['https://wallet.example/.well-known/lnurlp/bob']!['maxSendable'] =
           1000000;
       final p = await pay().prepare(
-        address: 'bob@wallet.example',
+        target: 'bob@wallet.example',
         minor: 4050,
         currency: 'EUR',
       );
@@ -168,6 +279,15 @@ void main() {
     expect(m.lightningAddress, 'bob@wallet.example');
     expect(g.state.history.last.lightningAddress, 'bob@wallet.example');
 
+    // An LNURL-pay travels the same way, in lower case.
+    await g.append(bob, EventType.memberRenamed, {
+      'name': 'Bob',
+      'lightningAddress': ludExample,
+    });
+    expect(
+      g.state.members[bob.publicKeyHex]!.lightningAddress,
+      ludExample.toLowerCase(),
+    );
     // Nonsense is not taken over; an empty one removes it.
     await g.append(bob, EventType.memberRenamed, {
       'name': 'Bob',

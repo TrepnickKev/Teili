@@ -433,11 +433,12 @@
       }
     }
   },
-  "lightningIsLnurl": "That is an LNURL. Tabkin needs a Lightning address that looks like name@domain.",
-  "lightningNotFound": "No Lightning address found in it",
-  "lightningScanTitle": "Scan Lightning address",
-  "lightningDialogText": "Optional. Members who owe you money can then pay you back with any Lightning wallet. Leave empty to remove it.",
-  "lightningFormatHint": "Looks like name@domain",
+  "lightningNotFound": "No Lightning address or LNURL found in it",
+  "lightningNotPayRequest": "This LNURL is not for receiving payments (it may be for withdrawing or logging in). Use the receive LNURL or Lightning address of your wallet.",
+  "lightningUnreachable": "Could not check this LNURL. Check the connection and try again.",
+  "lightningScanTitle": "Scan Lightning address or LNURL",
+  "lightningDialogText": "Optional. Members who owe you money can then pay you back with any Lightning wallet. Enter a Lightning address (name@domain) or an LNURL-pay. Leave empty to remove it.",
+  "lightningFormatHint": "Looks like name@domain or LNURL1…",
   "lightningAskingInvoice": "Asking for an invoice…",
   "lightningPayTitle": "Pay {name} {amount}",
   "@lightningPayTitle": {
@@ -477,7 +478,7 @@
   },
   "lightningOpenWallet": "Open wallet",
   "lightningInvoiceCopied": "No Lightning wallet was found, so the invoice was copied. Paste it into a wallet to pay.",
-  "lightningAddressCopied": "No Lightning wallet was found, so the address was copied. Pay {amount} to it from a wallet.",
+  "lightningAddressCopied": "No Lightning wallet was found, so the address or LNURL was copied. Pay {amount} to it from a wallet.",
   "@lightningAddressCopied": {
     "placeholders": {
       "amount": {

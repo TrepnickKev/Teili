@@ -1,3 +1,4 @@
+import '../core/lightning.dart';
 import '../core/events.dart';
 import '../core/group_state.dart';
 import '../l10n/app_localizations.dart';
@@ -22,7 +23,7 @@ String describeActivity(Activity a, GroupState s, AppLocalizations l) {
       if (address == null) return l.activityChangedName(who);
       return address.isEmpty
           ? l.activityRemovedLightning(who)
-          : l.activitySetLightning(who, address);
+          : l.activitySetLightning(who, shortPayTarget(address));
     case EventType.memberLeft:
       return l.activityLeft(who);
     case EventType.groupSettings:

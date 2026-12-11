@@ -661,21 +661,26 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get lightningIsLnurl =>
-      'Das ist eine LNURL. Tabkin braucht eine Lightning-Adresse im Format name@domain.';
+  String get lightningNotFound =>
+      'Darin ist keine Lightning-Adresse und keine LNURL';
 
   @override
-  String get lightningNotFound => 'Darin ist keine Lightning-Adresse';
+  String get lightningNotPayRequest =>
+      'Diese LNURL ist nicht zum Empfangen von Zahlungen da (vielleicht zum Abheben oder Anmelden). Nimm die Empfangs-LNURL oder Lightning-Adresse deiner Wallet.';
 
   @override
-  String get lightningScanTitle => 'Lightning-Adresse scannen';
+  String get lightningUnreachable =>
+      'Diese LNURL ließ sich nicht prüfen. Prüf die Verbindung und versuch es noch einmal.';
+
+  @override
+  String get lightningScanTitle => 'Lightning-Adresse oder LNURL scannen';
 
   @override
   String get lightningDialogText =>
-      'Optional. Wer dir Geld schuldet, kann es dir dann mit jeder Lightning-Wallet zurückzahlen. Leer lassen, um sie zu entfernen.';
+      'Optional. Wer dir Geld schuldet, kann es dir dann mit jeder Lightning-Wallet zurückzahlen. Gib eine Lightning-Adresse (name@domain) oder eine LNURL-pay ein. Leer lassen, um sie zu entfernen.';
 
   @override
-  String get lightningFormatHint => 'Sieht aus wie name@domain';
+  String get lightningFormatHint => 'Sieht aus wie name@domain oder LNURL1…';
 
   @override
   String get lightningAskingInvoice => 'Rechnung wird angefordert…';
@@ -704,7 +709,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String lightningAddressCopied(String amount) {
-    return 'Es wurde keine Lightning-Wallet gefunden, deshalb wurde die Adresse kopiert. Zahl $amount aus einer Wallet an diese Adresse.';
+    return 'Es wurde keine Lightning-Wallet gefunden, deshalb wurde die Adresse bzw. LNURL kopiert. Zahl $amount aus einer Wallet daran.';
   }
 
   @override

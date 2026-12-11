@@ -9,6 +9,8 @@ import '../core/group_state.dart';
 import '../core/identity.dart';
 import '../core/identity_move.dart';
 import '../core/invite.dart';
+import '../core/lightning.dart';
+import '../core/split.dart';
 import '../storage/group_store.dart';
 import '../storage/identity_store.dart';
 import '../storage/settings_store.dart';
@@ -76,6 +78,7 @@ class AppController extends ChangeNotifier {
   Future<void> init() async {
     me = await _identityStore.loadOrCreate();
     displayName = await _identityStore.displayName() ?? '';
+    lightningAddress = await _identityStore.lightningAddress();
     for (final g in await _groupStore.loadAll()) {
       _groups[g.groupId] = g;
     }
@@ -194,6 +197,51 @@ class AppController extends ChangeNotifier {
     }
   }
 
+  /// Where others can pay this member back; shared with every group.
+  String? lightningAddress;
+
+  /// Sets or, with null or '', removes the Lightning address, and tells
+  /// every group this phone is a member of. Throws [FormatException] for
+  /// something that is not name@domain.
+  Future<void> setLightningAddress(String? text) async {
+    final t = text?.trim() ?? '';
+    final address = t.isEmpty ? null : normalizeLightningAddress(t);
+    if (t.isNotEmpty && address == null) {
+      throw const FormatException('Not a Lightning address');
+    }
+    lightningAddress = address;
+    await _identityStore.setLightningAddress(address);
+    for (final g in _groups.values.toList()) {
+      final mine = g.state.members[me.publicKeyHex];
+      if (mine == null || mine.left) continue;
+      if (mine.lightningAddress == address) continue;
+      await g.append(me, EventType.memberRenamed, {
+        'name': mine.name,
+        'lightningAddress': address ?? '',
+      });
+      await _commit(g);
+      _pushChanges(g);
+    }
+    notifyListeners();
+  }
+
+  /// Records that [t] was paid, as a bill from the payer for the recipient,
+  /// so every balance moves by the amount.
+  Future<void> recordSettlement(GroupReplica g, Transfer t) async {
+    final id = toHex(SecretKeyData.random(length: 12).bytes);
+    await g.append(me, EventType.expenseAdded, {
+      'expenseId': id,
+      'title': 'Settled up with Lightning',
+      'amount': t.amount,
+      'payer': t.from,
+      'participants': [t.to],
+      'date': DateTime.now().millisecondsSinceEpoch,
+      'settlement': true,
+    });
+    await _commit(g);
+    _pushChanges(g);
+  }
+
   Future<void> setDisplayName(String name) async {
     displayName = name.trim();
     await _identityStore.setDisplayName(displayName);
@@ -292,6 +340,7 @@ class AppController extends ChangeNotifier {
       name: name.trim(),
       creatorName: displayName,
       currency: currency,
+      lightningAddress: lightningAddress,
     );
     // Remote sync is on by default, so invites carry the relays and members
     // who are not nearby still get every bill. It can be turned off per group.
@@ -498,6 +547,7 @@ class AppController extends ChangeNotifier {
       await g.append(me, EventType.memberJoined, {
         'name': displayName,
         'invitedBy': inv.inviter,
+        'lightningAddress': ?lightningAddress,
       }, minLamport: inv.lamport + 1);
     }
     await _commit(g);

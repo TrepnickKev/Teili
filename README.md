@@ -33,6 +33,16 @@ member deletes it, it is gone.
   Each group's sync mode is either "Nostr Relay" (default for new groups) or
   "WLAN Only". Nostr relays (`lib/sync/nostr_sync.dart`) only see ciphertext
   under a key-derived topic, with a 90-day NIP-40 expiry.
+- **Settle up with Lightning** (optional, `lib/core/lightning.dart`): a
+  member can set a Lightning address in Settings, and it is shared with
+  their groups. Whoever owes them money gets a "Pay with Lightning" button
+  under To settle up. Tabkin converts the amount to sats at the current
+  rate, asks the recipient's wallet for an invoice (LNURL-pay) and hands
+  it to any installed Lightning wallet; if that fails, the wallet gets the
+  bare address. After "Yes, paid" the payment is recorded as a settlement
+  for everyone. Only two hosts are asked, and only when you tap the button:
+  mempool.space for the exchange rate and the recipient's wallet domain.
+  Members without a Lightning address see no change.
 - **Notifications** while the app is closed (Android, opt-in in Settings,
   `lib/background/`). Relays cannot push and there is no Tabkin server, so
   WorkManager runs a check about every 15 minutes: it fetches new entries

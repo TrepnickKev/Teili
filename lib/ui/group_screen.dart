@@ -12,6 +12,7 @@ import 'format.dart';
 import 'paste_code_dialog.dart';
 import 'qr_scan_screen.dart';
 import 'qr_show_screen.dart';
+import 'settle_lightning.dart';
 
 class GroupScreen extends StatelessWidget {
   const GroupScreen({super.key, required this.app, required this.groupId});
@@ -110,7 +111,7 @@ class GroupScreen extends StatelessWidget {
               : TabBarView(
                   children: [
                     _Bills(app: app, groupId: groupId, state: s),
-                    _Balances(state: s),
+                    _Balances(app: app, groupId: groupId, state: s),
                     _Members(app: app, groupId: groupId, state: s),
                   ],
                 ),
@@ -406,8 +407,11 @@ class _Bills extends StatelessWidget {
     leading: MemberAvatar(e.payer),
     title: Text(e.title),
     subtitle: Text(
-      'Paid by ${state.members[e.payer]?.name ?? '?'} · '
-      '${e.percentages == null ? 'split ${e.participants.length} ways' : 'split by percentage'}',
+      e.settlement
+          ? '${state.members[e.payer]?.name ?? '?'} paid '
+                '${state.members[e.participants.single]?.name ?? '?'}'
+          : 'Paid by ${state.members[e.payer]?.name ?? '?'} · '
+                '${e.percentages == null ? 'split ${e.participants.length} ways' : 'split by percentage'}',
     ),
     trailing: Text(formatMoney(e.amount, state.currency)),
     onTap: () => Navigator.of(context).push(
@@ -526,7 +530,13 @@ class _TimelineRow extends StatelessWidget {
 }
 
 class _Balances extends StatelessWidget {
-  const _Balances({required this.state});
+  const _Balances({
+    required this.app,
+    required this.groupId,
+    required this.state,
+  });
+  final AppController app;
+  final String groupId;
   final GroupState state;
 
   @override
@@ -557,13 +567,33 @@ class _Balances extends StatelessWidget {
             style: Theme.of(context).textTheme.titleSmall,
           ),
         ),
-        for (final t in transfers)
+        for (final t in transfers) ...[
           ListTile(
             dense: true,
             leading: MemberAvatar(t.from, size: 28),
             title: Text('${name(t.from)} pays ${name(t.to)}'),
             trailing: Text(formatMoney(t.amount, state.currency)),
           ),
+          if (t.from == app.me.publicKeyHex &&
+              state.members[t.to]?.lightningAddress != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 56, bottom: 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.bolt, color: Color(0xFFF7931A)),
+                  label: const Text('Pay with Lightning'),
+                  onPressed: () => payWithLightning(
+                    context,
+                    app,
+                    app.group(groupId)!,
+                    t: t,
+                    address: state.members[t.to]!.lightningAddress!,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ],
     );
   }
@@ -589,8 +619,10 @@ class _Members extends StatelessWidget {
             leading: MemberAvatar(m.id),
             title: Text(m.id == me ? '${m.name} (you)' : m.name),
             subtitle: Text(
-              '${m.left ? 'Left · ' : ''}ID ${m.id.substring(0, 12)}…',
+              '${m.left ? 'Left · ' : ''}ID ${m.id.substring(0, 12)}…'
+              '${m.lightningAddress == null ? '' : '\n⚡ ${m.lightningAddress}'}',
             ),
+            isThreeLine: m.lightningAddress != null,
             trailing: state.earlierBillsWithout(m.id).isEmpty
                 ? null
                 : IconButton(

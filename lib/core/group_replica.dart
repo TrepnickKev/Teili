@@ -76,6 +76,7 @@ class GroupReplica {
     required String name,
     required String creatorName,
     String currency = 'EUR',
+    String? lightningAddress,
   }) async {
     final replica = GroupReplica(
       groupId: toHex(SecretKeyData.random(length: 16).bytes),
@@ -85,6 +86,7 @@ class GroupReplica {
       'name': name,
       'currency': currency,
       'memberName': creatorName,
+      'lightningAddress': ?lightningAddress,
     });
     return replica;
   }

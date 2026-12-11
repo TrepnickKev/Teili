@@ -1,4 +1,5 @@
 import 'events.dart';
+import 'lightning.dart';
 import 'split.dart';
 
 class Member {
@@ -19,6 +20,17 @@ class Member {
   /// Lamport time of the (latest) join; bills added before it are "earlier".
   int joinLamport;
   bool left = false;
+
+  /// Where others can pay this member back, if they set one.
+  String? lightningAddress;
+}
+
+/// A Lightning address from an event body: absent keeps [current], an empty
+/// or invalid one clears it.
+String? _lightningFrom(Map<String, Object?> b, String? current) {
+  if (!b.containsKey('lightningAddress')) return current;
+  final v = b['lightningAddress'];
+  return v is String ? normalizeLightningAddress(v) : null;
 }
 
 class Expense {
@@ -32,8 +44,12 @@ class Expense {
     required this.createdBy,
     this.addedLamport = 0,
     this.percentages,
+    this.settlement = false,
   });
   final String id;
+
+  /// A payment from [payer] to the one participant, made to settle up.
+  final bool settlement;
 
   /// Lamport time at which the bill was first added.
   final int addedLamport;
@@ -72,6 +88,7 @@ class Activity {
     this.after,
     this.relays,
     this.invitedBy,
+    this.lightningAddress,
   });
 
   final String eventId;
@@ -92,6 +109,10 @@ class Activity {
 
   /// For joins: who invited the member that time.
   final String? invitedBy;
+
+  /// For profile changes that set a Lightning address: the address, or ''
+  /// when it was removed. Null for name changes.
+  final String? lightningAddress;
 
   String? get expenseId => after?.id ?? before?.id;
 }
@@ -205,6 +226,11 @@ class GroupState {
         invitedBy: e.type == EventType.memberJoined
             ? e.body['invitedBy'] as String?
             : null,
+        lightningAddress:
+            e.type == EventType.memberRenamed &&
+                e.body.containsKey('lightningAddress')
+            ? members[e.author]?.lightningAddress ?? ''
+            : null,
       ),
     );
     _before = null;
@@ -223,7 +249,7 @@ class GroupState {
           id: e.author,
           name: b['memberName'] as String? ?? '',
           joinedAt: e.timestamp,
-        );
+        )..lightningAddress = _lightningFrom(b, null);
         return true;
       case EventType.memberJoined:
         final inviter = b['invitedBy'] as String?;
@@ -235,7 +261,8 @@ class GroupState {
             ..left = false
             ..name = b['name'] as String? ?? existing.name
             ..invitedBy = inviter
-            ..joinLamport = e.lamport;
+            ..joinLamport = e.lamport
+            ..lightningAddress = _lightningFrom(b, existing.lightningAddress);
         } else {
           members[e.author] = Member(
             id: e.author,
@@ -243,7 +270,7 @@ class GroupState {
             joinedAt: e.timestamp,
             invitedBy: inviter,
             joinLamport: e.lamport,
-          );
+          )..lightningAddress = _lightningFrom(b, null);
         }
         return true;
       default:
@@ -267,7 +294,11 @@ class GroupState {
         }
         return true;
       case EventType.memberRenamed:
-        members[e.author]!.name = b['name'] as String? ?? '';
+        final m = members[e.author]!;
+        // Profile changes carry the name too, so older versions that only
+        // read the name keep it.
+        m.name = b['name'] as String? ?? m.name;
+        m.lightningAddress = _lightningFrom(b, m.lightningAddress);
         return true;
       case EventType.memberLeft:
         members[e.author]!.left = true;
@@ -291,6 +322,7 @@ class GroupState {
             'payer': exp.payer,
             'participants': exp.participants,
             'date': exp.date,
+            'settlement': exp.settlement,
             // Keep the percentages unless the participants change; new
             // participants without new percentages are split equally.
             if (!b.containsKey('participants')) 'percentages': exp.percentages,
@@ -356,6 +388,7 @@ class GroupState {
       createdBy: createdBy,
       addedLamport: addedLamport,
       percentages: percentages,
+      settlement: b['settlement'] == true && people.length == 1,
     );
   }
 }

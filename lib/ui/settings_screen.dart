@@ -5,6 +5,7 @@ import '../state/app_controller.dart';
 import '../storage/settings_store.dart';
 import 'about_screen.dart';
 import 'identity_screen.dart';
+import 'settle_lightning.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.app, this.store});
@@ -77,6 +78,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 : null,
           ),
           const Divider(),
+          ListenableBuilder(
+            listenable: widget.app,
+            builder: (context, _) => ListTile(
+              leading: const Icon(Icons.bolt),
+              title: const Text('Lightning address'),
+              subtitle: Text(
+                widget.app.lightningAddress ??
+                    'Optional. Lets others pay you back with Lightning',
+              ),
+              onTap: () => editLightningAddress(context, widget.app),
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.badge_outlined),
             title: const Text('Your identity'),

@@ -11,6 +11,7 @@ class IdentityStore {
 
   static const _seedKey = 'identity_seed_v1';
   static const _nameKey = 'display_name';
+  static const _lightningKey = 'lightning_address';
 
   Future<Identity> loadOrCreate() async {
     final stored = await _storage.read(key: _seedKey);
@@ -29,4 +30,10 @@ class IdentityStore {
 
   Future<void> setDisplayName(String name) =>
       _storage.write(key: _nameKey, value: name);
+
+  Future<String?> lightningAddress() => _storage.read(key: _lightningKey);
+
+  Future<void> setLightningAddress(String? address) => address == null
+      ? _storage.delete(key: _lightningKey)
+      : _storage.write(key: _lightningKey, value: address);
 }

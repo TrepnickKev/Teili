@@ -17,7 +17,11 @@ String describeActivity(Activity a, GroupState s) {
           ? '$who joined'
           : '$who joined, invited by $inviter';
     case EventType.memberRenamed:
-      return '$who changed their name';
+      final address = a.lightningAddress;
+      if (address == null) return '$who changed their name';
+      return address.isEmpty
+          ? '$who removed their Lightning address'
+          : '$who set their Lightning address to $address';
     case EventType.memberLeft:
       return '$who left';
     case EventType.groupSettings:
@@ -26,6 +30,11 @@ String describeActivity(Activity a, GroupState s) {
           : '$who set sync to Nostr Relay';
     case EventType.expenseAdded:
       final e = a.after!;
+      if (e.settlement) {
+        final from = s.members[e.payer]?.name ?? '?';
+        final to = s.members[e.participants.single]?.name ?? '?';
+        return '$from paid $to ${formatMoney(e.amount, cur)}';
+      }
       return '$who added ${e.title} (${formatMoney(e.amount, cur)})';
     case EventType.expenseDeleted:
       final e = a.before!;

@@ -104,7 +104,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get homeWaitingForSync =>
-      'Wartet auf den ersten Abgleich mit einem Mitglied';
+      'Wartet auf den ersten Sync mit einem Mitglied';
 
   @override
   String memberCount(int count) {
@@ -151,15 +151,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get homeJoinedWaiting =>
-      'Beigetreten. Die Rechnungen kommen beim nächsten Abgleich mit einem Mitglied.';
+      'Beigetreten. Die Rechnungen kommen beim nächsten Sync mit einem Mitglied.';
 
   @override
   String homeJoinedSynced(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Beigetreten, $count Einträge abgeglichen.',
-      one: 'Beigetreten, 1 Eintrag abgeglichen.',
+      other: 'Beigetreten, $count Einträge synchronisiert.',
+      one: 'Beigetreten, 1 Eintrag synchronisiert.',
     );
     return '$_temp0';
   }
@@ -225,7 +225,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Tabkin teilt Rechnungen innerhalb einer Gruppe auf. Jede Gruppe liegt nur auf den Handys ihrer Mitglieder und gleicht sich direkt zwischen ihnen ab, oder über Nostr-Relays, die nur verschlüsselte Daten sehen. Es gibt kein Konto und keinen Tabkin-Server. Sobald alle Mitglieder eine Gruppe gelöscht haben, ist sie weg.';
+      'Tabkin teilt Rechnungen innerhalb einer Gruppe auf. Jede Gruppe liegt nur auf den Handys ihrer Mitglieder und wird direkt zwischen ihnen synchronisiert, oder über Nostr-Relays, die nur verschlüsselte Daten sehen. Es gibt kein Konto und keinen Tabkin-Server. Sobald alle Mitglieder eine Gruppe gelöscht haben, ist sie weg.';
 
   @override
   String get aboutLicenses => 'Open-Source-Lizenzen';
@@ -244,13 +244,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aboutCopyAddress => 'Adresse kopieren';
 
   @override
-  String get groupSyncNearby => 'Mit einem Mitglied in der Nähe abgleichen';
+  String get groupSyncNearby =>
+      'Mit einem Mitglied in der Nähe synchronisieren';
 
   @override
   String get groupInvite => 'Jemanden einladen';
 
   @override
-  String get groupSyncMode => 'Art des Abgleichs';
+  String get groupSyncMode => 'Sync-Art';
 
   @override
   String get groupDeleteFromPhone => 'Von diesem Handy löschen';
@@ -266,7 +267,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get groupNotJoinedYet =>
-      'Du siehst die Gruppe nach deinem ersten Abgleich mit einem Mitglied.\nTippe auf den Abgleich-Knopf und scanne dann den Abgleich-Code eines Mitglieds oder füge ihn ein.';
+      'Du siehst die Gruppe nach deinem ersten Sync mit einem Mitglied.\nTippe auf den Sync-Knopf und scanne dann den Sync-Code eines Mitglieds oder füge ihn ein.';
 
   @override
   String get groupAddBill => 'Rechnung hinzufügen';
@@ -281,29 +282,29 @@ class AppLocalizationsDe extends AppLocalizations {
       'Lass das neue Mitglied diesen Code in Tabkin scannen, oder kopiere den Link und schick ihn zum Einfügen. Mit diesem Code kann jeder beitreten, teile ihn also nur mit Leuten, die du einlädst.\n\nIm selben WLAN holt sich das andere Handy sofort alle Rechnungen.';
 
   @override
-  String get groupShowSyncCode => 'Meinen Abgleich-Code zeigen';
+  String get groupShowSyncCode => 'Meinen Sync-Code zeigen';
 
   @override
-  String get groupScanSyncCode => 'Abgleich-Code eines Mitglieds scannen';
+  String get groupScanSyncCode => 'Sync-Code eines Mitglieds scannen';
 
   @override
-  String get groupPasteSyncLink => 'Abgleich-Link eines Mitglieds einfügen';
+  String get groupPasteSyncLink => 'Sync-Link eines Mitglieds einfügen';
 
   @override
-  String get groupSyncViaRelays => 'Über Nostr-Relays abgleichen';
+  String get groupSyncViaRelays => 'Über Nostr-Relays synchronisieren';
 
   @override
   String get groupRelaySyncOff =>
-      'Abgleich über Relays ist für diese Gruppe aus (Nur WLAN)';
+      'Sync über Relays ist für diese Gruppe aus (Nur WLAN)';
 
   @override
   String groupSynced(int sent, int received) {
-    return 'Abgeglichen: $sent gesendet, $received empfangen';
+    return 'Synchronisiert: $sent gesendet, $received empfangen';
   }
 
   @override
   String groupRelaySyncFailed(String error) {
-    return 'Abgleich über Relays fehlgeschlagen: $error';
+    return 'Sync über Relays fehlgeschlagen: $error';
   }
 
   @override
@@ -311,17 +312,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Verbinde dich mit einem WLAN, um in der Nähe abzugleichen';
 
   @override
-  String get groupSyncCodeTitle => 'Abgleich-Code';
+  String get groupSyncCodeTitle => 'Sync-Code';
 
   @override
   String get groupSyncCodeExplanation =>
       'Ein anderes Mitglied im selben WLAN scannt diesen Code, dann tauscht ihr alle neuen Rechnungen in beide Richtungen aus.';
 
   @override
-  String get groupPasteSyncLinkTitle => 'Abgleich-Link einfügen';
+  String get groupPasteSyncLinkTitle => 'Sync-Link einfügen';
 
   @override
-  String get groupScanSyncCodeTitle => 'Abgleich-Code scannen';
+  String get groupScanSyncCodeTitle => 'Sync-Code scannen';
 
   @override
   String get groupCodeNotForGroup =>
@@ -329,7 +330,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String groupSyncFailed(String error) {
-    return 'Abgleich fehlgeschlagen: $error';
+    return 'Sync fehlgeschlagen: $error';
   }
 
   @override
@@ -344,7 +345,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncModeWlanInfo =>
-      'Nichts verlässt dein WLAN, aber Handys gleichen sich nur ab, wenn zwei Mitglieder Tabkin gleichzeitig im selben Netz offen haben. Unterwegs hinzugefügte Rechnungen tauchen erst später auf, neue Mitglieder sehen nichts, bis sie jemanden aus der Gruppe treffen, und solange die App geschlossen ist, gibt es keine Benachrichtigungen.';
+      'Nichts verlässt dein WLAN, aber Handys synchronisieren sich nur, wenn zwei Mitglieder Tabkin gleichzeitig im selben Netz offen haben. Unterwegs hinzugefügte Rechnungen tauchen erst später auf, neue Mitglieder sehen nichts, bis sie jemanden aus der Gruppe treffen, und solange die App geschlossen ist, gibt es keine Benachrichtigungen.';
 
   @override
   String get syncModeForEveryone =>
@@ -572,7 +573,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get identityWelcomeBackGroups =>
-      'Willkommen zurück. Deine Gruppen füllen sich beim nächsten Abgleich.';
+      'Willkommen zurück. Deine Gruppen füllen sich beim nächsten Sync.';
 
   @override
   String passphraseMinLength(int count) {
@@ -764,12 +765,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String activitySyncWlan(String who) {
-    return '$who hat den Abgleich auf Nur WLAN gestellt';
+    return '$who hat den Sync auf Nur WLAN gestellt';
   }
 
   @override
   String activitySyncNostr(String who) {
-    return '$who hat den Abgleich auf Nostr Relay gestellt';
+    return '$who hat den Sync auf Nostr Relay gestellt';
   }
 
   @override

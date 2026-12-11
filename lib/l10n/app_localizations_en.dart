@@ -357,11 +357,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billsEmpty => 'No bills yet. Tap + to add one.';
 
   @override
-  String billsSummary(String bills, String range) {
-    return '$bills · $range';
-  }
-
-  @override
   String billSettlement(String from, String to) {
     return '$from paid $to';
   }
@@ -909,5 +904,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String billSettlementPair(String from, String to) {
     return '$from → $to';
+  }
+
+  @override
+  String paymentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments',
+      one: '1 payment',
+    );
+    return '$_temp0';
   }
 }

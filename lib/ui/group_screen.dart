@@ -366,7 +366,8 @@ class _Bills extends StatelessWidget {
       );
       byDay.putIfAbsent(day, () => []).add(e);
     }
-    final range = state.billDateRange!;
+    final range = state.billDateRange;
+    final payments = state.payments.length;
     final days = byDay.entries.toList();
     return ListView(
       padding: const EdgeInsets.only(bottom: 88),
@@ -374,10 +375,11 @@ class _Bills extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Text(
-            l.billsSummary(
-              l.billCount(bills.length),
-              formatDateRange(range.$1, range.$2, l),
-            ),
+            [
+              l.billCount(state.bills.length),
+              if (payments > 0) l.paymentCount(payments),
+              if (range != null) formatDateRange(range.$1, range.$2, l),
+            ].join(' · '),
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),

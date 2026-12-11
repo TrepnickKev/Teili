@@ -677,12 +677,6 @@ abstract class AppLocalizations {
   /// **'No bills yet. Tap + to add one.'**
   String get billsEmpty;
 
-  /// No description provided for @billsSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{bills} · {range}'**
-  String billsSummary(String bills, String range);
-
   /// No description provided for @billSettlement.
   ///
   /// In en, this message translates to:
@@ -1492,6 +1486,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{from} → {to}'**
   String billSettlementPair(String from, String to);
+
+  /// No description provided for @paymentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 payment} other{{count} payments}}'**
+  String paymentCount(int count);
 }
 
 class _AppLocalizationsDelegate

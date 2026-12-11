@@ -150,8 +150,15 @@ class GroupState {
   Expense? expense(String id) => _expenses[id];
 
   /// Dates of the earliest and latest bill, or null without bills.
+  /// Bills only, without payments between members.
+  List<Expense> get bills => expenses.where((e) => !e.settlement).toList();
+
+  /// Payments recorded to settle up.
+  List<Expense> get payments => expenses.where((e) => e.settlement).toList();
+
+  /// First and last bill date; payments do not count.
   (DateTime, DateTime)? get billDateRange {
-    final bills = expenses;
+    final bills = this.bills;
     if (bills.isEmpty) return null;
     final dates = bills.map((e) => e.date);
     return (
@@ -196,7 +203,7 @@ class GroupState {
   /// Everyone is even and there was something to settle: at least one
   /// bill, so a new, empty group does not count.
   bool get settledUp =>
-      expenses.isNotEmpty && balances.values.every((v) => v == 0);
+      bills.isNotEmpty && balances.values.every((v) => v == 0);
 
   static GroupState fold(String groupId, Iterable<GroupEvent> events) {
     final s = GroupState._(groupId);

@@ -66,6 +66,9 @@ void main() {
     expect(g.state.settledUp, isFalse);
     await app.recordSettlement(g, g.state.suggestedTransfers.single);
     expect(g.state.settledUp, isTrue);
+    // Payments are not bills: one bill, one payment.
+    expect(g.state.bills.length, 1);
+    expect(g.state.payments.length, 1);
     await addDinner();
     expect(g.state.settledUp, isFalse); // a new bill opens it again
   });
@@ -163,5 +166,26 @@ void main() {
       de.billSettlementLine('Me', 'Bob', de.billSettledWithLightning),
       'Me → Bob · Mit Lightning ausgeglichen',
     );
+  });
+
+  test('the date range comes from bills only', () async {
+    await setUpGroup();
+    addTearDown(() => dir.delete(recursive: true));
+    await addDinner(); // 11 Dec 2026
+    await app.addExpense(
+      g,
+      title: '',
+      amount: 4050,
+      payer: me,
+      participants: [bob.publicKeyHex],
+      date: DateTime(2026, 12, 20),
+      settlement: true,
+    );
+    final range = g.state.billDateRange!;
+    expect(range.$1, DateTime(2026, 12, 11));
+    expect(range.$2, DateTime(2026, 12, 11));
+    final de = lookupAppLocalizations(const Locale('de'));
+    expect(de.billCount(1), '1 Rechnung');
+    expect(de.paymentCount(2), '2 Zahlungen');
   });
 }

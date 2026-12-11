@@ -77,7 +77,7 @@ class HomeScreen extends StatelessWidget {
                             !joined
                                 ? l.homeWaitingForSync
                                 : '${l.memberCount(s.activeMembers.length)} · '
-                                      '${l.billCount(s.expenses.length)}'
+                                      '${l.billCount(s.bills.length)}'
                                       '${range == null ? '' : '\n${formatDateRange(range.$1, range.$2, l)}'}',
                           ),
                           onTap: () {

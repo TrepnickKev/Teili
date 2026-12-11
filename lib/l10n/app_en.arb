@@ -190,17 +190,6 @@
   "groupDeleteTitle": "Delete from this phone?",
   "groupDeleteText": "The group and all its bills are removed from this phone. Other members keep their copies. Once everyone deletes it, it is gone.",
   "billsEmpty": "No bills yet. Tap + to add one.",
-  "billsSummary": "{bills} · {range}",
-  "@billsSummary": {
-    "placeholders": {
-      "bills": {
-        "type": "String"
-      },
-      "range": {
-        "type": "String"
-      }
-    }
-  },
   "billSettlement": "{from} paid {to}",
   "@billSettlement": {
     "placeholders": {
@@ -780,12 +769,47 @@
   "paymentEnterAmount": "Enter an amount",
   "paymentSameMember": "Choose two different members",
   "paymentRestOpen": "{amount} stays open",
-  "@paymentRestOpen": {"placeholders": {"amount": {"type": "String"}}},
+  "@paymentRestOpen": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "balancesPay": "Pay",
   "billSettledUp": "Settled up",
   "billSettlementLine": "{from} → {to} · {title}",
-  "@billSettlementLine": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}, "title": {"type": "String"}}},
+  "@billSettlementLine": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "homeSettledUp": "Settled up",
   "billSettlementPair": "{from} → {to}",
-  "@billSettlementPair": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}}
+  "@billSettlementPair": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentCount": "{count, plural, =1{1 payment} other{{count} payments}}",
+  "@paymentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

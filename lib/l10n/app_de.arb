@@ -1,6 +1,5 @@
 {
   "@@locale": "de",
-
   "commonCancel": "Abbrechen",
   "commonSave": "Speichern",
   "commonContinue": "Weiter",
@@ -13,7 +12,6 @@
   "commonShow": "Anzeigen",
   "commonHide": "Verbergen",
   "commonSomeone": "Jemand",
-
   "datePatternWeekdayDayMonth": "EEE, d. MMM",
   "datePatternWeekdayDayMonthYear": "EEE, d. MMM y",
   "datePatternDayMonth": "d. MMM",
@@ -23,12 +21,10 @@
   "dateYesterday": "Gestern",
   "dateRange": "{first} – {last}",
   "dateWithTime": "{day}, {time}",
-
   "welcomeAnotherAvatar": "Anderer Avatar",
   "welcomeIntro": "Das bist du. Dein Avatar entsteht aus einem Schlüssel, der auf diesem Handy erzeugt wurde. Es gibt kein Konto und keinen Server. Würfle, bis er dir gefällt: Sobald du eine Gruppe erstellst oder einer beitrittst, bleibt er fest, auch wenn du später auf ein neues Handy umziehst.",
   "welcomeNameLabel": "Dein Name, wie deine Freunde ihn sehen",
   "restoreFromOldPhone": "Vom alten Handy übernehmen",
-
   "homeJoinGroup": "Gruppe beitreten",
   "homeSettings": "Einstellungen",
   "homeEmpty": "Noch keine Gruppen.\nErstelle eine oder tritt mit einer Einladung von Freunden bei.\n\nGruppen liegen nur auf den Handys ihrer Mitglieder.",
@@ -46,7 +42,6 @@
   "homeJoinedWaiting": "Beigetreten. Die Rechnungen kommen beim nächsten Sync mit einem Mitglied.",
   "homeJoinedSynced": "{count, plural, =1{Beigetreten, 1 Eintrag synchronisiert.} other{Beigetreten, {count} Einträge synchronisiert.}}",
   "homeYourName": "Dein Name",
-
   "settingsTitle": "Einstellungen",
   "settingsNotificationsDenied": "Tabkin darf keine Benachrichtigungen zeigen. Du kannst sie in den Android-Einstellungen erlauben.",
   "settingsNotifications": "Benachrichtigungen",
@@ -59,7 +54,6 @@
   "settingsAbout": "Über Tabkin",
   "settingsLanguage": "Sprache",
   "settingsLanguageSystem": "Systemsprache",
-
   "aboutAddressCopied": "Adresse kopiert",
   "aboutNoWallet": "Keine Lightning-Wallet gefunden. Adresse kopiert.",
   "aboutVersion": "Version {version}",
@@ -70,7 +64,6 @@
   "aboutSupportText": "Tabkin entsteht in der Freizeit. Wenn es dir das Aufteilen von Rechnungen mit Freunden leichter macht, freue ich mich über ein paar Sats per Lightning oder Bitcoin. Jeder Beitrag hält das Projekt am Leben. Danke!",
   "aboutDonate": "Spenden per Lightning oder Bitcoin",
   "aboutCopyAddress": "Adresse kopieren",
-
   "groupSyncNearby": "Mit einem Mitglied in der Nähe synchronisieren",
   "groupInvite": "Jemanden einladen",
   "groupSyncMode": "Sync-Art",
@@ -104,7 +97,6 @@
   "groupDeleteTitle": "Von diesem Handy löschen?",
   "groupDeleteText": "Die Gruppe und alle ihre Rechnungen werden von diesem Handy entfernt. Die anderen Mitglieder behalten ihre Kopien. Erst wenn alle sie gelöscht haben, ist sie weg.",
   "billsEmpty": "Noch keine Rechnungen. Tippe auf +, um eine hinzuzufügen.",
-  "billsSummary": "{bills} · {range}",
   "billSettlement": "{from} hat {to} bezahlt",
   "billPaidBy": "Bezahlt von {name}",
   "billSplitWays": "{count, plural, =1{für 1 Person} other{auf {count} Personen aufgeteilt}}",
@@ -119,7 +111,6 @@
   "membersYou": "{name} (du)",
   "membersLeft": "Ausgetreten",
   "membersAddToEarlierBills": "Zu früheren Rechnungen hinzufügen",
-
   "expenseEnterDescriptionAmount": "Gib eine Beschreibung und einen Betrag ein",
   "expenseEnterPercentages": "Gib für alle in der Rechnung einen Prozentsatz über 0 ein",
   "expensePercentagesWrong": "Die Prozentsätze ergeben zusammen {total} %. Sie müssen 100 % ergeben.",
@@ -133,7 +124,6 @@
   "expenseSplitEqually": "Gleich aufteilen",
   "expenseByPercentage": "Nach Prozent",
   "expensePercentTotal": "Gesamt {total} % von 100 %",
-
   "identityTitle": "Deine Identität",
   "identityIntro": "Dein Avatar und deine Mitglieds-ID entstehen aus einem Schlüssel, den es nur auf diesem Handy gibt. Um sie auf einem neuen Handy zu behalten, ziehst du sie mit einem Code um, auf Wunsch mit einer Passphrase geschützt. Deine Gruppen kommen mit.",
   "identityMove": "Auf ein neues Handy umziehen",
@@ -167,7 +157,6 @@
   "passphraseInfo": "Wenn du eine festlegst, brauchst du sie auf dem neuen Handy. Ohne Passphrase kann jeder, der den Code sieht, als du auftreten.",
   "passphraseAgain": "Passphrase wiederholen",
   "passphraseNone": "Ohne Passphrase",
-
   "earlierNewMember": "Das neue Mitglied",
   "earlierJoinedTitle": "{name} ist beigetreten. Frühere Rechnungen teilen?",
   "earlierAddTitle": "{name} zu früheren Rechnungen hinzufügen?",
@@ -175,12 +164,10 @@
   "earlierBillLine": "{amount} · {split}",
   "earlierKeep": "So lassen",
   "earlierInclude": "{count, plural, =1{In 1 Rechnung aufnehmen} other{In {count} Rechnungen aufnehmen}}",
-
   "pasteNotValidLink": "Kein gültiger Link",
   "scanCameraUnavailable": "Kamera nicht verfügbar: {error}",
   "qrCopyAsLink": "Als Link kopieren",
   "qrTooLong": "Zu lang für einen QR-Code. Nutze stattdessen unten „{label}“.",
-
   "lightningRemoved": "Lightning-Adresse entfernt",
   "lightningGroupsNowShow": "Deine Gruppen zeigen jetzt {address}",
   "lightningNotFound": "Darin ist keine Lightning-Adresse und keine LNURL",
@@ -200,7 +187,6 @@
   "lightningDidPayText": "Wenn ja, hält Tabkin fest, dass du {name} {amount} gezahlt hast, und die Salden ändern sich für alle in der Gruppe.",
   "lightningYesPaid": "Ja, bezahlt",
   "lightningRecorded": "Festgehalten: Du hast {name} {amount} gezahlt",
-
   "activityCreatedGroup": "{who} hat die Gruppe erstellt",
   "activityRenamedGroup": "{who} hat die Gruppe umbenannt",
   "activityJoined": "{who} ist beigetreten",
@@ -225,7 +211,6 @@
   "changeSplitByPercentage": "nach Prozent aufgeteilt",
   "changeNewPercentages": "neue Prozentsätze",
   "changeDate": "Datum {day}",
-
   "newsChannelName": "Neue Rechnungen",
   "newsChannelDescription": "Rechnungen und Mitglieder, die andere hinzugefügt haben",
   "newsAdded": "{who} hat {title} hinzugefügt",
@@ -246,5 +231,6 @@
   "billSettledUp": "Quitt",
   "billSettlementLine": "{from} → {to} · {title}",
   "homeSettledUp": "Quitt",
-  "billSettlementPair": "{from} → {to}"
+  "billSettlementPair": "{from} → {to}",
+  "paymentCount": "{count, plural, =1{1 Zahlung} other{{count} Zahlungen}}"
 }

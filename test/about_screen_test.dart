@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:tabkin/l10n/app_localizations.dart';
 import 'package:tabkin/ui/about_screen.dart';
 
 void main() {
@@ -12,7 +13,14 @@ void main() {
       buildNumber: '1',
       buildSignature: '',
     );
-    await t.pumpWidget(const MaterialApp(home: AboutScreen()));
+    await t.pumpWidget(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AboutScreen(),
+      ),
+    );
     await t.pumpAndSettle();
     expect(find.text(AboutScreen.lnDonation), findsOneWidget);
     expect(find.text(AboutScreen.btcDonation), findsOneWidget);

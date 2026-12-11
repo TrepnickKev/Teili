@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/identity_move.dart';
+import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import 'avatar.dart';
 import 'paste_code_dialog.dart';
@@ -13,113 +14,98 @@ class IdentityScreen extends StatelessWidget {
   final AppController app;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Your identity')),
-    body: ListenableBuilder(
-      listenable: app,
-      builder: (context, _) => ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Center(child: MemberAvatar(app.me.publicKeyHex, size: 96)),
-          const SizedBox(height: 12),
-          Center(
-            child: Text(
-              app.displayName,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Your avatar and member id come from a key that exists only on '
-            'this phone. To keep them on a new phone, move them with a code, '
-            'optionally protected by a passphrase. Your groups come along '
-            'too.',
-          ),
-          const SizedBox(height: 16),
-          ListTile(
-            leading: const Icon(Icons.phonelink_setup),
-            title: const Text('Move to a new phone'),
-            subtitle: const Text('Shows a code to scan on the new phone'),
-            onTap: () => exportIdentity(context, app),
-          ),
-          ListTile(
-            leading: const Icon(Icons.restore),
-            title: const Text('Restore from old phone'),
-            subtitle: Text(
-              app.canChangeIdentity
-                  ? 'Continue as the member you were on your old phone'
-                  : 'Only possible before this phone has any group',
-            ),
-            enabled: app.canChangeIdentity,
-            onTap: () => restoreIdentity(context, app),
-          ),
-          if (app.canChangeIdentity)
-            ListTile(
-              leading: const Icon(Icons.casino_outlined),
-              title: const Text('Another avatar'),
-              subtitle: const Text(
-                'Rolls a new key. Possible until you create or join a group.',
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.identityTitle)),
+      body: ListenableBuilder(
+        listenable: app,
+        builder: (context, _) => ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Center(child: MemberAvatar(app.me.publicKeyHex, size: 96)),
+            const SizedBox(height: 12),
+            Center(
+              child: Text(
+                app.displayName,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-              onTap: () => app.rerollIdentity().catchError((Object _) {
-                if (context.mounted) {
-                  _tell(context, 'Not possible any more: you are in a group');
-                }
-              }),
             ),
-        ],
+            const SizedBox(height: 16),
+            Text(l.identityIntro),
+            const SizedBox(height: 16),
+            ListTile(
+              leading: const Icon(Icons.phonelink_setup),
+              title: Text(l.identityMove),
+              subtitle: Text(l.identityMoveInfo),
+              onTap: () => exportIdentity(context, app),
+            ),
+            ListTile(
+              leading: const Icon(Icons.restore),
+              title: Text(l.restoreFromOldPhone),
+              subtitle: Text(
+                app.canChangeIdentity
+                    ? l.identityRestoreInfo
+                    : l.identityRestoreNotPossible,
+              ),
+              enabled: app.canChangeIdentity,
+              onTap: () => restoreIdentity(context, app),
+            ),
+            if (app.canChangeIdentity)
+              ListTile(
+                leading: const Icon(Icons.casino_outlined),
+                title: Text(l.welcomeAnotherAvatar),
+                subtitle: Text(l.identityAnotherAvatarInfo),
+                onTap: () => app.rerollIdentity().catchError((Object _) {
+                  if (context.mounted) {
+                    _tell(context, l.identityRerollNotPossible);
+                  }
+                }),
+              ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Asks for a passphrase, then shows the move code as a QR code and text.
 Future<void> exportIdentity(BuildContext context, AppController app) async {
+  final l = AppLocalizations.of(context)!;
   final passphrase = await _askPassphrase(context, confirm: true);
   if (passphrase == null || !context.mounted) return;
   final move = app.identityMove();
   final code = await _whileBusy(
     context,
-    passphrase.isEmpty ? 'Preparing…' : 'Encrypting…',
+    passphrase.isEmpty ? l.identityPreparing : l.identityEncrypting,
     sealMove(move, passphrase),
   );
   if (code == null || !context.mounted) return;
   final groups = move.groups.length;
-  final warning =
-      '${passphrase.isEmpty ? _openWarning : _sealedWarning} After moving, '
-      'stop using Tabkin on this phone and delete the app: the same identity '
-      'on two phones at once causes conflicts.';
+  final warning = passphrase.isEmpty
+      ? l.identityWarningOpen
+      : l.identityWarningSealed;
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => QrShowScreen(
-        title: 'Move to a new phone',
+        title: l.identityMove,
         data: code,
-        copyLabel: 'Copy code',
+        copyLabel: l.identityCopyCode,
         showText: true,
-        explanation:
-            'On the new phone, install Tabkin, tap "Restore from old phone" '
-            'and scan this code or paste it'
-            '${passphrase.isEmpty ? '. ' : ', then enter your passphrase. '}'
-            'Your avatar, your name and '
-            '${groups == 1 ? 'your group' : 'your $groups groups'} come '
-            'along. The bills arrive from the other members and the relays.',
+        explanation: passphrase.isEmpty
+            ? l.identityMoveExplanationOpen(l.identityMoveGroups(groups))
+            : l.identityMoveExplanationSealed(l.identityMoveGroups(groups)),
         warning: warning,
       ),
     ),
   );
 }
 
-const _sealedWarning =
-    'Anyone with this code and your passphrase can act as you in all your '
-    'groups.';
-const _openWarning =
-    'This code has no passphrase: anyone who sees it can act as you in all '
-    'your groups. Only show it to your new phone. Do not send it through a '
-    'chat and do not take a screenshot of it.';
-
 /// Scans or pastes a move code, asks for its passphrase and continues as
 /// that member. Returns true if the identity was restored.
 Future<bool> restoreIdentity(BuildContext context, AppController app) async {
   if (!app.canChangeIdentity) return false;
+  final l = AppLocalizations.of(context)!;
   final how = await showModalBottomSheet<String>(
     context: context,
     builder: (context) => SafeArea(
@@ -128,12 +114,12 @@ Future<bool> restoreIdentity(BuildContext context, AppController app) async {
         children: [
           ListTile(
             leading: const Icon(Icons.qr_code_scanner),
-            title: const Text('Scan code from old phone'),
+            title: Text(l.identityScanFromOldPhone),
             onTap: () => Navigator.pop(context, 'scan'),
           ),
           ListTile(
             leading: const Icon(Icons.content_paste),
-            title: const Text('Paste code'),
+            title: Text(l.identityPasteCode),
             onTap: () => Navigator.pop(context, 'paste'),
           ),
         ],
@@ -144,18 +130,18 @@ Future<bool> restoreIdentity(BuildContext context, AppController app) async {
   final text = how == 'paste'
       ? await showPasteCodeDialog(
           context,
-          title: 'Paste code from old phone',
+          title: l.identityPasteFromOldPhone,
           hint: '$movePrefix…',
           isValid: looksLikeMoveCode,
         )
       : await Navigator.of(context).push<String>(
           MaterialPageRoute(
-            builder: (_) => const QrScanScreen(title: 'Scan code'),
+            builder: (_) => QrScanScreen(title: l.identityScanCode),
           ),
         );
   if (text == null || !context.mounted) return false;
   if (!looksLikeMoveCode(text)) {
-    _tell(context, 'That is not a Tabkin move code');
+    _tell(context, l.identityNotMoveCode);
     return false;
   }
   final needsPassphrase = moveNeedsPassphrase(text);
@@ -168,16 +154,16 @@ Future<bool> restoreIdentity(BuildContext context, AppController app) async {
     if (passphrase == null || !context.mounted) return false;
     final move = await _whileBusy(
       context,
-      'Decrypting…',
+      l.identityDecrypting,
       openMove(text, passphrase),
     );
     if (!context.mounted) return false;
     if (move == null) {
       if (!needsPassphrase) {
-        _tell(context, 'The code is incomplete or damaged');
+        _tell(context, l.identityCodeDamaged);
         return false;
       }
-      error = 'Wrong passphrase, or the code is incomplete';
+      error = l.identityWrongPassphrase;
       continue;
     }
     if (!app.canChangeIdentity) return false;
@@ -186,8 +172,8 @@ Future<bool> restoreIdentity(BuildContext context, AppController app) async {
       _tell(
         context,
         move.groups.isEmpty
-            ? 'Welcome back'
-            : 'Welcome back. Your groups fill in at the next sync.',
+            ? l.identityWelcomeBack
+            : l.identityWelcomeBackGroups,
       );
     }
     return true;
@@ -255,13 +241,14 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
   bool _hidden = true;
 
   String? get _error {
+    final l = AppLocalizations.of(context)!;
     final a = _first.text;
     if (!widget.confirm) return null;
     if (a.isNotEmpty && a.length < minPassphraseLength) {
-      return 'At least $minPassphraseLength characters';
+      return l.passphraseMinLength(minPassphraseLength);
     }
     if (_second.text.isNotEmpty && _second.text != a) {
-      return 'The two entries differ';
+      return l.passphraseMismatch;
     }
     return null;
   }
@@ -275,60 +262,60 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
       : _first.text.isNotEmpty;
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.confirm ? 'Passphrase (optional)' : 'Passphrase'),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (widget.confirm)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 8),
-            child: Text(
-              'If you set one, you need it on the new phone. Without one, '
-              'anyone who sees the code can act as you.',
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(widget.confirm ? l.passphraseOptionalTitle : l.passphrase),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.confirm)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(l.passphraseInfo),
             ),
-          ),
-        TextField(
-          controller: _first,
-          autofocus: true,
-          obscureText: _hidden,
-          decoration: InputDecoration(
-            labelText: 'Passphrase',
-            errorText: _first.text.isEmpty ? widget.error : null,
-            errorMaxLines: 2,
-            suffixIcon: IconButton(
-              tooltip: _hidden ? 'Show' : 'Hide',
-              icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
-              onPressed: () => setState(() => _hidden = !_hidden),
-            ),
-          ),
-          onChanged: (_) => setState(() {}),
-        ),
-        if (widget.confirm)
           TextField(
-            controller: _second,
+            controller: _first,
+            autofocus: true,
             obscureText: _hidden,
             decoration: InputDecoration(
-              labelText: 'Same passphrase again',
-              errorText: _error,
+              labelText: l.passphrase,
+              errorText: _first.text.isEmpty ? widget.error : null,
+              errorMaxLines: 2,
+              suffixIcon: IconButton(
+                tooltip: _hidden ? l.commonShow : l.commonHide,
+                icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
+                onPressed: () => setState(() => _hidden = !_hidden),
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
-      ],
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
+          if (widget.confirm)
+            TextField(
+              controller: _second,
+              obscureText: _hidden,
+              decoration: InputDecoration(
+                labelText: l.passphraseAgain,
+                errorText: _error,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+        ],
       ),
-      FilledButton(
-        onPressed: _valid ? () => Navigator.pop(context, _first.text) : null,
-        child: Text(
-          widget.confirm && _first.text.isEmpty
-              ? 'Without passphrase'
-              : 'Continue',
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.commonCancel),
         ),
-      ),
-    ],
-  );
+        FilledButton(
+          onPressed: _valid ? () => Navigator.pop(context, _first.text) : null,
+          child: Text(
+            widget.confirm && _first.text.isEmpty
+                ? l.passphraseNone
+                : l.commonContinue,
+          ),
+        ),
+      ],
+    );
+  }
 }

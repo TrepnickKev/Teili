@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../background/background_check.dart';
+import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import '../storage/settings_store.dart';
 import 'about_screen.dart';
@@ -34,10 +35,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (on && !await BackgroundCheck.requestPermission()) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Tabkin may not show notifications. You can allow them in '
-              'the Android settings.',
+              AppLocalizations.of(context)!.settingsNotificationsDenied,
             ),
           ),
         );
@@ -53,23 +53,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) setState(() => _notifications = on);
   }
 
+  /// Language names, always written in their own language.
+  static const _languages = {'en': 'English', 'de': 'Deutsch'};
+
+  Future<void> _chooseLanguage() async {
+    final l = AppLocalizations.of(context)!;
+    final current = widget.app.locale?.languageCode ?? '';
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.settingsLanguage),
+        contentPadding: const EdgeInsets.symmetric(vertical: 16),
+        content: RadioGroup<String>(
+          groupValue: current,
+          onChanged: (v) => Navigator.pop(context, v),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RadioListTile<String>(
+                value: '',
+                title: Text(l.settingsLanguageSystem),
+              ),
+              for (final e in _languages.entries)
+                RadioListTile<String>(value: e.key, title: Text(e.value)),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l.commonCancel),
+          ),
+        ],
+      ),
+    );
+    if (picked == null || picked == current) return;
+    await widget.app.setLocale(picked.isEmpty ? null : Locale(picked));
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final supported = BackgroundCheck.supported;
+    final language = widget.app.locale?.languageCode;
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(l.settingsTitle)),
       body: ListView(
         children: [
           SwitchListTile(
             secondary: const Icon(Icons.notifications_outlined),
-            title: const Text('Notifications'),
+            title: Text(l.settingsNotifications),
             subtitle: Text(
               supported
-                  ? 'Tells you about new bills and members while Tabkin is '
-                        'closed. Tabkin checks the Nostr relays about every 15 '
-                        'minutes, and Android may wait longer to save battery. '
-                        'Groups set to WLAN Only are not checked.'
-                  : 'Only available on Android for now.',
+                  ? l.settingsNotificationsInfo
+                  : l.settingsNotificationsAndroidOnly,
             ),
             isThreeLine: true,
             value: _notifications ?? false,
@@ -78,22 +116,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 : null,
           ),
           const Divider(),
+          ListTile(
+            leading: const Icon(Icons.language),
+            title: Text(l.settingsLanguage),
+            subtitle: Text(_languages[language] ?? l.settingsLanguageSystem),
+            onTap: _chooseLanguage,
+          ),
           ListenableBuilder(
             listenable: widget.app,
             builder: (context, _) => ListTile(
               leading: const Icon(Icons.bolt),
-              title: const Text('Lightning address'),
+              title: Text(l.settingsLightningAddress),
               subtitle: Text(
-                widget.app.lightningAddress ??
-                    'Optional. Lets others pay you back with Lightning',
+                widget.app.lightningAddress ?? l.settingsLightningAddressEmpty,
               ),
               onTap: () => editLightningAddress(context, widget.app),
             ),
           ),
           ListTile(
             leading: const Icon(Icons.badge_outlined),
-            title: const Text('Your identity'),
-            subtitle: const Text('Move your avatar and groups to a new phone'),
+            title: Text(l.settingsIdentity),
+            subtitle: Text(l.settingsIdentityInfo),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => IdentityScreen(app: widget.app),
@@ -102,7 +145,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.info_outline),
-            title: const Text('About'),
+            title: Text(l.settingsAbout),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
             ),

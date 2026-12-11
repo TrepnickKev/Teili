@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../l10n/app_localizations.dart';
+
 /// Whether [data] fits a QR code. QrImageView throws while building when it
 /// does not, and only laying out the code finds that out.
 bool fitsQrCode(String data) {
@@ -26,7 +28,7 @@ class QrShowScreen extends StatelessWidget {
     required this.title,
     required this.data,
     required this.explanation,
-    this.copyLabel = 'Copy as link',
+    this.copyLabel,
     this.warning,
     this.showText = false,
   });
@@ -37,86 +39,91 @@ class QrShowScreen extends StatelessWidget {
   final String title;
   final String data;
   final String explanation;
-  final String copyLabel;
+
+  /// The copy button's label; "Copy as link" when null.
+  final String? copyLabel;
 
   /// Shown in a highlighted box under the explanation.
   final String? warning;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
-    body: ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        Center(
-          child: Container(
-            color: Colors.white,
-            padding: const EdgeInsets.all(12),
-            child: fitsQrCode(data)
-                ? QrImageView(data: data, size: 280)
-                : SizedBox(
-                    width: 280,
-                    child: Text(
-                      'Too long for a QR code. Use "$copyLabel" below '
-                      'instead.',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.black),
-                    ),
-                  ),
-          ),
-        ),
-        if (showText) ...[
-          const SizedBox(height: 16),
-          SelectableText(
-            data,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
-          ),
-        ],
-        const SizedBox(height: 24),
-        Text(explanation, textAlign: TextAlign.center),
-        if (warning != null) ...[
-          const SizedBox(height: 16),
-          Card(
-            color: Theme.of(context).colorScheme.errorContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.warning_amber,
-                    color: Theme.of(context).colorScheme.onErrorContainer,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      warning!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onErrorContainer,
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final copyLabel = this.copyLabel ?? l.qrCopyAsLink;
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          Center(
+            child: Container(
+              color: Colors.white,
+              padding: const EdgeInsets.all(12),
+              child: fitsQrCode(data)
+                  ? QrImageView(data: data, size: 280)
+                  : SizedBox(
+                      width: 280,
+                      child: Text(
+                        l.qrTooLong(copyLabel),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.black),
                       ),
                     ),
-                  ),
-                ],
+            ),
+          ),
+          if (showText) ...[
+            const SizedBox(height: 16),
+            SelectableText(
+              data,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+            ),
+          ],
+          const SizedBox(height: 24),
+          Text(explanation, textAlign: TextAlign.center),
+          if (warning != null) ...[
+            const SizedBox(height: 16),
+            Card(
+              color: Theme.of(context).colorScheme.errorContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.warning_amber,
+                      color: Theme.of(context).colorScheme.onErrorContainer,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        warning!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onErrorContainer,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Center(
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.copy),
+              label: Text(copyLabel),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: data));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(l.commonCopied)));
+                }
+              },
             ),
           ),
         ],
-        const SizedBox(height: 16),
-        Center(
-          child: OutlinedButton.icon(
-            icon: const Icon(Icons.copy),
-            label: Text(copyLabel),
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: data));
-              if (context.mounted) {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(const SnackBar(content: Text('Copied')));
-              }
-            },
-          ),
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

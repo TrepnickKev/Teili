@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'background/background_check.dart';
+import 'l10n/app_localizations.dart';
 import 'state/app_controller.dart';
 import 'ui/avatar.dart';
 import 'ui/home_screen.dart';
@@ -18,24 +19,24 @@ class TabkinApp extends StatelessWidget {
   final AppController app;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Tabkin',
-    theme: ThemeData(colorSchemeSeed: Colors.teal),
-    darkTheme: ThemeData(
-      colorSchemeSeed: Colors.teal,
-      brightness: Brightness.dark,
-    ),
-    home: ListenableBuilder(
-      listenable: app,
-      builder: (context, _) {
-        if (!app.ready) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-        if (app.displayName.isEmpty) return _Welcome(app: app);
-        return HomeScreen(app: app);
-      },
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: app,
+    // Rebuilt on every change, so a new language applies right away.
+    builder: (context, _) => MaterialApp(
+      title: 'Tabkin',
+      theme: ThemeData(colorSchemeSeed: Colors.teal),
+      darkTheme: ThemeData(
+        colorSchemeSeed: Colors.teal,
+        brightness: Brightness.dark,
+      ),
+      locale: app.locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: !app.ready
+          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          : app.displayName.isEmpty
+          ? _Welcome(app: app)
+          : HomeScreen(app: app),
     ),
   );
 }
@@ -64,57 +65,52 @@ class _WelcomeState extends State<_Welcome> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            children: [
-              // Same generator as EmberSpark, seeded with this phone's key.
-              MemberAvatar(widget.app.me.publicKeyHex, size: 120),
-              const SizedBox(height: 8),
-              TextButton.icon(
-                icon: const Icon(Icons.casino_outlined),
-                label: const Text('Another avatar'),
-                onPressed: _rolling ? null : _reroll,
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'This is you. Your avatar comes from a key created on this '
-                'phone. There is no account and no server. Roll until you '
-                'like it: it stays fixed once you create or join a group, also '
-                'when you move to a new phone later.',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              TextField(
-                controller: _name,
-                decoration: const InputDecoration(
-                  labelText: 'Your name, as friends see it',
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              children: [
+                // Same generator as EmberSpark, seeded with this phone's key.
+                MemberAvatar(widget.app.me.publicKeyHex, size: 120),
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  icon: const Icon(Icons.casino_outlined),
+                  label: Text(l.welcomeAnotherAvatar),
+                  onPressed: _rolling ? null : _reroll,
                 ),
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: () {
-                  if (_name.text.trim().isNotEmpty) {
-                    widget.app.setDisplayName(_name.text);
-                  }
-                },
-                child: const Text('Continue'),
-              ),
-              const SizedBox(height: 24),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.restore),
-                label: const Text('Restore from old phone'),
-                onPressed: _rolling
-                    ? null
-                    : () => restoreIdentity(context, widget.app),
-              ),
-            ],
+                const SizedBox(height: 16),
+                Text(l.welcomeIntro, textAlign: TextAlign.center),
+                const SizedBox(height: 24),
+                TextField(
+                  controller: _name,
+                  decoration: InputDecoration(labelText: l.welcomeNameLabel),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () {
+                    if (_name.text.trim().isNotEmpty) {
+                      widget.app.setDisplayName(_name.text);
+                    }
+                  },
+                  child: Text(l.commonContinue),
+                ),
+                const SizedBox(height: 24),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.restore),
+                  label: Text(l.restoreFromOldPhone),
+                  onPressed: _rolling
+                      ? null
+                      : () => restoreIdentity(context, widget.app),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -1,13 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:material_ui/material_ui.dart' show Locale;
+import 'package:tabkin/l10n/app_localizations.dart';
 import 'package:tabkin/ui/format.dart';
 
 void main() {
+  final en = lookupAppLocalizations(const Locale('en'));
+  setUpAll(() => initializeDateFormatting('en'));
+
   test('parses and formats money in minor units', () {
     expect(parseMoney('12'), 1200);
     expect(parseMoney('12.5'), 1250);
     expect(parseMoney('12,05'), 1205);
     expect(parseMoney('abc'), isNull);
-    expect(formatMoney(-1205, 'EUR'), '-12.05 EUR');
+    expect(formatMoney(-1205, 'EUR', en), '-12.05 EUR');
   });
 
   test('parses and formats percentages in hundredths', () {
@@ -23,20 +29,21 @@ void main() {
   test('day names stay right across a daylight saving switch', () {
     // Europe switches on the last Sunday of March and October.
     expect(
-      formatDay(DateTime(2026, 3, 29), now: DateTime(2026, 3, 30)),
+      formatDay(DateTime(2026, 3, 29), en, now: DateTime(2026, 3, 30)),
       'Yesterday',
     );
     expect(
-      formatDay(DateTime(2026, 3, 29, 23), now: DateTime(2026, 3, 29, 1)),
+      formatDay(DateTime(2026, 3, 29, 23), en, now: DateTime(2026, 3, 29, 1)),
       'Today',
     );
     expect(
-      formatDay(DateTime(2026, 10, 25), now: DateTime(2026, 10, 26)),
+      formatDay(DateTime(2026, 10, 25), en, now: DateTime(2026, 10, 26)),
       'Yesterday',
     );
     expect(
       formatDay(
         DateTime(2026, 10, 25, 0, 30),
+        en,
         now: DateTime(2026, 10, 25, 23, 30),
       ),
       'Today',

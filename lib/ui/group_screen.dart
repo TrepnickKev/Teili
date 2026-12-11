@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/group_state.dart';
 import '../core/invite.dart';
+import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import '../sync/lan_sync.dart';
 import '../sync/nostr_sync.dart';
@@ -43,6 +44,7 @@ class GroupScreen extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: app,
     builder: (context, _) {
+      final l = AppLocalizations.of(context)!;
       final g = app.group(groupId);
       if (g == null) return const Scaffold(body: SizedBox());
       final s = g.state;
@@ -56,10 +58,10 @@ class GroupScreen extends StatelessWidget {
         length: 3,
         child: Scaffold(
           appBar: AppBar(
-            title: Text(s.name.isEmpty ? 'Joining…' : s.name),
+            title: Text(s.name.isEmpty ? l.groupJoining : s.name),
             actions: [
               IconButton(
-                tooltip: 'Sync with a nearby member',
+                tooltip: l.groupSyncNearby,
                 icon: const Icon(Icons.sync),
                 onPressed: () => _syncMenu(context),
               ),
@@ -72,38 +74,33 @@ class GroupScreen extends StatelessWidget {
                 },
                 itemBuilder: (_) => [
                   if (joined)
-                    const PopupMenuItem(
-                      value: 'invite',
-                      child: Text('Invite someone'),
-                    ),
+                    PopupMenuItem(value: 'invite', child: Text(l.groupInvite)),
                   if (joined)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'remote',
-                      child: Text('Sync mode'),
+                      child: Text(l.groupSyncMode),
                     ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'delete',
-                    child: Text('Delete from this phone'),
+                    child: Text(l.groupDeleteFromPhone),
                   ),
                 ],
               ),
             ],
-            bottom: const TabBar(
+            bottom: TabBar(
               tabs: [
-                Tab(text: 'Bills'),
-                Tab(text: 'Balances'),
-                Tab(text: 'Members'),
+                Tab(text: l.groupTabBills),
+                Tab(text: l.groupTabBalances),
+                Tab(text: l.groupTabMembers),
               ],
             ),
           ),
           body: !joined
-              ? const Center(
+              ? Center(
                   child: Padding(
-                    padding: EdgeInsets.all(32),
+                    padding: const EdgeInsets.all(32),
                     child: Text(
-                      'You can see the group after your first sync with a '
-                      'member.\nTap the sync button, then scan or paste their '
-                      'sync code.',
+                      l.groupNotJoinedYet,
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -117,7 +114,7 @@ class GroupScreen extends StatelessWidget {
                 ),
           floatingActionButton: joined
               ? FloatingActionButton(
-                  tooltip: 'Add bill',
+                  tooltip: l.groupAddBill,
                   child: const Icon(Icons.add),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -133,25 +130,23 @@ class GroupScreen extends StatelessWidget {
   );
 
   Future<void> _invite(BuildContext context) async {
+    final l = AppLocalizations.of(context)!;
     final g = app.group(groupId)!;
     final invite = await app.createInvite(g);
     if (!context.mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => QrShowScreen(
-          title: 'Invite to ${g.state.name}',
+          title: l.groupInviteTitle(g.state.name),
           data: invite.encode(),
-          explanation:
-              'Let the new member scan this in Tabkin, or copy the link and '
-              'send it to them to paste. Anyone with this '
-              'code can join, so only share it with people you invite.\n\n'
-              'On the same Wi-Fi, their phone fetches all bills right away.',
+          explanation: l.groupInviteExplanation,
         ),
       ),
     );
   }
 
   Future<void> _syncMenu(BuildContext context) async {
+    final l = AppLocalizations.of(context)!;
     final choice = await showModalBottomSheet<String>(
       context: context,
       builder: (context) => SafeArea(
@@ -160,23 +155,23 @@ class GroupScreen extends StatelessWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.qr_code),
-              title: const Text('Show my sync code'),
+              title: Text(l.groupShowSyncCode),
               onTap: () => Navigator.pop(context, 'show'),
             ),
             ListTile(
               leading: const Icon(Icons.qr_code_scanner),
-              title: const Text('Scan a member\'s sync code'),
+              title: Text(l.groupScanSyncCode),
               onTap: () => Navigator.pop(context, 'scan'),
             ),
             ListTile(
               leading: const Icon(Icons.content_paste),
-              title: const Text('Paste a member\'s sync link'),
+              title: Text(l.groupPasteSyncLink),
               onTap: () => Navigator.pop(context, 'paste'),
             ),
             if (app.group(groupId)!.state.nostrRelays.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.cloud_sync),
-                title: const Text('Sync via Nostr relays'),
+                title: Text(l.groupSyncViaRelays),
                 onTap: () => Navigator.pop(context, 'relays'),
               ),
           ],
@@ -189,10 +184,10 @@ class GroupScreen extends StatelessWidget {
       try {
         final r = await app.syncViaRelays(app.group(groupId)!);
         message = r == null
-            ? 'Relay sync is off for this group (WLAN Only)'
-            : 'Synced: sent ${r.sent}, received ${r.received}';
+            ? l.groupRelaySyncOff
+            : l.groupSynced(r.sent, r.received);
       } catch (e) {
-        message = 'Relay sync failed: $e';
+        message = l.groupRelaySyncFailed('$e');
       }
       if (context.mounted) {
         ScaffoldMessenger.of(context)
@@ -202,19 +197,16 @@ class GroupScreen extends StatelessWidget {
       final address = await app.ensureListening();
       if (!context.mounted) return;
       if (address == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Connect to Wi-Fi to sync nearby')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.groupConnectWifi)));
         return;
       }
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => QrShowScreen(
-            title: 'Sync code',
+            title: l.groupSyncCodeTitle,
             data: SyncOffer(groupId: groupId, address: address).encode(),
-            explanation:
-                'Another member on the same Wi-Fi scans this to exchange '
-                'all new bills both ways.',
+            explanation: l.groupSyncCodeExplanation,
           ),
         ),
       );
@@ -222,30 +214,29 @@ class GroupScreen extends StatelessWidget {
       final text = choice == 'paste'
           ? await showPasteCodeDialog(
               context,
-              title: 'Paste sync link',
+              title: l.groupPasteSyncLinkTitle,
               hint: 'tabkin://sync?…',
               isValid: (t) => SyncOffer.tryDecode(t) != null,
             )
           : await Navigator.of(context).push<String>(
               MaterialPageRoute(
-                builder: (_) => const QrScanScreen(title: 'Scan sync code'),
+                builder: (_) => QrScanScreen(title: l.groupScanSyncCodeTitle),
               ),
             );
       if (text == null || !context.mounted) return;
       final offer = SyncOffer.tryDecode(text);
       final addr = offer == null ? null : parseAddress(offer.address);
       if (offer?.groupId != groupId || addr == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('That code is not for this group')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.groupCodeNotForGroup)));
         return;
       }
       String message;
       try {
         final r = await app.syncWith(app.group(groupId)!, addr.$1, addr.$2);
-        message = 'Synced: sent ${r.sent}, received ${r.received}';
+        message = l.groupSynced(r.sent, r.received);
       } catch (e) {
-        message = 'Sync failed: $e';
+        message = l.groupSyncFailed('$e');
       }
       if (context.mounted) {
         ScaffoldMessenger.of(context)
@@ -255,6 +246,7 @@ class GroupScreen extends StatelessWidget {
   }
 
   Future<void> _remoteSync(BuildContext context) async {
+    final l = AppLocalizations.of(context)!;
     final g = app.group(groupId)!;
     var useRelays = g.state.nostrRelays.isNotEmpty;
     final ok = await showDialog<bool>(
@@ -263,16 +255,16 @@ class GroupScreen extends StatelessWidget {
         builder: (context, setState) {
           final small = Theme.of(context).textTheme.bodySmall;
           return AlertDialog(
-            title: const Text('Sync mode'),
+            title: Text(l.groupSyncMode),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SegmentedButton<bool>(
-                    segments: const [
-                      ButtonSegment(value: true, label: Text('Nostr Relay')),
-                      ButtonSegment(value: false, label: Text('WLAN Only')),
+                    segments: [
+                      ButtonSegment(value: true, label: Text(l.syncModeNostr)),
+                      ButtonSegment(value: false, label: Text(l.syncModeWlan)),
                     ],
                     selected: {useRelays},
                     onSelectionChanged: (v) =>
@@ -280,12 +272,7 @@ class GroupScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   if (useRelays) ...[
-                    const Text(
-                      'Members stay up to date wherever they are. Public '
-                      'Nostr relays pass the changes on. They only store '
-                      'encrypted entries that expire after 90 days, and they '
-                      'cannot read them.',
-                    ),
+                    Text(l.syncModeNostrInfo),
                     const SizedBox(height: 8),
                     for (final r
                         in g.state.nostrRelays.isEmpty
@@ -293,30 +280,20 @@ class GroupScreen extends StatelessWidget {
                             : g.state.nostrRelays)
                       Text(r, style: small),
                   ] else
-                    const Text(
-                      'Nothing leaves your Wi-Fi, but phones only sync when '
-                      'two members have Tabkin open on the same network at '
-                      'the same time. Bills added on the go show up later, '
-                      'new members see nothing until they meet someone from '
-                      'the group, and there are no notifications while the '
-                      'app is closed.',
-                    ),
+                    Text(l.syncModeWlanInfo),
                   const SizedBox(height: 8),
-                  Text(
-                    'This changes the setting for every member of the group.',
-                    style: small,
-                  ),
+                  Text(l.syncModeForEveryone, style: small),
                 ],
               ),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: Text(l.commonCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Save'),
+                child: Text(l.commonSave),
               ),
             ],
           );
@@ -332,22 +309,20 @@ class GroupScreen extends StatelessWidget {
   }
 
   Future<void> _delete(BuildContext context) async {
+    final l = AppLocalizations.of(context)!;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete from this phone?'),
-        content: const Text(
-          'The group and all its bills are removed from this phone. Other '
-          'members keep their copies. Once everyone deletes it, it is gone.',
-        ),
+        title: Text(l.groupDeleteTitle),
+        content: Text(l.groupDeleteText),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(l.commonDelete),
           ),
         ],
       ),
@@ -366,9 +341,10 @@ class _Bills extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final bills = state.expenses;
     if (bills.isEmpty) {
-      return const Center(child: Text('No bills yet. Tap + to add one.'));
+      return Center(child: Text(l.billsEmpty));
     }
     // Bills are sorted newest first, so each day's bills are adjacent.
     final byDay = <DateTime, List<Expense>>{};
@@ -386,7 +362,10 @@ class _Bills extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Text(
-            '${bills.length} bills · ${formatDateRange(range.$1, range.$2)}',
+            l.billsSummary(
+              l.billCount(bills.length),
+              formatDateRange(range.$1, range.$2, l),
+            ),
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
@@ -395,25 +374,36 @@ class _Bills extends StatelessWidget {
           for (final e in days[i].value)
             _TimelineRow(
               last: i == days.length - 1 && e == days[i].value.last,
-              child: _bill(context, e),
+              child: _bill(context, e, l),
             ),
         ],
       ],
     );
   }
 
-  Widget _bill(BuildContext context, Expense e) => ListTile(
+  Widget _bill(BuildContext context, Expense e, AppLocalizations l) => ListTile(
     contentPadding: const EdgeInsets.only(right: 16),
     leading: MemberAvatar(e.payer),
-    title: Text(e.title),
+    // Settlements carry an English title; show it in the app's language.
+    title: Text(
+      e.settlement && e.title == settledWithLightningTitle
+          ? l.billSettledWithLightning
+          : e.title,
+    ),
     subtitle: Text(
       e.settlement
-          ? '${state.members[e.payer]?.name ?? '?'} paid '
-                '${state.members[e.participants.single]?.name ?? '?'}'
-          : 'Paid by ${state.members[e.payer]?.name ?? '?'} · '
-                '${e.percentages == null ? 'split ${e.participants.length} ways' : 'split by percentage'}',
+          ? l.billSettlement(
+              state.members[e.payer]?.name ?? '?',
+              state.members[e.participants.single]?.name ?? '?',
+            )
+          : l.billLine(
+              l.billPaidBy(state.members[e.payer]?.name ?? '?'),
+              e.percentages == null
+                  ? l.billSplitWays(e.participants.length)
+                  : l.billSplitByPercentage,
+            ),
     ),
-    trailing: Text(formatMoney(e.amount, state.currency)),
+    trailing: Text(formatMoney(e.amount, state.currency, l)),
     onTap: () => Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) =>
@@ -424,15 +414,15 @@ class _Bills extends StatelessWidget {
       final ok = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text('Delete "${e.title}"?'),
+          title: Text(l.billDeleteTitle(e.title)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(l.commonCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Delete'),
+              child: Text(l.commonDelete),
             ),
           ],
         ),
@@ -456,8 +446,9 @@ class _DayHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.primary;
     final line = color.withValues(alpha: 0.3);
-    final label = formatDay(day);
-    final full = formatDate(day);
+    final l = AppLocalizations.of(context)!;
+    final label = formatDay(day, l);
+    final full = formatDate(day, l);
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -541,6 +532,7 @@ class _Balances extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     String name(String id) => state.members[id]?.name ?? '?';
     final transfers = state.suggestedTransfers;
     return ListView(
@@ -550,7 +542,7 @@ class _Balances extends StatelessWidget {
             leading: MemberAvatar(e.key),
             title: Text(name(e.key)),
             trailing: Text(
-              formatMoney(e.value, state.currency),
+              formatMoney(e.value, state.currency, l),
               style: TextStyle(
                 color: e.value < 0
                     ? Colors.red
@@ -563,7 +555,7 @@ class _Balances extends StatelessWidget {
         const Divider(),
         ListTile(
           title: Text(
-            transfers.isEmpty ? 'All settled up' : 'To settle up',
+            transfers.isEmpty ? l.balancesAllSettled : l.balancesToSettle,
             style: Theme.of(context).textTheme.titleSmall,
           ),
         ),
@@ -571,8 +563,8 @@ class _Balances extends StatelessWidget {
           ListTile(
             dense: true,
             leading: MemberAvatar(t.from, size: 28),
-            title: Text('${name(t.from)} pays ${name(t.to)}'),
-            trailing: Text(formatMoney(t.amount, state.currency)),
+            title: Text(l.balancesPays(name(t.from), name(t.to))),
+            trailing: Text(formatMoney(t.amount, state.currency, l)),
           ),
           if (t.from == app.me.publicKeyHex &&
               state.members[t.to]?.lightningAddress != null)
@@ -582,7 +574,7 @@ class _Balances extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: OutlinedButton.icon(
                   icon: const Icon(Icons.bolt, color: Color(0xFFF7931A)),
-                  label: const Text('Pay with Lightning'),
+                  label: Text(l.balancesPayWithLightning),
                   onPressed: () => payWithLightning(
                     context,
                     app,
@@ -611,22 +603,23 @@ class _Members extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final me = app.me.publicKeyHex;
     return ListView(
       children: [
         for (final m in state.members.values)
           ListTile(
             leading: MemberAvatar(m.id),
-            title: Text(m.id == me ? '${m.name} (you)' : m.name),
+            title: Text(m.id == me ? l.membersYou(m.name) : m.name),
             subtitle: Text(
-              '${m.left ? 'Left · ' : ''}ID ${m.id.substring(0, 12)}…'
+              '${m.left ? '${l.membersLeft} · ' : ''}ID ${m.id.substring(0, 12)}…'
               '${m.lightningAddress == null ? '' : '\n⚡ ${m.lightningAddress}'}',
             ),
             isThreeLine: m.lightningAddress != null,
             trailing: state.earlierBillsWithout(m.id).isEmpty
                 ? null
                 : IconButton(
-                    tooltip: 'Add to earlier bills',
+                    tooltip: l.membersAddToEarlierBills,
                     icon: const Icon(Icons.playlist_add),
                     onPressed: () =>
                         showEarlierBillsDialog(context, app, groupId, m.id),

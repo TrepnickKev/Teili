@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/group_replica.dart';
 import '../core/group_state.dart';
 import '../core/split.dart';
+import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import 'activity_text.dart';
 import 'avatar.dart';
@@ -28,11 +29,7 @@ class AddExpenseScreen extends StatefulWidget {
 
 class _AddExpenseScreenState extends State<AddExpenseScreen> {
   late final _title = TextEditingController(text: widget.existing?.title);
-  late final _amount = TextEditingController(
-    text: widget.existing == null
-        ? ''
-        : formatMoney(widget.existing!.amount, '').trim(),
-  );
+  late final _amount = TextEditingController();
   late String _payer;
 
   /// True while a save is under way, so a second tap does nothing.
@@ -43,6 +40,22 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   final Map<String, TextEditingController> _percent = {};
 
   GroupState get _state => widget.app.group(widget.groupId)!.state;
+
+  /// Fills in the amount once, in the app's language (e.g. "12,50").
+  bool _amountFilled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final e = widget.existing;
+    if (_amountFilled || e == null) return;
+    _amountFilled = true;
+    _amount.text = formatMoney(
+      e.amount,
+      '',
+      AppLocalizations.of(context)!,
+    ).trim();
+  }
 
   @override
   void initState() {
@@ -105,9 +118,10 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
   Future<void> _save() async {
     if (_saving) return;
+    final l = AppLocalizations.of(context)!;
     final amount = parseMoney(_amount.text);
     if (_title.text.trim().isEmpty || amount == null || amount <= 0) {
-      _tell('Enter a description and an amount');
+      _tell(l.expenseEnterDescriptionAmount);
       return;
     }
     if (_participants.isEmpty) return;
@@ -115,15 +129,12 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     if (_byPercentage) {
       percentages = _enteredPercentages;
       if (percentages == null) {
-        _tell('Enter a percentage above 0 for everyone in the bill');
+        _tell(l.expenseEnterPercentages);
         return;
       }
       final total = _enteredTotal;
       if (total != fullShare) {
-        _tell(
-          'The percentages add up to ${formatPercent(total)} %. '
-          'They need to add up to 100 %.',
-        );
+        _tell(l.expensePercentagesWrong(formatPercent(total)));
         return;
       }
     }
@@ -204,30 +215,31 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   }
 
   /// Who added and changed this bill, and when, oldest first.
-  List<Widget> _history(ThemeData theme, GroupState s) {
+  List<Widget> _history(ThemeData theme, GroupState s, AppLocalizations l) {
     final entries = s.historyOf(widget.existing!.id);
     if (entries.isEmpty) return const [];
     return [
       const SizedBox(height: 24),
-      Text('History', style: theme.textTheme.titleSmall),
+      Text(l.expenseHistory, style: theme.textTheme.titleSmall),
       for (final a in entries)
         ListTile(
           contentPadding: EdgeInsets.zero,
           dense: true,
           leading: MemberAvatar(a.author, size: 28),
-          title: Text(describeActivity(a, s)),
-          subtitle: Text(_when(a.timestamp)),
+          title: Text(describeActivity(a, s, l)),
+          subtitle: Text(_when(a.timestamp, l)),
         ),
     ];
   }
 
-  static String _when(int ms) {
+  static String _when(int ms, AppLocalizations l) {
     final t = DateTime.fromMillisecondsSinceEpoch(ms);
-    return '${formatDay(t)}, ${formatTime(t)}';
+    return l.dateWithTime(formatDay(t, l), formatTime(t));
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final s = _state;
     final theme = Theme.of(context);
     final candidates = s.members.values
@@ -237,11 +249,13 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     final total = _enteredTotal;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.existing == null ? 'Add bill' : 'Edit bill'),
+        title: Text(
+          widget.existing == null ? l.expenseAddTitle : l.expenseEditTitle,
+        ),
         actions: [
           TextButton(
             onPressed: _saving ? null : _save,
-            child: const Text('Save'),
+            child: Text(l.commonSave),
           ),
         ],
       ),
@@ -250,13 +264,13 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         children: [
           TextField(
             controller: _title,
-            decoration: const InputDecoration(labelText: 'Description'),
+            decoration: InputDecoration(labelText: l.expenseDescription),
           ),
           TextField(
             controller: _amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: 'Amount',
+              labelText: l.expenseAmount,
               suffixText: s.currency,
             ),
             onChanged: (_) => setState(() {}),
@@ -264,13 +278,13 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.event_outlined),
-            title: Text(formatDay(_date)),
-            subtitle: const Text('Date of the bill'),
+            title: Text(formatDay(_date, l)),
+            subtitle: Text(l.expenseDate),
             onTap: _pickDate,
           ),
           DropdownButtonFormField<String>(
             initialValue: _payer,
-            decoration: const InputDecoration(labelText: 'Paid by'),
+            decoration: InputDecoration(labelText: l.expensePaidBy),
             items: [
               for (final m in candidates)
                 DropdownMenuItem(value: m.id, child: Text(m.name)),
@@ -279,9 +293,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
           ),
           const SizedBox(height: 16),
           SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: false, label: Text('Split equally')),
-              ButtonSegment(value: true, label: Text('By percentage')),
+            segments: [
+              ButtonSegment(value: false, label: Text(l.expenseSplitEqually)),
+              ButtonSegment(value: true, label: Text(l.expenseByPercentage)),
             ],
             selected: {_byPercentage},
             onSelectionChanged: (v) => setState(() => _byPercentage = v.first),
@@ -307,7 +321,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               title: Text(m.name),
               subtitle: preview?[m.id] == null
                   ? null
-                  : Text(formatMoney(preview![m.id]!, s.currency)),
+                  : Text(formatMoney(preview![m.id]!, s.currency, l)),
               value: _participants.contains(m.id),
               onChanged: (v) => setState(() {
                 if (v == true) {
@@ -323,14 +337,14 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                'Total ${formatPercent(total)} % of 100 %',
+                l.expensePercentTotal(formatPercent(total)),
                 textAlign: TextAlign.end,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: total == fullShare ? null : theme.colorScheme.error,
                 ),
               ),
             ),
-          if (widget.existing != null) ..._history(theme, s),
+          if (widget.existing != null) ..._history(theme, s, l),
         ],
       ),
     );

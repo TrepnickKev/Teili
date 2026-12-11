@@ -21,6 +21,10 @@ import '../sync/sync_session.dart';
 
 import 'package:cryptography/cryptography.dart';
 
+/// The stored title of a payment recorded by [AppController.recordSettlement].
+/// It travels to other members as is; screens show it translated.
+const settledWithLightningTitle = 'Settled up with Lightning';
+
 /// App-wide state: who I am, which groups are on this phone, and the local
 /// sync listener. Screens listen to it and call its methods.
 class AppController extends ChangeNotifier {
@@ -69,6 +73,15 @@ class AppController extends ChangeNotifier {
   String? _localAddress;
   bool ready = false;
 
+  /// The language picked in Settings, or null to follow the phone.
+  Locale? locale;
+
+  Future<void> setLocale(Locale? value) async {
+    locale = value;
+    notifyListeners();
+    await _settings.setLanguage(value?.languageCode);
+  }
+
   List<GroupReplica> get groups =>
       _groups.values.toList()
         ..sort((a, b) => b.maxLamport.compareTo(a.maxLamport));
@@ -79,6 +92,8 @@ class AppController extends ChangeNotifier {
     me = await _identityStore.loadOrCreate();
     displayName = await _identityStore.displayName() ?? '';
     lightningAddress = await _identityStore.lightningAddress();
+    final language = await _settings.language();
+    locale = language == null ? null : Locale(language);
     for (final g in await _groupStore.loadAll()) {
       _groups[g.groupId] = g;
     }
@@ -231,7 +246,7 @@ class AppController extends ChangeNotifier {
     final id = toHex(SecretKeyData.random(length: 12).bytes);
     await g.append(me, EventType.expenseAdded, {
       'expenseId': id,
-      'title': 'Settled up with Lightning',
+      'title': settledWithLightningTitle,
       'amount': t.amount,
       'payer': t.from,
       'participants': [t.to],

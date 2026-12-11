@@ -1,0 +1,878 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for German (`de`).
+class AppLocalizationsDe extends AppLocalizations {
+  AppLocalizationsDe([String locale = 'de']) : super(locale);
+
+  @override
+  String get commonCancel => 'Abbrechen';
+
+  @override
+  String get commonSave => 'Speichern';
+
+  @override
+  String get commonContinue => 'Weiter';
+
+  @override
+  String get commonCreate => 'Erstellen';
+
+  @override
+  String get commonDelete => 'Löschen';
+
+  @override
+  String get commonPaste => 'Einfügen';
+
+  @override
+  String get commonScanQr => 'QR scannen';
+
+  @override
+  String get commonCopied => 'Kopiert';
+
+  @override
+  String get commonNo => 'Nein';
+
+  @override
+  String get commonShow => 'Anzeigen';
+
+  @override
+  String get commonHide => 'Verbergen';
+
+  @override
+  String get commonSomeone => 'Jemand';
+
+  @override
+  String get datePatternWeekdayDayMonth => 'EEE, d. MMM';
+
+  @override
+  String get datePatternWeekdayDayMonthYear => 'EEE, d. MMM y';
+
+  @override
+  String get datePatternDayMonth => 'd. MMM';
+
+  @override
+  String get datePatternDayMonthYear => 'd. MMM y';
+
+  @override
+  String get datePatternDay => 'd.';
+
+  @override
+  String get dateToday => 'Heute';
+
+  @override
+  String get dateYesterday => 'Gestern';
+
+  @override
+  String dateRange(String first, String last) {
+    return '$first – $last';
+  }
+
+  @override
+  String dateWithTime(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get welcomeAnotherAvatar => 'Anderer Avatar';
+
+  @override
+  String get welcomeIntro =>
+      'Das bist du. Dein Avatar entsteht aus einem Schlüssel, der auf diesem Handy erzeugt wurde. Es gibt kein Konto und keinen Server. Würfle, bis er dir gefällt: Sobald du eine Gruppe erstellst oder einer beitrittst, bleibt er fest, auch wenn du später auf ein neues Handy umziehst.';
+
+  @override
+  String get welcomeNameLabel => 'Dein Name, wie deine Freunde ihn sehen';
+
+  @override
+  String get restoreFromOldPhone => 'Vom alten Handy übernehmen';
+
+  @override
+  String get homeJoinGroup => 'Gruppe beitreten';
+
+  @override
+  String get homeSettings => 'Einstellungen';
+
+  @override
+  String get homeEmpty =>
+      'Noch keine Gruppen.\nErstelle eine oder tritt mit einer Einladung von Freunden bei.\n\nGruppen liegen nur auf den Handys ihrer Mitglieder.';
+
+  @override
+  String get groupJoining => 'Beitritt läuft…';
+
+  @override
+  String get homeWaitingForSync =>
+      'Wartet auf den ersten Abgleich mit einem Mitglied';
+
+  @override
+  String memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Mitglieder',
+      one: '1 Mitglied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Rechnungen',
+      one: '1 Rechnung',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNewGroup => 'Neue Gruppe';
+
+  @override
+  String get homeGroupNameLabel => 'Name (z. B. Lissabon-Trip, WG)';
+
+  @override
+  String get homeCurrencyLabel => 'Währung';
+
+  @override
+  String get homeScanInviteQr => 'Einladungs-QR-Code scannen';
+
+  @override
+  String get homePasteInviteLink => 'Einladungslink einfügen';
+
+  @override
+  String get homeScanInvite => 'Einladung scannen';
+
+  @override
+  String get homeNotAnInvite => 'Das ist keine Tabkin-Einladung';
+
+  @override
+  String get homeJoinedWaiting =>
+      'Beigetreten. Die Rechnungen kommen beim nächsten Abgleich mit einem Mitglied.';
+
+  @override
+  String homeJoinedSynced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Beigetreten, $count Einträge abgeglichen.',
+      one: 'Beigetreten, 1 Eintrag abgeglichen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeYourName => 'Dein Name';
+
+  @override
+  String get settingsTitle => 'Einstellungen';
+
+  @override
+  String get settingsNotificationsDenied =>
+      'Tabkin darf keine Benachrichtigungen zeigen. Du kannst sie in den Android-Einstellungen erlauben.';
+
+  @override
+  String get settingsNotifications => 'Benachrichtigungen';
+
+  @override
+  String get settingsNotificationsInfo =>
+      'Sagt dir Bescheid über neue Rechnungen und Mitglieder, während Tabkin geschlossen ist. Tabkin fragt etwa alle 15 Minuten bei den Nostr-Relays nach, Android wartet manchmal länger, um Akku zu sparen. Gruppen mit „Nur WLAN“ werden nicht geprüft.';
+
+  @override
+  String get settingsNotificationsAndroidOnly =>
+      'Vorerst nur unter Android verfügbar.';
+
+  @override
+  String get settingsLightningAddress => 'Lightning-Adresse';
+
+  @override
+  String get settingsLightningAddressEmpty =>
+      'Optional. Damit können andere dir per Lightning Geld zurückzahlen';
+
+  @override
+  String get settingsIdentity => 'Deine Identität';
+
+  @override
+  String get settingsIdentityInfo =>
+      'Avatar und Gruppen auf ein neues Handy umziehen';
+
+  @override
+  String get settingsAbout => 'Über Tabkin';
+
+  @override
+  String get settingsLanguage => 'Sprache';
+
+  @override
+  String get settingsLanguageSystem => 'Systemsprache';
+
+  @override
+  String get aboutAddressCopied => 'Adresse kopiert';
+
+  @override
+  String get aboutNoWallet =>
+      'Keine Lightning-Wallet gefunden. Adresse kopiert.';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get aboutLicense => 'Lizenziert unter der GNU GPL v3';
+
+  @override
+  String get aboutDescription =>
+      'Tabkin teilt Rechnungen innerhalb einer Gruppe auf. Jede Gruppe liegt nur auf den Handys ihrer Mitglieder und gleicht sich direkt zwischen ihnen ab, oder über Nostr-Relays, die nur verschlüsselte Daten sehen. Es gibt kein Konto und keinen Tabkin-Server. Sobald alle Mitglieder eine Gruppe gelöscht haben, ist sie weg.';
+
+  @override
+  String get aboutLicenses => 'Open-Source-Lizenzen';
+
+  @override
+  String get aboutSupport => 'Entwicklung unterstützen';
+
+  @override
+  String get aboutSupportText =>
+      'Tabkin entsteht in der Freizeit. Wenn es dir das Aufteilen von Rechnungen mit Freunden leichter macht, freue ich mich über ein paar Sats per Lightning oder Bitcoin. Jeder Beitrag hält das Projekt am Leben. Danke!';
+
+  @override
+  String get aboutDonate => 'Spenden per Lightning oder Bitcoin';
+
+  @override
+  String get aboutCopyAddress => 'Adresse kopieren';
+
+  @override
+  String get groupSyncNearby => 'Mit einem Mitglied in der Nähe abgleichen';
+
+  @override
+  String get groupInvite => 'Jemanden einladen';
+
+  @override
+  String get groupSyncMode => 'Art des Abgleichs';
+
+  @override
+  String get groupDeleteFromPhone => 'Von diesem Handy löschen';
+
+  @override
+  String get groupTabBills => 'Rechnungen';
+
+  @override
+  String get groupTabBalances => 'Salden';
+
+  @override
+  String get groupTabMembers => 'Mitglieder';
+
+  @override
+  String get groupNotJoinedYet =>
+      'Du siehst die Gruppe nach deinem ersten Abgleich mit einem Mitglied.\nTippe auf den Abgleich-Knopf und scanne dann den Abgleich-Code eines Mitglieds oder füge ihn ein.';
+
+  @override
+  String get groupAddBill => 'Rechnung hinzufügen';
+
+  @override
+  String groupInviteTitle(String group) {
+    return 'Zu $group einladen';
+  }
+
+  @override
+  String get groupInviteExplanation =>
+      'Lass das neue Mitglied diesen Code in Tabkin scannen, oder kopiere den Link und schick ihn zum Einfügen. Mit diesem Code kann jeder beitreten, teile ihn also nur mit Leuten, die du einlädst.\n\nIm selben WLAN holt sich das andere Handy sofort alle Rechnungen.';
+
+  @override
+  String get groupShowSyncCode => 'Meinen Abgleich-Code zeigen';
+
+  @override
+  String get groupScanSyncCode => 'Abgleich-Code eines Mitglieds scannen';
+
+  @override
+  String get groupPasteSyncLink => 'Abgleich-Link eines Mitglieds einfügen';
+
+  @override
+  String get groupSyncViaRelays => 'Über Nostr-Relays abgleichen';
+
+  @override
+  String get groupRelaySyncOff =>
+      'Abgleich über Relays ist für diese Gruppe aus (Nur WLAN)';
+
+  @override
+  String groupSynced(int sent, int received) {
+    return 'Abgeglichen: $sent gesendet, $received empfangen';
+  }
+
+  @override
+  String groupRelaySyncFailed(String error) {
+    return 'Abgleich über Relays fehlgeschlagen: $error';
+  }
+
+  @override
+  String get groupConnectWifi =>
+      'Verbinde dich mit einem WLAN, um in der Nähe abzugleichen';
+
+  @override
+  String get groupSyncCodeTitle => 'Abgleich-Code';
+
+  @override
+  String get groupSyncCodeExplanation =>
+      'Ein anderes Mitglied im selben WLAN scannt diesen Code, dann tauscht ihr alle neuen Rechnungen in beide Richtungen aus.';
+
+  @override
+  String get groupPasteSyncLinkTitle => 'Abgleich-Link einfügen';
+
+  @override
+  String get groupScanSyncCodeTitle => 'Abgleich-Code scannen';
+
+  @override
+  String get groupCodeNotForGroup =>
+      'Dieser Code gehört nicht zu dieser Gruppe';
+
+  @override
+  String groupSyncFailed(String error) {
+    return 'Abgleich fehlgeschlagen: $error';
+  }
+
+  @override
+  String get syncModeNostr => 'Nostr Relay';
+
+  @override
+  String get syncModeWlan => 'Nur WLAN';
+
+  @override
+  String get syncModeNostrInfo =>
+      'Alle Mitglieder bleiben auf dem neuesten Stand, egal wo sie sind. Öffentliche Nostr-Relays geben die Änderungen weiter. Sie speichern nur verschlüsselte Einträge, die nach 90 Tagen ablaufen, und können sie nicht lesen.';
+
+  @override
+  String get syncModeWlanInfo =>
+      'Nichts verlässt dein WLAN, aber Handys gleichen sich nur ab, wenn zwei Mitglieder Tabkin gleichzeitig im selben Netz offen haben. Unterwegs hinzugefügte Rechnungen tauchen erst später auf, neue Mitglieder sehen nichts, bis sie jemanden aus der Gruppe treffen, und solange die App geschlossen ist, gibt es keine Benachrichtigungen.';
+
+  @override
+  String get syncModeForEveryone =>
+      'Das ändert die Einstellung für alle Mitglieder der Gruppe.';
+
+  @override
+  String get groupDeleteTitle => 'Von diesem Handy löschen?';
+
+  @override
+  String get groupDeleteText =>
+      'Die Gruppe und alle ihre Rechnungen werden von diesem Handy entfernt. Die anderen Mitglieder behalten ihre Kopien. Erst wenn alle sie gelöscht haben, ist sie weg.';
+
+  @override
+  String get billsEmpty =>
+      'Noch keine Rechnungen. Tippe auf +, um eine hinzuzufügen.';
+
+  @override
+  String billsSummary(String bills, String range) {
+    return '$bills · $range';
+  }
+
+  @override
+  String billSettlement(String from, String to) {
+    return '$from hat $to bezahlt';
+  }
+
+  @override
+  String billPaidBy(String name) {
+    return 'Bezahlt von $name';
+  }
+
+  @override
+  String billSplitWays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'auf $count Personen aufgeteilt',
+      one: 'für 1 Person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get billSplitByPercentage => 'nach Prozent aufgeteilt';
+
+  @override
+  String billLine(String paidBy, String split) {
+    return '$paidBy · $split';
+  }
+
+  @override
+  String get billSettledWithLightning => 'Mit Lightning ausgeglichen';
+
+  @override
+  String billDeleteTitle(String title) {
+    return '„$title“ löschen?';
+  }
+
+  @override
+  String get balancesAllSettled => 'Alles ausgeglichen';
+
+  @override
+  String get balancesToSettle => 'Wer zahlt wem';
+
+  @override
+  String balancesPays(String from, String to) {
+    return '$from zahlt an $to';
+  }
+
+  @override
+  String get balancesPayWithLightning => 'Mit Lightning bezahlen';
+
+  @override
+  String membersYou(String name) {
+    return '$name (du)';
+  }
+
+  @override
+  String get membersLeft => 'Ausgetreten';
+
+  @override
+  String get membersAddToEarlierBills => 'Zu früheren Rechnungen hinzufügen';
+
+  @override
+  String get expenseEnterDescriptionAmount =>
+      'Gib eine Beschreibung und einen Betrag ein';
+
+  @override
+  String get expenseEnterPercentages =>
+      'Gib für alle in der Rechnung einen Prozentsatz über 0 ein';
+
+  @override
+  String expensePercentagesWrong(String total) {
+    return 'Die Prozentsätze ergeben zusammen $total %. Sie müssen 100 % ergeben.';
+  }
+
+  @override
+  String get expenseHistory => 'Verlauf';
+
+  @override
+  String get expenseAddTitle => 'Rechnung hinzufügen';
+
+  @override
+  String get expenseEditTitle => 'Rechnung bearbeiten';
+
+  @override
+  String get expenseDescription => 'Beschreibung';
+
+  @override
+  String get expenseAmount => 'Betrag';
+
+  @override
+  String get expenseDate => 'Datum der Rechnung';
+
+  @override
+  String get expensePaidBy => 'Bezahlt von';
+
+  @override
+  String get expenseSplitEqually => 'Gleich aufteilen';
+
+  @override
+  String get expenseByPercentage => 'Nach Prozent';
+
+  @override
+  String expensePercentTotal(String total) {
+    return 'Gesamt $total % von 100 %';
+  }
+
+  @override
+  String get identityTitle => 'Deine Identität';
+
+  @override
+  String get identityIntro =>
+      'Dein Avatar und deine Mitglieds-ID entstehen aus einem Schlüssel, den es nur auf diesem Handy gibt. Um sie auf einem neuen Handy zu behalten, ziehst du sie mit einem Code um, auf Wunsch mit einer Passphrase geschützt. Deine Gruppen kommen mit.';
+
+  @override
+  String get identityMove => 'Auf ein neues Handy umziehen';
+
+  @override
+  String get identityMoveInfo =>
+      'Zeigt einen Code, den du auf dem neuen Handy scannst';
+
+  @override
+  String get identityRestoreInfo =>
+      'Als das Mitglied weitermachen, das du auf deinem alten Handy warst';
+
+  @override
+  String get identityRestoreNotPossible =>
+      'Nur möglich, solange dieses Handy noch keine Gruppe hat';
+
+  @override
+  String get identityAnotherAvatarInfo =>
+      'Erzeugt einen neuen Schlüssel. Geht, bis du eine Gruppe erstellst oder einer beitrittst.';
+
+  @override
+  String get identityRerollNotPossible =>
+      'Geht nicht mehr: Du bist schon in einer Gruppe';
+
+  @override
+  String get identityPreparing => 'Wird vorbereitet…';
+
+  @override
+  String get identityEncrypting => 'Wird verschlüsselt…';
+
+  @override
+  String get identityDecrypting => 'Wird entschlüsselt…';
+
+  @override
+  String get identityWarningSealed =>
+      'Wer diesen Code und deine Passphrase hat, kann in all deinen Gruppen als du auftreten. Nutze Tabkin nach dem Umzug nicht mehr auf diesem Handy und lösch die App: Dieselbe Identität auf zwei Handys gleichzeitig führt zu Konflikten.';
+
+  @override
+  String get identityWarningOpen =>
+      'Dieser Code hat keine Passphrase: Wer ihn sieht, kann in all deinen Gruppen als du auftreten. Zeig ihn nur deinem neuen Handy. Schick ihn nicht über einen Chat und mach keinen Screenshot davon. Nutze Tabkin nach dem Umzug nicht mehr auf diesem Handy und lösch die App: Dieselbe Identität auf zwei Handys gleichzeitig führt zu Konflikten.';
+
+  @override
+  String get identityCopyCode => 'Code kopieren';
+
+  @override
+  String identityMoveGroups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'deine $count Gruppen',
+      one: 'deine Gruppe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String identityMoveExplanationOpen(String groups) {
+    return 'Installiere Tabkin auf dem neuen Handy, tippe auf „Vom alten Handy übernehmen“ und scanne diesen Code oder füge ihn ein. Dein Avatar, dein Name und $groups kommen mit. Die Rechnungen kommen von den anderen Mitgliedern und den Relays.';
+  }
+
+  @override
+  String identityMoveExplanationSealed(String groups) {
+    return 'Installiere Tabkin auf dem neuen Handy, tippe auf „Vom alten Handy übernehmen“, scanne diesen Code oder füge ihn ein und gib dann deine Passphrase ein. Dein Avatar, dein Name und $groups kommen mit. Die Rechnungen kommen von den anderen Mitgliedern und den Relays.';
+  }
+
+  @override
+  String get identityScanFromOldPhone => 'Code vom alten Handy scannen';
+
+  @override
+  String get identityPasteCode => 'Code einfügen';
+
+  @override
+  String get identityPasteFromOldPhone => 'Code vom alten Handy einfügen';
+
+  @override
+  String get identityScanCode => 'Code scannen';
+
+  @override
+  String get identityNotMoveCode => 'Das ist kein Tabkin-Umzugscode';
+
+  @override
+  String get identityCodeDamaged =>
+      'Der Code ist unvollständig oder beschädigt';
+
+  @override
+  String get identityWrongPassphrase =>
+      'Falsche Passphrase, oder der Code ist unvollständig';
+
+  @override
+  String get identityWelcomeBack => 'Willkommen zurück';
+
+  @override
+  String get identityWelcomeBackGroups =>
+      'Willkommen zurück. Deine Gruppen füllen sich beim nächsten Abgleich.';
+
+  @override
+  String passphraseMinLength(int count) {
+    return 'Mindestens $count Zeichen';
+  }
+
+  @override
+  String get passphraseMismatch => 'Die beiden Eingaben stimmen nicht überein';
+
+  @override
+  String get passphraseOptionalTitle => 'Passphrase (optional)';
+
+  @override
+  String get passphrase => 'Passphrase';
+
+  @override
+  String get passphraseInfo =>
+      'Wenn du eine festlegst, brauchst du sie auf dem neuen Handy. Ohne Passphrase kann jeder, der den Code sieht, als du auftreten.';
+
+  @override
+  String get passphraseAgain => 'Passphrase wiederholen';
+
+  @override
+  String get passphraseNone => 'Ohne Passphrase';
+
+  @override
+  String get earlierNewMember => 'Das neue Mitglied';
+
+  @override
+  String earlierJoinedTitle(String name) {
+    return '$name ist beigetreten. Frühere Rechnungen teilen?';
+  }
+
+  @override
+  String earlierAddTitle(String name) {
+    return '$name zu früheren Rechnungen hinzufügen?';
+  }
+
+  @override
+  String earlierText(String name) {
+    return 'Diese Rechnungen wurden hinzugefügt, bevor $name beigetreten ist. Angehakte Rechnungen werden neu aufgeteilt, sodass $name mitzahlt.';
+  }
+
+  @override
+  String earlierBillLine(String amount, String split) {
+    return '$amount · $split';
+  }
+
+  @override
+  String get earlierKeep => 'So lassen';
+
+  @override
+  String earlierInclude(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count Rechnungen aufnehmen',
+      one: 'In 1 Rechnung aufnehmen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pasteNotValidLink => 'Kein gültiger Link';
+
+  @override
+  String scanCameraUnavailable(String error) {
+    return 'Kamera nicht verfügbar: $error';
+  }
+
+  @override
+  String get qrCopyAsLink => 'Als Link kopieren';
+
+  @override
+  String qrTooLong(String label) {
+    return 'Zu lang für einen QR-Code. Nutze stattdessen unten „$label“.';
+  }
+
+  @override
+  String get lightningRemoved => 'Lightning-Adresse entfernt';
+
+  @override
+  String lightningGroupsNowShow(String address) {
+    return 'Deine Gruppen zeigen jetzt $address';
+  }
+
+  @override
+  String get lightningIsLnurl =>
+      'Das ist eine LNURL. Tabkin braucht eine Lightning-Adresse im Format name@domain.';
+
+  @override
+  String get lightningNotFound => 'Darin ist keine Lightning-Adresse';
+
+  @override
+  String get lightningScanTitle => 'Lightning-Adresse scannen';
+
+  @override
+  String get lightningDialogText =>
+      'Optional. Wer dir Geld schuldet, kann es dir dann mit jeder Lightning-Wallet zurückzahlen. Leer lassen, um sie zu entfernen.';
+
+  @override
+  String get lightningFormatHint => 'Sieht aus wie name@domain';
+
+  @override
+  String get lightningAskingInvoice => 'Rechnung wird angefordert…';
+
+  @override
+  String lightningPayTitle(String name, String amount) {
+    return '$name $amount zahlen';
+  }
+
+  @override
+  String lightningPayEstimate(String sats, String amount, String address) {
+    return 'Etwa $sats Sats zum aktuellen Kurs. Das ist eine Schätzung: Der Wechselkurs schwankt, deshalb kann es leicht von $amount abweichen.\n\nDeine Wallet öffnet sich mit der Lightning-Rechnung für $address.';
+  }
+
+  @override
+  String lightningPayNoInvoice(String address, String amount) {
+    return 'Tabkin konnte keine Lightning-Rechnung mit Betrag bekommen. Deine Wallet öffnet sich mit $address: Gib den Betrag dort ein, $amount in Sats.';
+  }
+
+  @override
+  String get lightningOpenWallet => 'Wallet öffnen';
+
+  @override
+  String get lightningInvoiceCopied =>
+      'Es wurde keine Lightning-Wallet gefunden, deshalb wurde die Lightning-Rechnung kopiert. Füge sie zum Bezahlen in eine Wallet ein.';
+
+  @override
+  String lightningAddressCopied(String amount) {
+    return 'Es wurde keine Lightning-Wallet gefunden, deshalb wurde die Adresse kopiert. Zahl $amount aus einer Wallet an diese Adresse.';
+  }
+
+  @override
+  String get lightningDidPay => 'Hat die Zahlung geklappt?';
+
+  @override
+  String lightningDidPayText(String name, String amount) {
+    return 'Wenn ja, hält Tabkin fest, dass du $name $amount gezahlt hast, und die Salden ändern sich für alle in der Gruppe.';
+  }
+
+  @override
+  String get lightningYesPaid => 'Ja, bezahlt';
+
+  @override
+  String lightningRecorded(String name, String amount) {
+    return 'Festgehalten: Du hast $name $amount gezahlt';
+  }
+
+  @override
+  String activityCreatedGroup(String who) {
+    return '$who hat die Gruppe erstellt';
+  }
+
+  @override
+  String activityRenamedGroup(String who) {
+    return '$who hat die Gruppe umbenannt';
+  }
+
+  @override
+  String activityJoined(String who) {
+    return '$who ist beigetreten';
+  }
+
+  @override
+  String activityJoinedInvited(String who, String inviter) {
+    return '$who ist beigetreten, eingeladen von $inviter';
+  }
+
+  @override
+  String activityChangedName(String who) {
+    return '$who hat den Namen geändert';
+  }
+
+  @override
+  String activityRemovedLightning(String who) {
+    return '$who hat die Lightning-Adresse entfernt';
+  }
+
+  @override
+  String activitySetLightning(String who, String address) {
+    return '$who hat die Lightning-Adresse auf $address gesetzt';
+  }
+
+  @override
+  String activityLeft(String who) {
+    return '$who ist ausgetreten';
+  }
+
+  @override
+  String activitySyncWlan(String who) {
+    return '$who hat den Abgleich auf Nur WLAN gestellt';
+  }
+
+  @override
+  String activitySyncNostr(String who) {
+    return '$who hat den Abgleich auf Nostr Relay gestellt';
+  }
+
+  @override
+  String activityPaid(String from, String to, String amount) {
+    return '$from hat $to $amount gezahlt';
+  }
+
+  @override
+  String activityAdded(String who, String title, String amount) {
+    return '$who hat $title hinzugefügt ($amount)';
+  }
+
+  @override
+  String activityDeleted(String who, String title, String amount) {
+    return '$who hat $title gelöscht ($amount)';
+  }
+
+  @override
+  String activityEdited(String who, String title) {
+    return '$who hat $title bearbeitet';
+  }
+
+  @override
+  String activityEditedChanges(String who, String title, String changes) {
+    return '$who hat $title bearbeitet: $changes';
+  }
+
+  @override
+  String changeRenamedFrom(String title) {
+    return 'umbenannt von $title';
+  }
+
+  @override
+  String changeAmount(String from, String to) {
+    return 'Betrag $from auf $to';
+  }
+
+  @override
+  String changePaidBy(String name) {
+    return 'bezahlt von $name';
+  }
+
+  @override
+  String changeAdded(String names) {
+    return '$names hinzugefügt';
+  }
+
+  @override
+  String changeRemoved(String names) {
+    return '$names entfernt';
+  }
+
+  @override
+  String get changeSplitEqually => 'gleich aufgeteilt';
+
+  @override
+  String get changeSplitByPercentage => 'nach Prozent aufgeteilt';
+
+  @override
+  String get changeNewPercentages => 'neue Prozentsätze';
+
+  @override
+  String changeDate(String day) {
+    return 'Datum $day';
+  }
+
+  @override
+  String get newsChannelName => 'Neue Rechnungen';
+
+  @override
+  String get newsChannelDescription =>
+      'Rechnungen und Mitglieder, die andere hinzugefügt haben';
+
+  @override
+  String newsAdded(String who, String title) {
+    return '$who hat $title hinzugefügt';
+  }
+
+  @override
+  String newsAddedAmount(String who, String title, String amount) {
+    return '$who hat $title hinzugefügt ($amount)';
+  }
+
+  @override
+  String get newsABill => 'eine Rechnung';
+
+  @override
+  String newsChangedBill(String who) {
+    return '$who hat eine Rechnung geändert';
+  }
+
+  @override
+  String newsDeletedBill(String who) {
+    return '$who hat eine Rechnung gelöscht';
+  }
+
+  @override
+  String newsChanges(int count, String lines) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen: $lines',
+    );
+    return '$_temp0';
+  }
+}

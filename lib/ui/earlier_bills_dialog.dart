@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
 
@@ -16,9 +17,10 @@ Future<void> showEarlierBillsDialog(
 }) async {
   final g = app.group(groupId);
   if (g == null) return;
+  final l = AppLocalizations.of(context)!;
   final s = g.state;
   final bills = s.earlierBillsWithout(memberId);
-  final name = s.members[memberId]?.name ?? 'The new member';
+  final name = s.members[memberId]?.name ?? l.earlierNewMember;
   if (bills.isEmpty) return;
   final selected = {for (final b in bills) b.id};
   final include = await showDialog<bool>(
@@ -27,26 +29,23 @@ Future<void> showEarlierBillsDialog(
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => AlertDialog(
         title: Text(
-          justJoined
-              ? '$name joined. Share earlier bills?'
-              : 'Add $name to earlier bills?',
+          justJoined ? l.earlierJoinedTitle(name) : l.earlierAddTitle(name),
         ),
         content: SizedBox(
           width: double.maxFinite,
           child: ListView(
             shrinkWrap: true,
             children: [
-              Text(
-                'These bills were added before $name joined. Ticked bills '
-                'are split again to include them.',
-              ),
+              Text(l.earlierText(name)),
               for (final b in bills)
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(b.title),
                   subtitle: Text(
-                    '${formatMoney(b.amount, s.currency)} · '
-                    'split ${b.participants.length} ways',
+                    l.earlierBillLine(
+                      formatMoney(b.amount, s.currency, l),
+                      l.billSplitWays(b.participants.length),
+                    ),
                   ),
                   value: selected.contains(b.id),
                   onChanged: (v) => setState(() {
@@ -63,13 +62,13 @@ Future<void> showEarlierBillsDialog(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep as is'),
+            child: Text(l.earlierKeep),
           ),
           FilledButton(
             onPressed: selected.isEmpty
                 ? null
                 : () => Navigator.pop(context, true),
-            child: Text('Include in ${selected.length}'),
+            child: Text(l.earlierInclude(selected.length)),
           ),
         ],
       ),

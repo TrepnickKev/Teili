@@ -48,6 +48,20 @@ class SettingsStore {
     await _write('settings.json', json);
   }
 
+  /// The app's language code ('en' or 'de'), or null to follow the phone.
+  Future<String?> language() async =>
+      (await _read('settings.json'))['language'] as String?;
+
+  Future<void> setLanguage(String? code) async {
+    final json = await _read('settings.json');
+    if (code == null) {
+      json.remove('language');
+    } else {
+      json['language'] = code;
+    }
+    await _write('settings.json', json);
+  }
+
   Future<Set<String>> notifiedIds() async => {
     ...((await _read('notified.json'))['ids'] as List? ?? const [])
         .whereType<String>(),

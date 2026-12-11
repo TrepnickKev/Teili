@@ -1,10 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/group_replica.dart';
 import '../core/lightning.dart';
 import '../core/split.dart';
+import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
 import 'qr_scan_screen.dart';
@@ -21,12 +23,13 @@ Future<void> editLightningAddress(
   if (text == null || !context.mounted) return;
   await app.setLightningAddress(text);
   if (!context.mounted) return;
+  final l = AppLocalizations.of(context)!;
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
       content: Text(
         app.lightningAddress == null
-            ? 'Lightning address removed'
-            : 'Your groups now show ${app.lightningAddress}',
+            ? l.lightningRemoved
+            : l.lightningGroupsNowShow(app.lightningAddress!),
       ),
     ),
   );
@@ -49,17 +52,16 @@ class _AddressDialogState extends State<_AddressDialog> {
 
   void _take(String? text) {
     if (text == null || !mounted) return;
+    final l = AppLocalizations.of(context)!;
     setState(() {
       switch (parseAddressInput(text)) {
         case AddressFound(:final address):
           _field.text = address;
           _problem = null;
         case AddressIsLnurl():
-          _problem =
-              'That is an LNURL. Tabkin needs a Lightning address that '
-              'looks like name@domain.';
+          _problem = l.lightningIsLnurl;
         case AddressInvalid():
-          _problem = 'No Lightning address found in it';
+          _problem = l.lightningNotFound;
       }
     });
   }
@@ -70,7 +72,9 @@ class _AddressDialogState extends State<_AddressDialog> {
   Future<void> _scan() async => _take(
     await Navigator.of(context).push<String>(
       MaterialPageRoute(
-        builder: (_) => const QrScanScreen(title: 'Scan Lightning address'),
+        builder: (_) => QrScanScreen(
+          title: AppLocalizations.of(context)!.lightningScanTitle,
+        ),
       ),
     ),
   );
@@ -80,63 +84,63 @@ class _AddressDialogState extends State<_AddressDialog> {
       parseAddressInput(_field.text) is AddressFound;
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Lightning address'),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Text(
-          'Optional. Members who owe you money can then pay you back with '
-          'any Lightning wallet. Leave empty to remove it.',
-        ),
-        const SizedBox(height: 8),
-        TextField(
-          controller: _field,
-          autofocus: true,
-          keyboardType: TextInputType.emailAddress,
-          autocorrect: false,
-          decoration: InputDecoration(
-            hintText: 'name@wallet.com',
-            errorText: _problem ?? (_valid ? null : 'Looks like name@domain'),
-            errorMaxLines: 3,
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(l.settingsLightningAddress),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l.lightningDialogText),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _field,
+            autofocus: true,
+            keyboardType: TextInputType.emailAddress,
+            autocorrect: false,
+            decoration: InputDecoration(
+              hintText: 'name@wallet.com',
+              errorText: _problem ?? (_valid ? null : l.lightningFormatHint),
+              errorMaxLines: 3,
+            ),
+            onChanged: (_) => setState(() => _problem = null),
           ),
-          onChanged: (_) => setState(() => _problem = null),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              TextButton.icon(
+                icon: const Icon(Icons.content_paste),
+                label: Text(l.commonPaste),
+                onPressed: _paste,
+              ),
+              TextButton.icon(
+                icon: const Icon(Icons.qr_code_scanner),
+                label: Text(l.commonScanQr),
+                onPressed: _scan,
+              ),
+            ],
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.commonCancel),
         ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            TextButton.icon(
-              icon: const Icon(Icons.content_paste),
-              label: const Text('Paste'),
-              onPressed: _paste,
-            ),
-            TextButton.icon(
-              icon: const Icon(Icons.qr_code_scanner),
-              label: const Text('Scan QR'),
-              onPressed: _scan,
-            ),
-          ],
+        FilledButton(
+          onPressed: _valid
+              ? () => Navigator.pop(context, switch (parseAddressInput(
+                  _field.text,
+                )) {
+                  AddressFound(:final address) => address,
+                  _ => '',
+                })
+              : null,
+          child: Text(l.commonSave),
         ),
       ],
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
-      ),
-      FilledButton(
-        onPressed: _valid
-            ? () => Navigator.pop(context, switch (parseAddressInput(
-                _field.text,
-              )) {
-                AddressFound(:final address) => address,
-                _ => '',
-              })
-            : null,
-        child: const Text('Save'),
-      ),
-    ],
-  );
+    );
+  }
 }
 
 /// Pays [t] (owed by this phone's member) to the recipient's Lightning
@@ -150,21 +154,22 @@ Future<void> payWithLightning(
   required String address,
   LightningPay? pay,
 }) async {
+  final l = AppLocalizations.of(context)!;
   final s = g.state;
-  final fiat = formatMoney(t.amount, s.currency);
+  final fiat = formatMoney(t.amount, s.currency, l);
   final to = s.members[t.to]?.name ?? '?';
   final navigator = Navigator.of(context);
   showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const PopScope(
+    builder: (_) => PopScope(
       canPop: false,
       child: AlertDialog(
         content: Row(
           children: [
-            CircularProgressIndicator(),
-            SizedBox(width: 20),
-            Expanded(child: Text('Asking for an invoice…')),
+            const CircularProgressIndicator(),
+            const SizedBox(width: 20),
+            Expanded(child: Text(l.lightningAskingInvoice)),
           ],
         ),
       ),
@@ -181,25 +186,24 @@ Future<void> payWithLightning(
   final go = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('Pay $to $fiat'),
+      title: Text(l.lightningPayTitle(to, fiat)),
       content: Text(
         payment.withAmount
-            ? 'About ${_groupDigits(payment.sats!)} sats at the current '
-                  'rate. That is an estimate: the exchange rate moves, so '
-                  'it can differ slightly from $fiat.\n\nYour wallet opens '
-                  'with the invoice for $address.'
-            : 'Tabkin could not get an invoice with the amount. Your wallet '
-                  'opens with $address: enter the amount there, $fiat in '
-                  'sats.',
+            ? l.lightningPayEstimate(
+                _groupDigits(payment.sats!, l),
+                fiat,
+                address,
+              )
+            : l.lightningPayNoInvoice(address, fiat),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
+          child: Text(l.commonCancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Open wallet'),
+          child: Text(l.lightningOpenWallet),
         ),
       ],
     ),
@@ -214,11 +218,9 @@ Future<void> payWithLightning(
   String? copied;
   if (!opened) {
     await Clipboard.setData(ClipboardData(text: payment.uri.path));
-    copied = payment.withAmount
-        ? 'No Lightning wallet was found, so the invoice was copied. Paste '
-              'it into a wallet to pay.\n\n'
-        : 'No Lightning wallet was found, so the address was copied. Pay '
-              '$fiat to it from a wallet.\n\n';
+    copied =
+        '${payment.withAmount ? l.lightningInvoiceCopied : l.lightningAddressCopied(fiat)}'
+        '\n\n';
   }
   if (!context.mounted) return;
 
@@ -226,19 +228,16 @@ Future<void> payWithLightning(
     context: context,
     barrierDismissible: false,
     builder: (context) => AlertDialog(
-      title: const Text('Did the payment go through?'),
-      content: Text(
-        '${copied ?? ''}If yes, Tabkin records that you paid $to $fiat, and '
-        'the balances update for everyone in the group.',
-      ),
+      title: Text(l.lightningDidPay),
+      content: Text('${copied ?? ''}${l.lightningDidPayText(to, fiat)}'),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('No'),
+          child: Text(l.commonNo),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Yes, paid'),
+          child: Text(l.lightningYesPaid),
         ),
       ],
     ),
@@ -247,10 +246,10 @@ Future<void> payWithLightning(
   await app.recordSettlement(g, t);
   if (context.mounted) {
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('Recorded: you paid $to $fiat')));
+        .showSnackBar(SnackBar(content: Text(l.lightningRecorded(to, fiat))));
   }
 }
 
-/// 61234 as "61,234".
-String _groupDigits(int n) =>
-    n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+/// 61234 as "61,234", or "61.234" in German.
+String _groupDigits(int n, AppLocalizations l) =>
+    NumberFormat.decimalPattern(l.localeName).format(n);

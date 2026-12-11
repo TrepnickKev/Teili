@@ -7,6 +7,7 @@ import 'package:tabkin/core/events.dart';
 import 'package:tabkin/core/group_replica.dart';
 import 'package:tabkin/core/identity.dart';
 import 'package:tabkin/core/identity_move.dart';
+import 'package:tabkin/l10n/app_localizations.dart';
 import 'package:tabkin/state/app_controller.dart';
 import 'package:tabkin/storage/group_store.dart';
 import 'package:tabkin/storage/identity_store.dart';
@@ -81,6 +82,9 @@ void main() {
   testWidgets('a code too long for a QR code points to copying', (t) async {
     await t.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: QrShowScreen(
           title: 'Move',
           data: 'x' * 5000,

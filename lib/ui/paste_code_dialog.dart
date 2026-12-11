@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
+
 /// Lets the user paste a link someone sent them (invite or sync code)
 /// instead of scanning its QR code. Pre-fills the field from the clipboard
 /// when the clipboard holds a matching link. Returns the text, or null.
@@ -19,6 +21,7 @@ Future<String?> showPasteCodeDialog(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) {
+        final l = AppLocalizations.of(context)!;
         final text = controller.text.trim();
         final valid = isValid(text);
         return AlertDialog(
@@ -30,9 +33,9 @@ Future<String?> showPasteCodeDialog(
             maxLines: 5,
             decoration: InputDecoration(
               hintText: hint,
-              errorText: text.isEmpty || valid ? null : 'Not a valid link',
+              errorText: text.isEmpty || valid ? null : l.pasteNotValidLink,
               suffixIcon: IconButton(
-                tooltip: 'Paste',
+                tooltip: l.commonPaste,
                 icon: const Icon(Icons.content_paste),
                 onPressed: () async {
                   final data = await Clipboard.getData(Clipboard.kTextPlain);
@@ -46,11 +49,11 @@ Future<String?> showPasteCodeDialog(
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: Text(l.commonCancel),
             ),
             FilledButton(
               onPressed: valid ? () => Navigator.pop(context, text) : null,
-              child: const Text('Continue'),
+              child: Text(l.commonContinue),
             ),
           ],
         );

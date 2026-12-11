@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/invite.dart';
+import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import 'avatar.dart';
 import 'format.dart';
@@ -17,18 +18,19 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: app,
     builder: (context, _) {
+      final l = AppLocalizations.of(context)!;
       final groups = app.groups;
       return Scaffold(
         appBar: AppBar(
           title: const Text('Tabkin'),
           actions: [
             IconButton(
-              tooltip: 'Join a group',
+              tooltip: l.homeJoinGroup,
               icon: const Icon(Icons.qr_code_scanner),
               onPressed: () => _join(context),
             ),
             IconButton(
-              tooltip: 'Settings',
+              tooltip: l.homeSettings,
               icon: const Icon(Icons.settings_outlined),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -46,15 +48,10 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
         body: groups.isEmpty
-            ? const Center(
+            ? Center(
                 child: Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Text(
-                    'No groups yet.\nCreate one, or join with an invite from a '
-                    'friend.\n\nGroups are stored only on their members\' '
-                    'phones.',
-                    textAlign: TextAlign.center,
-                  ),
+                  padding: const EdgeInsets.all(32),
+                  child: Text(l.homeEmpty, textAlign: TextAlign.center),
                 ),
               )
             : ListView(
@@ -67,14 +64,14 @@ class HomeScreen extends StatelessWidget {
                         final range = s.billDateRange;
                         return ListTile(
                           leading: const Icon(Icons.group),
-                          title: Text(s.name.isEmpty ? 'Joining…' : s.name),
+                          title: Text(s.name.isEmpty ? l.groupJoining : s.name),
                           isThreeLine: joined && range != null,
                           subtitle: Text(
                             !joined
-                                ? 'Waiting for the first sync with a member'
-                                : '${s.activeMembers.length} members · '
-                                      '${s.expenses.length} bills'
-                                      '${range == null ? '' : '\n${formatDateRange(range.$1, range.$2)}'}',
+                                ? l.homeWaitingForSync
+                                : '${l.memberCount(s.activeMembers.length)} · '
+                                      '${l.billCount(s.expenses.length)}'
+                                      '${range == null ? '' : '\n${formatDateRange(range.$1, range.$2, l)}'}',
                           ),
                           onTap: () {
                             // Fetch the latest changes while the group opens.
@@ -93,7 +90,7 @@ class HomeScreen extends StatelessWidget {
               ),
         floatingActionButton: FloatingActionButton.extended(
           icon: const Icon(Icons.add),
-          label: const Text('New group'),
+          label: Text(l.homeNewGroup),
           onPressed: () => _create(context),
         ),
       );
@@ -101,37 +98,36 @@ class HomeScreen extends StatelessWidget {
   );
 
   Future<void> _create(BuildContext context) async {
+    final l = AppLocalizations.of(context)!;
     final name = TextEditingController();
     final currency = TextEditingController(text: 'EUR');
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('New group'),
+        title: Text(l.homeNewGroup),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: name,
               autofocus: true,
-              decoration: const InputDecoration(
-                labelText: 'Name (e.g. Lisbon trip, Flat)',
-              ),
+              decoration: InputDecoration(labelText: l.homeGroupNameLabel),
             ),
             TextField(
               controller: currency,
               textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(labelText: 'Currency'),
+              decoration: InputDecoration(labelText: l.homeCurrencyLabel),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Create'),
+            child: Text(l.commonCreate),
           ),
         ],
       ),
@@ -150,6 +146,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   Future<void> _join(BuildContext context) async {
+    final l = AppLocalizations.of(context)!;
     final how = await showModalBottomSheet<String>(
       context: context,
       builder: (context) => SafeArea(
@@ -158,12 +155,12 @@ class HomeScreen extends StatelessWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.qr_code_scanner),
-              title: const Text('Scan invite QR code'),
+              title: Text(l.homeScanInviteQr),
               onTap: () => Navigator.pop(context, 'scan'),
             ),
             ListTile(
               leading: const Icon(Icons.content_paste),
-              title: const Text('Paste invite link'),
+              title: Text(l.homePasteInviteLink),
               onTap: () => Navigator.pop(context, 'paste'),
             ),
           ],
@@ -174,21 +171,20 @@ class HomeScreen extends StatelessWidget {
     final text = how == 'paste'
         ? await showPasteCodeDialog(
             context,
-            title: 'Paste invite link',
+            title: l.homePasteInviteLink,
             hint: 'tabkin://invite?d=…',
             isValid: (t) => Invite.tryDecode(t) != null,
           )
         : await Navigator.of(context).push<String>(
             MaterialPageRoute(
-              builder: (_) => const QrScanScreen(title: 'Scan invite'),
+              builder: (_) => QrScanScreen(title: l.homeScanInvite),
             ),
           );
     if (text == null || !context.mounted) return;
     final invite = Invite.tryDecode(text);
     if (invite == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('That is not a Tabkin invite')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.homeNotAnInvite)));
       return;
     }
     final (g, result) = await app.joinFromInvite(invite);
@@ -197,8 +193,8 @@ class HomeScreen extends StatelessWidget {
       SnackBar(
         content: Text(
           result == null
-              ? 'Joined. The bills arrive at the next sync with a member.'
-              : 'Joined and synced ${result.received} entries.',
+              ? l.homeJoinedWaiting
+              : l.homeJoinedSynced(result.received),
         ),
       ),
     );
@@ -210,16 +206,17 @@ class HomeScreen extends StatelessWidget {
   }
 
   Future<void> _editName(BuildContext context) async {
+    final l = AppLocalizations.of(context)!;
     final c = TextEditingController(text: app.displayName);
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Your name'),
+        title: Text(l.homeYourName),
         content: TextField(controller: c, autofocus: true),
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(context, c.text),
-            child: const Text('Save'),
+            child: Text(l.commonSave),
           ),
         ],
       ),

@@ -1,10 +1,11 @@
 import '../core/events.dart';
 import '../core/group_replica.dart';
+import '../l10n/app_localizations.dart';
 import '../ui/format.dart';
 
 /// What other members changed in a group, worded for a notification.
 class GroupNews {
-  const GroupNews(this.groupName, this.lines, this.eventIds);
+  const GroupNews(this.groupName, this.lines, this.eventIds, this.body);
   final String groupName;
 
   /// One line per change worth telling, oldest first.
@@ -14,9 +15,8 @@ class GroupNews {
   /// twice.
   final Set<String> eventIds;
 
-  String get body => lines.length == 1
-      ? lines.single
-      : '${lines.length} changes: ${lines.join('; ')}';
+  /// The notification text: the single line, or all of them counted.
+  final String body;
 }
 
 /// Compares [remote] (fetched from the relays) with what this phone has
@@ -28,6 +28,7 @@ Future<GroupNews?> newsFor(
   List<GroupEvent> remote,
   String me,
   Set<String> alreadyNotified,
+  AppLocalizations l,
 ) async {
   final known = {for (final e in local.events) e.id};
   final unseen = remote
@@ -55,28 +56,37 @@ Future<GroupNews?> newsFor(
         ..sort(GroupEvent.compare);
   final lines = <String>[];
   for (final e in valid) {
-    final who = s.members[e.author]?.name ?? 'Someone';
+    final who = s.members[e.author]?.name ?? l.commonSomeone;
     final b = e.body;
     switch (e.type) {
       case EventType.expenseAdded:
         final amount = b['amount'];
-        final money = amount is int
-            ? ' (${formatMoney(amount, s.currency)})'
-            : '';
-        lines.add('$who added ${b['title'] ?? 'a bill'}$money');
+        final title = b['title'] as String? ?? l.newsABill;
+        lines.add(
+          amount is int
+              ? l.newsAddedAmount(
+                  who,
+                  title,
+                  formatMoney(amount, s.currency, l),
+                )
+              : l.newsAdded(who, title),
+        );
       case EventType.expenseEdited:
-        lines.add('$who changed a bill');
+        lines.add(l.newsChangedBill(who));
       case EventType.expenseDeleted:
-        lines.add('$who deleted a bill');
+        lines.add(l.newsDeletedBill(who));
       case EventType.memberJoined:
-        lines.add('$who joined');
+        lines.add(l.activityJoined(who));
       case EventType.memberLeft:
-        lines.add('$who left');
+        lines.add(l.activityLeft(who));
       default:
         break;
     }
   }
   final ids = {for (final e in valid) e.id};
   if (ids.isEmpty) return null;
-  return GroupNews(s.name, lines, ids);
+  final body = lines.length == 1
+      ? lines.single
+      : l.newsChanges(lines.length, lines.join('; '));
+  return GroupNews(s.name, lines, ids, body);
 }

@@ -4,6 +4,8 @@ import 'dart:ui';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:workmanager/workmanager.dart';
 
+import '../l10n/app_localizations.dart';
+
 import '../storage/group_store.dart';
 import '../storage/settings_store.dart';
 import '../sync/nostr_sync.dart';
@@ -18,11 +20,26 @@ import 'news.dart';
 /// groups using Nostr relays can be checked. Android only for now.
 class BackgroundCheck {
   static const _task = 'tabkin-news-check';
-  static const _channel = AndroidNotificationDetails(
-    'news',
-    'New bills',
-    channelDescription: 'Bills and members added by others',
-  );
+  static AndroidNotificationDetails _channel(AppLocalizations l) =>
+      AndroidNotificationDetails(
+        'news',
+        l.newsChannelName,
+        channelDescription: l.newsChannelDescription,
+      );
+
+  /// The strings for the language chosen in Settings, else the phone's
+  /// language if Tabkin has it, else English. Runs without a widget tree.
+  static Future<AppLocalizations> localizations(SettingsStore settings) async {
+    var code = await settings.language();
+    if (code == null) {
+      final system = PlatformDispatcher.instance.locale.languageCode;
+      code =
+          AppLocalizations.supportedLocales.any((l) => l.languageCode == system)
+          ? system
+          : 'en';
+    }
+    return lookupAppLocalizations(Locale(code));
+  }
 
   static bool get supported => Platform.isAndroid;
 
@@ -77,10 +94,13 @@ class BackgroundCheck {
   }) async {
     final settingsStore = settings ?? SettingsStore();
     if (!await settingsStore.notificationsEnabled()) return;
+    final l = await localizations(settingsStore);
     final me = await settingsStore.me() ?? '';
     final notified = await settingsStore.notifiedIds();
     final relaySync = nostr ?? NostrSync();
-    final show = notify ?? _show;
+    final show =
+        notify ??
+        (int id, String title, String body) => _show(id, title, body, l);
     final newIds = <String>[];
     for (final g in await (groups ?? GroupStore()).loadAll()) {
       // A group moved from an old phone has no history here yet: every
@@ -90,7 +110,7 @@ class BackgroundCheck {
       if (relays.isEmpty) continue;
       try {
         final remote = await relaySync.fetch(g, relays);
-        final news = await newsFor(g, remote, me, notified);
+        final news = await newsFor(g, remote, me, notified, l);
         if (news == null) continue;
         newIds.addAll(news.eventIds);
         if (news.lines.isNotEmpty) {
@@ -110,13 +130,18 @@ class BackgroundCheck {
     }
   }
 
-  static Future<void> _show(int id, String title, String body) async {
+  static Future<void> _show(
+    int id,
+    String title,
+    String body,
+    AppLocalizations l,
+  ) async {
     await _initNotifications();
     await _notifications.show(
       id: id,
       title: title,
       body: body,
-      notificationDetails: const NotificationDetails(android: _channel),
+      notificationDetails: NotificationDetails(android: _channel(l)),
     );
   }
 }

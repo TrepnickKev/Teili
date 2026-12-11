@@ -1,0 +1,1445 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_de.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get commonSave;
+
+  /// No description provided for @commonContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get commonContinue;
+
+  /// No description provided for @commonCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get commonCreate;
+
+  /// No description provided for @commonDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get commonDelete;
+
+  /// No description provided for @commonPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get commonPaste;
+
+  /// No description provided for @commonScanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR'**
+  String get commonScanQr;
+
+  /// No description provided for @commonCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get commonCopied;
+
+  /// No description provided for @commonNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get commonNo;
+
+  /// No description provided for @commonShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get commonShow;
+
+  /// No description provided for @commonHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get commonHide;
+
+  /// No description provided for @commonSomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone'**
+  String get commonSomeone;
+
+  /// intl DateFormat pattern for a day this year, e.g. Mon, 7 Dec
+  ///
+  /// In en, this message translates to:
+  /// **'EEE, d MMM'**
+  String get datePatternWeekdayDayMonth;
+
+  /// intl DateFormat pattern, e.g. Thu, 10 Dec 2026
+  ///
+  /// In en, this message translates to:
+  /// **'EEE, d MMM y'**
+  String get datePatternWeekdayDayMonthYear;
+
+  /// intl DateFormat pattern, e.g. 28 Nov
+  ///
+  /// In en, this message translates to:
+  /// **'d MMM'**
+  String get datePatternDayMonth;
+
+  /// intl DateFormat pattern, e.g. 10 Dec 2026
+  ///
+  /// In en, this message translates to:
+  /// **'d MMM y'**
+  String get datePatternDayMonthYear;
+
+  /// intl DateFormat pattern for the first day of a range within one month, e.g. the 7 in 7 – 10 Dec 2026
+  ///
+  /// In en, this message translates to:
+  /// **'d'**
+  String get datePatternDay;
+
+  /// No description provided for @dateToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dateToday;
+
+  /// No description provided for @dateYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get dateYesterday;
+
+  /// No description provided for @dateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} – {last}'**
+  String dateRange(String first, String last);
+
+  /// No description provided for @dateWithTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {time}'**
+  String dateWithTime(String day, String time);
+
+  /// No description provided for @welcomeAnotherAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Another avatar'**
+  String get welcomeAnotherAvatar;
+
+  /// No description provided for @welcomeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This is you. Your avatar comes from a key created on this phone. There is no account and no server. Roll until you like it: it stays fixed once you create or join a group, also when you move to a new phone later.'**
+  String get welcomeIntro;
+
+  /// No description provided for @welcomeNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, as friends see it'**
+  String get welcomeNameLabel;
+
+  /// No description provided for @restoreFromOldPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from old phone'**
+  String get restoreFromOldPhone;
+
+  /// No description provided for @homeJoinGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a group'**
+  String get homeJoinGroup;
+
+  /// No description provided for @homeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get homeSettings;
+
+  /// No description provided for @homeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No groups yet.\nCreate one, or join with an invite from a friend.\n\nGroups are stored only on their members\' phones.'**
+  String get homeEmpty;
+
+  /// No description provided for @groupJoining.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining…'**
+  String get groupJoining;
+
+  /// No description provided for @homeWaitingForSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the first sync with a member'**
+  String get homeWaitingForSync;
+
+  /// No description provided for @memberCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String memberCount(int count);
+
+  /// No description provided for @billCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bill} other{{count} bills}}'**
+  String billCount(int count);
+
+  /// No description provided for @homeNewGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get homeNewGroup;
+
+  /// No description provided for @homeGroupNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (e.g. Lisbon trip, Flat)'**
+  String get homeGroupNameLabel;
+
+  /// No description provided for @homeCurrencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get homeCurrencyLabel;
+
+  /// No description provided for @homeScanInviteQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan invite QR code'**
+  String get homeScanInviteQr;
+
+  /// No description provided for @homePasteInviteLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste invite link'**
+  String get homePasteInviteLink;
+
+  /// No description provided for @homeScanInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan invite'**
+  String get homeScanInvite;
+
+  /// No description provided for @homeNotAnInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a Tabkin invite'**
+  String get homeNotAnInvite;
+
+  /// No description provided for @homeJoinedWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined. The bills arrive at the next sync with a member.'**
+  String get homeJoinedWaiting;
+
+  /// No description provided for @homeJoinedSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Joined and synced 1 entry.} other{Joined and synced {count} entries.}}'**
+  String homeJoinedSynced(int count);
+
+  /// No description provided for @homeYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get homeYourName;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsNotificationsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabkin may not show notifications. You can allow them in the Android settings.'**
+  String get settingsNotificationsDenied;
+
+  /// No description provided for @settingsNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsNotifications;
+
+  /// No description provided for @settingsNotificationsInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells you about new bills and members while Tabkin is closed. Tabkin checks the Nostr relays about every 15 minutes, and Android may wait longer to save battery. Groups set to WLAN Only are not checked.'**
+  String get settingsNotificationsInfo;
+
+  /// No description provided for @settingsNotificationsAndroidOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only available on Android for now.'**
+  String get settingsNotificationsAndroidOnly;
+
+  /// No description provided for @settingsLightningAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightning address'**
+  String get settingsLightningAddress;
+
+  /// No description provided for @settingsLightningAddressEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Lets others pay you back with Lightning'**
+  String get settingsLightningAddressEmpty;
+
+  /// No description provided for @settingsIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Your identity'**
+  String get settingsIdentity;
+
+  /// No description provided for @settingsIdentityInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move your avatar and groups to a new phone'**
+  String get settingsIdentityInfo;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsLanguageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get settingsLanguageSystem;
+
+  /// No description provided for @aboutAddressCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Address copied'**
+  String get aboutAddressCopied;
+
+  /// No description provided for @aboutNoWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'No Lightning wallet found. Address copied.'**
+  String get aboutNoWallet;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @aboutLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'Licensed under the GNU GPL v3'**
+  String get aboutLicense;
+
+  /// No description provided for @aboutDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabkin splits bills within a group. Each group lives only on its members\' phones and syncs directly between them, or through Nostr relays that only see encrypted data. There is no account and no Tabkin server. Once every member deletes a group, it is gone.'**
+  String get aboutDescription;
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licenses'**
+  String get aboutLicenses;
+
+  /// No description provided for @aboutSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support development'**
+  String get aboutSupport;
+
+  /// No description provided for @aboutSupportText.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabkin is built and maintained in spare time. If it makes splitting bills with friends easier, consider tossing a few sats via Lightning or Bitcoin. Every bit keeps the project alive. Thank you!'**
+  String get aboutSupportText;
+
+  /// No description provided for @aboutDonate.
+  ///
+  /// In en, this message translates to:
+  /// **'Donate via Lightning or Bitcoin'**
+  String get aboutDonate;
+
+  /// No description provided for @aboutCopyAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy address'**
+  String get aboutCopyAddress;
+
+  /// No description provided for @groupSyncNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with a nearby member'**
+  String get groupSyncNearby;
+
+  /// No description provided for @groupInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite someone'**
+  String get groupInvite;
+
+  /// No description provided for @groupSyncMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync mode'**
+  String get groupSyncMode;
+
+  /// No description provided for @groupDeleteFromPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from this phone'**
+  String get groupDeleteFromPhone;
+
+  /// No description provided for @groupTabBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get groupTabBills;
+
+  /// No description provided for @groupTabBalances.
+  ///
+  /// In en, this message translates to:
+  /// **'Balances'**
+  String get groupTabBalances;
+
+  /// No description provided for @groupTabMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get groupTabMembers;
+
+  /// No description provided for @groupNotJoinedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You can see the group after your first sync with a member.\nTap the sync button, then scan or paste their sync code.'**
+  String get groupNotJoinedYet;
+
+  /// No description provided for @groupAddBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bill'**
+  String get groupAddBill;
+
+  /// No description provided for @groupInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite to {group}'**
+  String groupInviteTitle(String group);
+
+  /// No description provided for @groupInviteExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the new member scan this in Tabkin, or copy the link and send it to them to paste. Anyone with this code can join, so only share it with people you invite.\n\nOn the same Wi-Fi, their phone fetches all bills right away.'**
+  String get groupInviteExplanation;
+
+  /// No description provided for @groupShowSyncCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my sync code'**
+  String get groupShowSyncCode;
+
+  /// No description provided for @groupScanSyncCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a member\'s sync code'**
+  String get groupScanSyncCode;
+
+  /// No description provided for @groupPasteSyncLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a member\'s sync link'**
+  String get groupPasteSyncLink;
+
+  /// No description provided for @groupSyncViaRelays.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync via Nostr relays'**
+  String get groupSyncViaRelays;
+
+  /// No description provided for @groupRelaySyncOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay sync is off for this group (WLAN Only)'**
+  String get groupRelaySyncOff;
+
+  /// No description provided for @groupSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced: sent {sent}, received {received}'**
+  String groupSynced(int sent, int received);
+
+  /// No description provided for @groupRelaySyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay sync failed: {error}'**
+  String groupRelaySyncFailed(String error);
+
+  /// No description provided for @groupConnectWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to Wi-Fi to sync nearby'**
+  String get groupConnectWifi;
+
+  /// No description provided for @groupSyncCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync code'**
+  String get groupSyncCodeTitle;
+
+  /// No description provided for @groupSyncCodeExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Another member on the same Wi-Fi scans this to exchange all new bills both ways.'**
+  String get groupSyncCodeExplanation;
+
+  /// No description provided for @groupPasteSyncLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste sync link'**
+  String get groupPasteSyncLinkTitle;
+
+  /// No description provided for @groupScanSyncCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan sync code'**
+  String get groupScanSyncCodeTitle;
+
+  /// No description provided for @groupCodeNotForGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is not for this group'**
+  String get groupCodeNotForGroup;
+
+  /// No description provided for @groupSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed: {error}'**
+  String groupSyncFailed(String error);
+
+  /// No description provided for @syncModeNostr.
+  ///
+  /// In en, this message translates to:
+  /// **'Nostr Relay'**
+  String get syncModeNostr;
+
+  /// No description provided for @syncModeWlan.
+  ///
+  /// In en, this message translates to:
+  /// **'WLAN Only'**
+  String get syncModeWlan;
+
+  /// No description provided for @syncModeNostrInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Members stay up to date wherever they are. Public Nostr relays pass the changes on. They only store encrypted entries that expire after 90 days, and they cannot read them.'**
+  String get syncModeNostrInfo;
+
+  /// No description provided for @syncModeWlanInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing leaves your Wi-Fi, but phones only sync when two members have Tabkin open on the same network at the same time. Bills added on the go show up later, new members see nothing until they meet someone from the group, and there are no notifications while the app is closed.'**
+  String get syncModeWlanInfo;
+
+  /// No description provided for @syncModeForEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'This changes the setting for every member of the group.'**
+  String get syncModeForEveryone;
+
+  /// No description provided for @groupDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from this phone?'**
+  String get groupDeleteTitle;
+
+  /// No description provided for @groupDeleteText.
+  ///
+  /// In en, this message translates to:
+  /// **'The group and all its bills are removed from this phone. Other members keep their copies. Once everyone deletes it, it is gone.'**
+  String get groupDeleteText;
+
+  /// No description provided for @billsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No bills yet. Tap + to add one.'**
+  String get billsEmpty;
+
+  /// No description provided for @billsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{bills} · {range}'**
+  String billsSummary(String bills, String range);
+
+  /// No description provided for @billSettlement.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} paid {to}'**
+  String billSettlement(String from, String to);
+
+  /// No description provided for @billPaidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by {name}'**
+  String billPaidBy(String name);
+
+  /// No description provided for @billSplitWays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{split 1 way} other{split {count} ways}}'**
+  String billSplitWays(int count);
+
+  /// No description provided for @billSplitByPercentage.
+  ///
+  /// In en, this message translates to:
+  /// **'split by percentage'**
+  String get billSplitByPercentage;
+
+  /// No description provided for @billLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{paidBy} · {split}'**
+  String billLine(String paidBy, String split);
+
+  /// No description provided for @billSettledWithLightning.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled up with Lightning'**
+  String get billSettledWithLightning;
+
+  /// No description provided for @billDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\"?'**
+  String billDeleteTitle(String title);
+
+  /// No description provided for @balancesAllSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'All settled up'**
+  String get balancesAllSettled;
+
+  /// No description provided for @balancesToSettle.
+  ///
+  /// In en, this message translates to:
+  /// **'To settle up'**
+  String get balancesToSettle;
+
+  /// No description provided for @balancesPays.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} pays {to}'**
+  String balancesPays(String from, String to);
+
+  /// No description provided for @balancesPayWithLightning.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with Lightning'**
+  String get balancesPayWithLightning;
+
+  /// No description provided for @membersYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String membersYou(String name);
+
+  /// No description provided for @membersLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get membersLeft;
+
+  /// No description provided for @membersAddToEarlierBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to earlier bills'**
+  String get membersAddToEarlierBills;
+
+  /// No description provided for @expenseEnterDescriptionAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a description and an amount'**
+  String get expenseEnterDescriptionAmount;
+
+  /// No description provided for @expenseEnterPercentages.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a percentage above 0 for everyone in the bill'**
+  String get expenseEnterPercentages;
+
+  /// No description provided for @expensePercentagesWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The percentages add up to {total} %. They need to add up to 100 %.'**
+  String expensePercentagesWrong(String total);
+
+  /// No description provided for @expenseHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get expenseHistory;
+
+  /// No description provided for @expenseAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bill'**
+  String get expenseAddTitle;
+
+  /// No description provided for @expenseEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit bill'**
+  String get expenseEditTitle;
+
+  /// No description provided for @expenseDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get expenseDescription;
+
+  /// No description provided for @expenseAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get expenseAmount;
+
+  /// No description provided for @expenseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of the bill'**
+  String get expenseDate;
+
+  /// No description provided for @expensePaidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get expensePaidBy;
+
+  /// No description provided for @expenseSplitEqually.
+  ///
+  /// In en, this message translates to:
+  /// **'Split equally'**
+  String get expenseSplitEqually;
+
+  /// No description provided for @expenseByPercentage.
+  ///
+  /// In en, this message translates to:
+  /// **'By percentage'**
+  String get expenseByPercentage;
+
+  /// No description provided for @expensePercentTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {total} % of 100 %'**
+  String expensePercentTotal(String total);
+
+  /// No description provided for @identityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your identity'**
+  String get identityTitle;
+
+  /// No description provided for @identityIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your avatar and member id come from a key that exists only on this phone. To keep them on a new phone, move them with a code, optionally protected by a passphrase. Your groups come along too.'**
+  String get identityIntro;
+
+  /// No description provided for @identityMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to a new phone'**
+  String get identityMove;
+
+  /// No description provided for @identityMoveInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a code to scan on the new phone'**
+  String get identityMoveInfo;
+
+  /// No description provided for @identityRestoreInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue as the member you were on your old phone'**
+  String get identityRestoreInfo;
+
+  /// No description provided for @identityRestoreNotPossible.
+  ///
+  /// In en, this message translates to:
+  /// **'Only possible before this phone has any group'**
+  String get identityRestoreNotPossible;
+
+  /// No description provided for @identityAnotherAvatarInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Rolls a new key. Possible until you create or join a group.'**
+  String get identityAnotherAvatarInfo;
+
+  /// No description provided for @identityRerollNotPossible.
+  ///
+  /// In en, this message translates to:
+  /// **'Not possible any more: you are in a group'**
+  String get identityRerollNotPossible;
+
+  /// No description provided for @identityPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get identityPreparing;
+
+  /// No description provided for @identityEncrypting.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypting…'**
+  String get identityEncrypting;
+
+  /// No description provided for @identityDecrypting.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrypting…'**
+  String get identityDecrypting;
+
+  /// No description provided for @identityWarningSealed.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with this code and your passphrase can act as you in all your groups. After moving, stop using Tabkin on this phone and delete the app: the same identity on two phones at once causes conflicts.'**
+  String get identityWarningSealed;
+
+  /// No description provided for @identityWarningOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has no passphrase: anyone who sees it can act as you in all your groups. Only show it to your new phone. Do not send it through a chat and do not take a screenshot of it. After moving, stop using Tabkin on this phone and delete the app: the same identity on two phones at once causes conflicts.'**
+  String get identityWarningOpen;
+
+  /// No description provided for @identityCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get identityCopyCode;
+
+  /// No description provided for @identityMoveGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{your group} other{your {count} groups}}'**
+  String identityMoveGroups(int count);
+
+  /// No description provided for @identityMoveExplanationOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'On the new phone, install Tabkin, tap \"Restore from old phone\" and scan this code or paste it. Your avatar, your name and {groups} come along. The bills arrive from the other members and the relays.'**
+  String identityMoveExplanationOpen(String groups);
+
+  /// No description provided for @identityMoveExplanationSealed.
+  ///
+  /// In en, this message translates to:
+  /// **'On the new phone, install Tabkin, tap \"Restore from old phone\" and scan this code or paste it, then enter your passphrase. Your avatar, your name and {groups} come along. The bills arrive from the other members and the relays.'**
+  String identityMoveExplanationSealed(String groups);
+
+  /// No description provided for @identityScanFromOldPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan code from old phone'**
+  String get identityScanFromOldPhone;
+
+  /// No description provided for @identityPasteCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste code'**
+  String get identityPasteCode;
+
+  /// No description provided for @identityPasteFromOldPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste code from old phone'**
+  String get identityPasteFromOldPhone;
+
+  /// No description provided for @identityScanCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan code'**
+  String get identityScanCode;
+
+  /// No description provided for @identityNotMoveCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a Tabkin move code'**
+  String get identityNotMoveCode;
+
+  /// No description provided for @identityCodeDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is incomplete or damaged'**
+  String get identityCodeDamaged;
+
+  /// No description provided for @identityWrongPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong passphrase, or the code is incomplete'**
+  String get identityWrongPassphrase;
+
+  /// No description provided for @identityWelcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get identityWelcomeBack;
+
+  /// No description provided for @identityWelcomeBackGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back. Your groups fill in at the next sync.'**
+  String get identityWelcomeBackGroups;
+
+  /// No description provided for @passphraseMinLength.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {count} characters'**
+  String passphraseMinLength(int count);
+
+  /// No description provided for @passphraseMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two entries differ'**
+  String get passphraseMismatch;
+
+  /// No description provided for @passphraseOptionalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase (optional)'**
+  String get passphraseOptionalTitle;
+
+  /// No description provided for @passphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase'**
+  String get passphrase;
+
+  /// No description provided for @passphraseInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'If you set one, you need it on the new phone. Without one, anyone who sees the code can act as you.'**
+  String get passphraseInfo;
+
+  /// No description provided for @passphraseAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Same passphrase again'**
+  String get passphraseAgain;
+
+  /// No description provided for @passphraseNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Without passphrase'**
+  String get passphraseNone;
+
+  /// No description provided for @earlierNewMember.
+  ///
+  /// In en, this message translates to:
+  /// **'The new member'**
+  String get earlierNewMember;
+
+  /// No description provided for @earlierJoinedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} joined. Share earlier bills?'**
+  String earlierJoinedTitle(String name);
+
+  /// No description provided for @earlierAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} to earlier bills?'**
+  String earlierAddTitle(String name);
+
+  /// No description provided for @earlierText.
+  ///
+  /// In en, this message translates to:
+  /// **'These bills were added before {name} joined. Ticked bills are split again to include them.'**
+  String earlierText(String name);
+
+  /// No description provided for @earlierBillLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · {split}'**
+  String earlierBillLine(String amount, String split);
+
+  /// No description provided for @earlierKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as is'**
+  String get earlierKeep;
+
+  /// No description provided for @earlierInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Include in {count}'**
+  String earlierInclude(int count);
+
+  /// No description provided for @pasteNotValidLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid link'**
+  String get pasteNotValidLink;
+
+  /// No description provided for @scanCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable: {error}'**
+  String scanCameraUnavailable(String error);
+
+  /// No description provided for @qrCopyAsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as link'**
+  String get qrCopyAsLink;
+
+  /// No description provided for @qrTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long for a QR code. Use \"{label}\" below instead.'**
+  String qrTooLong(String label);
+
+  /// No description provided for @lightningRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightning address removed'**
+  String get lightningRemoved;
+
+  /// No description provided for @lightningGroupsNowShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your groups now show {address}'**
+  String lightningGroupsNowShow(String address);
+
+  /// No description provided for @lightningIsLnurl.
+  ///
+  /// In en, this message translates to:
+  /// **'That is an LNURL. Tabkin needs a Lightning address that looks like name@domain.'**
+  String get lightningIsLnurl;
+
+  /// No description provided for @lightningNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No Lightning address found in it'**
+  String get lightningNotFound;
+
+  /// No description provided for @lightningScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Lightning address'**
+  String get lightningScanTitle;
+
+  /// No description provided for @lightningDialogText.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Members who owe you money can then pay you back with any Lightning wallet. Leave empty to remove it.'**
+  String get lightningDialogText;
+
+  /// No description provided for @lightningFormatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like name@domain'**
+  String get lightningFormatHint;
+
+  /// No description provided for @lightningAskingInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Asking for an invoice…'**
+  String get lightningAskingInvoice;
+
+  /// No description provided for @lightningPayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {name} {amount}'**
+  String lightningPayTitle(String name, String amount);
+
+  /// No description provided for @lightningPayEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'About {sats} sats at the current rate. That is an estimate: the exchange rate moves, so it can differ slightly from {amount}.\n\nYour wallet opens with the invoice for {address}.'**
+  String lightningPayEstimate(String sats, String amount, String address);
+
+  /// No description provided for @lightningPayNoInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabkin could not get an invoice with the amount. Your wallet opens with {address}: enter the amount there, {amount} in sats.'**
+  String lightningPayNoInvoice(String address, String amount);
+
+  /// No description provided for @lightningOpenWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Open wallet'**
+  String get lightningOpenWallet;
+
+  /// No description provided for @lightningInvoiceCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'No Lightning wallet was found, so the invoice was copied. Paste it into a wallet to pay.'**
+  String get lightningInvoiceCopied;
+
+  /// No description provided for @lightningAddressCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'No Lightning wallet was found, so the address was copied. Pay {amount} to it from a wallet.'**
+  String lightningAddressCopied(String amount);
+
+  /// No description provided for @lightningDidPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Did the payment go through?'**
+  String get lightningDidPay;
+
+  /// No description provided for @lightningDidPayText.
+  ///
+  /// In en, this message translates to:
+  /// **'If yes, Tabkin records that you paid {name} {amount}, and the balances update for everyone in the group.'**
+  String lightningDidPayText(String name, String amount);
+
+  /// No description provided for @lightningYesPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, paid'**
+  String get lightningYesPaid;
+
+  /// No description provided for @lightningRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded: you paid {name} {amount}'**
+  String lightningRecorded(String name, String amount);
+
+  /// No description provided for @activityCreatedGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} created the group'**
+  String activityCreatedGroup(String who);
+
+  /// No description provided for @activityRenamedGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} renamed the group'**
+  String activityRenamedGroup(String who);
+
+  /// No description provided for @activityJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} joined'**
+  String activityJoined(String who);
+
+  /// No description provided for @activityJoinedInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} joined, invited by {inviter}'**
+  String activityJoinedInvited(String who, String inviter);
+
+  /// No description provided for @activityChangedName.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} changed their name'**
+  String activityChangedName(String who);
+
+  /// No description provided for @activityRemovedLightning.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} removed their Lightning address'**
+  String activityRemovedLightning(String who);
+
+  /// No description provided for @activitySetLightning.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} set their Lightning address to {address}'**
+  String activitySetLightning(String who, String address);
+
+  /// No description provided for @activityLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} left'**
+  String activityLeft(String who);
+
+  /// No description provided for @activitySyncWlan.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} set sync to WLAN Only'**
+  String activitySyncWlan(String who);
+
+  /// No description provided for @activitySyncNostr.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} set sync to Nostr Relay'**
+  String activitySyncNostr(String who);
+
+  /// No description provided for @activityPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} paid {to} {amount}'**
+  String activityPaid(String from, String to, String amount);
+
+  /// No description provided for @activityAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} added {title} ({amount})'**
+  String activityAdded(String who, String title, String amount);
+
+  /// No description provided for @activityDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} deleted {title} ({amount})'**
+  String activityDeleted(String who, String title, String amount);
+
+  /// No description provided for @activityEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} edited {title}'**
+  String activityEdited(String who, String title);
+
+  /// No description provided for @activityEditedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} edited {title}: {changes}'**
+  String activityEditedChanges(String who, String title, String changes);
+
+  /// No description provided for @changeRenamedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'renamed from {title}'**
+  String changeRenamedFrom(String title);
+
+  /// No description provided for @changeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'amount {from} to {to}'**
+  String changeAmount(String from, String to);
+
+  /// No description provided for @changePaidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'paid by {name}'**
+  String changePaidBy(String name);
+
+  /// No description provided for @changeAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'added {names}'**
+  String changeAdded(String names);
+
+  /// No description provided for @changeRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'removed {names}'**
+  String changeRemoved(String names);
+
+  /// No description provided for @changeSplitEqually.
+  ///
+  /// In en, this message translates to:
+  /// **'split equally'**
+  String get changeSplitEqually;
+
+  /// No description provided for @changeSplitByPercentage.
+  ///
+  /// In en, this message translates to:
+  /// **'split by percentage'**
+  String get changeSplitByPercentage;
+
+  /// No description provided for @changeNewPercentages.
+  ///
+  /// In en, this message translates to:
+  /// **'new percentages'**
+  String get changeNewPercentages;
+
+  /// No description provided for @changeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'date {day}'**
+  String changeDate(String day);
+
+  /// No description provided for @newsChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'New bills'**
+  String get newsChannelName;
+
+  /// No description provided for @newsChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills and members added by others'**
+  String get newsChannelDescription;
+
+  /// No description provided for @newsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} added {title}'**
+  String newsAdded(String who, String title);
+
+  /// No description provided for @newsAddedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} added {title} ({amount})'**
+  String newsAddedAmount(String who, String title, String amount);
+
+  /// No description provided for @newsABill.
+  ///
+  /// In en, this message translates to:
+  /// **'a bill'**
+  String get newsABill;
+
+  /// No description provided for @newsChangedBill.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} changed a bill'**
+  String newsChangedBill(String who);
+
+  /// No description provided for @newsDeletedBill.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} deleted a bill'**
+  String newsDeletedBill(String who);
+
+  /// No description provided for @newsChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} changes: {lines}}}'**
+  String newsChanges(int count, String lines);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['de', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'de':
+      return AppLocalizationsDe();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

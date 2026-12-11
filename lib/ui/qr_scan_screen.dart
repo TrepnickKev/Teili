@@ -1,6 +1,8 @@
 import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
+
 /// Full-screen QR scanner (same zxing scanner as EmberSpark). Pops with the
 /// scanned text, or null.
 class QrScanScreen extends StatefulWidget {
@@ -41,8 +43,11 @@ class _QrScanScreenState extends State<QrScanScreen> {
       onDetect: _onDetect,
       placeholderBuilder: (_) =>
           const Center(child: CircularProgressIndicator()),
-      errorBuilder: (_, error) =>
-          Center(child: Text('Camera unavailable: $error')),
+      errorBuilder: (context, error) => Center(
+        child: Text(
+          AppLocalizations.of(context)!.scanCameraUnavailable('$error'),
+        ),
+      ),
     ),
   );
 }

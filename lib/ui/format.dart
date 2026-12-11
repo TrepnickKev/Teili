@@ -1,10 +1,17 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
 
-/// Formats minor units as e.g. "12.50 EUR".
-String formatMoney(int minor, String currency) {
+import '../l10n/app_localizations.dart';
+
+/// Formats minor units as e.g. "12.50 EUR", or "12,50 EUR" in German. The
+/// currency code stays after the number in every language, so all
+/// currencies look the same.
+String formatMoney(int minor, String currency, AppLocalizations l) {
   final sign = minor < 0 ? '-' : '';
   final abs = minor.abs();
-  return '$sign${abs ~/ 100}.${(abs % 100).toString().padLeft(2, '0')} $currency';
+  final point = NumberFormat.decimalPattern(l.localeName).symbols.DECIMAL_SEP;
+  return '$sign${abs ~/ 100}$point${(abs % 100).toString().padLeft(2, '0')} '
+      '$currency';
 }
 
 /// Parses "12", "12.5", "12,50" into minor units. Null when invalid.
@@ -28,24 +35,8 @@ String formatPercent(int hundredths) {
 /// invalid.
 int? parsePercent(String text) => parseMoney(text);
 
-const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const _months = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
 /// "Today", "Yesterday", "Mon, 7 Dec" this year, "Mon, 7 Dec 2025" before.
-String formatDay(DateTime day, {DateTime? now}) {
+String formatDay(DateTime day, AppLocalizations l, {DateTime? now}) {
   final today = DateUtils.dateOnly(now ?? DateTime.now());
   final d = DateUtils.dateOnly(day);
   // Count calendar days in UTC: a local day with a daylight saving switch
@@ -55,10 +46,15 @@ String formatDay(DateTime day, {DateTime? now}) {
     today.month,
     today.day,
   ).difference(DateTime.utc(d.year, d.month, d.day)).inDays;
-  if (diff == 0) return 'Today';
-  if (diff == 1) return 'Yesterday';
-  final base = '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';
-  return d.year == today.year ? base : '$base ${d.year}';
+  if (diff == 0) return l.dateToday;
+  if (diff == 1) return l.dateYesterday;
+  return _format(
+    d.year == today.year
+        ? l.datePatternWeekdayDayMonth
+        : l.datePatternWeekdayDayMonthYear,
+    d,
+    l,
+  );
 }
 
 /// "16:05".
@@ -67,19 +63,22 @@ String formatTime(DateTime t) =>
     '${t.minute.toString().padLeft(2, '0')}';
 
 /// "Thu, 10 Dec 2026".
-String formatDate(DateTime d) =>
-    '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]} ${d.year}';
+String formatDate(DateTime d, AppLocalizations l) =>
+    _format(l.datePatternWeekdayDayMonthYear, d, l);
 
 /// The span of a group's bills: "10 Dec 2026", "7 – 10 Dec 2026",
 /// "28 Nov – 10 Dec 2026" or "28 Dec 2025 – 3 Jan 2026".
-String formatDateRange(DateTime first, DateTime last) {
-  String dm(DateTime d) => '${d.day} ${_months[d.month - 1]}';
-  if (DateUtils.isSameDay(first, last)) return '${dm(last)} ${last.year}';
+String formatDateRange(DateTime first, DateTime last, AppLocalizations l) {
+  final full = _format(l.datePatternDayMonthYear, last, l);
+  if (DateUtils.isSameDay(first, last)) return full;
   if (first.year != last.year) {
-    return '${dm(first)} ${first.year} – ${dm(last)} ${last.year}';
+    return l.dateRange(_format(l.datePatternDayMonthYear, first, l), full);
   }
   if (first.month == last.month) {
-    return '${first.day} – ${dm(last)} ${last.year}';
+    return l.dateRange(_format(l.datePatternDay, first, l), full);
   }
-  return '${dm(first)} – ${dm(last)} ${last.year}';
+  return l.dateRange(_format(l.datePatternDayMonth, first, l), full);
 }
+
+String _format(String pattern, DateTime d, AppLocalizations l) =>
+    DateFormat(pattern, l.localeName).format(d);

@@ -5,11 +5,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.2.6"
-      resolved-ref: a94c5ec191ae1161fd6c42cdc6f22a1a95ae38b6
+      ref: "v0.2.7"
+      resolved-ref: fd087bec7854c0248b4856d555c39cbdbf3c0b49
       url: "https://github.com/TrepnickKev/Animal-Avatar-Generator.git"
     source: git
-    version: "0.2.6"
+    version: "0.2.7"
   archive:
     dependency: transitive
     description:

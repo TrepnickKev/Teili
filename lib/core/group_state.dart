@@ -193,6 +193,11 @@ class GroupState {
 
   List<Transfer> get suggestedTransfers => settleUp(balances);
 
+  /// Everyone is even and there was something to settle: at least one
+  /// bill, so a new, empty group does not count.
+  bool get settledUp =>
+      expenses.isNotEmpty && balances.values.every((v) => v == 0);
+
   static GroupState fold(String groupId, Iterable<GroupEvent> events) {
     final s = GroupState._(groupId);
     final sorted = events.where((e) => e.groupId == groupId).toList()

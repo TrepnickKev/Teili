@@ -865,4 +865,49 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get paymentTitle => 'Record payment';
+
+  @override
+  String get paymentEditTitle => 'Edit payment';
+
+  @override
+  String get paymentFrom => 'Paid by';
+
+  @override
+  String get paymentTo => 'Paid to';
+
+  @override
+  String get paymentDate => 'Date of the payment';
+
+  @override
+  String get paymentEnterAmount => 'Enter an amount';
+
+  @override
+  String get paymentSameMember => 'Choose two different members';
+
+  @override
+  String paymentRestOpen(String amount) {
+    return '$amount stays open';
+  }
+
+  @override
+  String get balancesPay => 'Pay';
+
+  @override
+  String get billSettledUp => 'Settled up';
+
+  @override
+  String billSettlementLine(String from, String to, String title) {
+    return '$from → $to · $title';
+  }
+
+  @override
+  String get homeSettledUp => 'Settled up';
+
+  @override
+  String billSettlementPair(String from, String to) {
+    return '$from → $to';
+  }
 }

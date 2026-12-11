@@ -12,6 +12,7 @@ import 'avatar.dart';
 import 'earlier_bills_dialog.dart';
 import 'format.dart';
 import 'paste_code_dialog.dart';
+import 'payment_screen.dart';
 import 'qr_scan_screen.dart';
 import 'qr_show_screen.dart';
 import 'settle_lightning.dart';
@@ -69,6 +70,11 @@ class GroupScreen extends StatelessWidget {
               PopupMenuButton<String>(
                 onSelected: (v) => switch (v) {
                   'invite' => _invite(context),
+                  'payment' => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => PaymentScreen(app: app, groupId: groupId),
+                    ),
+                  ),
                   'remote' => _remoteSync(context),
                   'delete' => _delete(context),
                   _ => null,
@@ -76,6 +82,11 @@ class GroupScreen extends StatelessWidget {
                 itemBuilder: (_) => [
                   if (joined)
                     PopupMenuItem(value: 'invite', child: Text(l.groupInvite)),
+                  if (joined)
+                    PopupMenuItem(
+                      value: 'payment',
+                      child: Text(l.paymentTitle),
+                    ),
                   if (joined)
                     PopupMenuItem(
                       value: 'remote',
@@ -384,19 +395,30 @@ class _Bills extends StatelessWidget {
 
   Widget _bill(BuildContext context, Expense e, AppLocalizations l) => ListTile(
     contentPadding: const EdgeInsets.only(right: 16),
-    leading: MemberAvatar(e.payer),
-    // Settlements carry an English title; show it in the app's language.
-    title: Text(
-      e.settlement && e.title == settledWithLightningTitle
-          ? l.billSettledWithLightning
-          : e.title,
-    ),
+    leading: e.settlement
+        ? CircleAvatar(
+            backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+            child: Icon(
+              e.title == settledWithLightningTitle
+                  ? Icons.bolt
+                  : Icons.handshake_outlined,
+              color: Theme.of(context).colorScheme.onSecondaryContainer,
+            ),
+          )
+        : MemberAvatar(e.payer),
+    title: Text(e.settlement ? l.billSettledUp : e.title),
     subtitle: Text(
       e.settlement
-          ? l.billSettlement(
-              state.members[e.payer]?.name ?? '?',
-              state.members[e.participants.single]?.name ?? '?',
-            )
+          ? e.title.isEmpty
+                ? l.billSettlementPair(
+                    state.members[e.payer]?.name ?? '?',
+                    state.members[e.participants.single]?.name ?? '?',
+                  )
+                : l.billSettlementLine(
+                    state.members[e.payer]?.name ?? '?',
+                    state.members[e.participants.single]?.name ?? '?',
+                    paymentTitle(e, state, l),
+                  )
           : l.billLine(
               l.billPaidBy(state.members[e.payer]?.name ?? '?'),
               e.percentages == null
@@ -407,8 +429,9 @@ class _Bills extends StatelessWidget {
     trailing: Text(formatMoney(e.amount, state.currency, l)),
     onTap: () => Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            AddExpenseScreen(app: app, groupId: groupId, existing: e),
+        builder: (_) => e.settlement
+            ? PaymentScreen(app: app, groupId: groupId, existing: e)
+            : AddExpenseScreen(app: app, groupId: groupId, existing: e),
       ),
     ),
     onLongPress: () async {
@@ -567,25 +590,41 @@ class _Balances extends StatelessWidget {
             title: Text(l.balancesPays(name(t.from), name(t.to))),
             trailing: Text(formatMoney(t.amount, state.currency, l)),
           ),
-          if (t.from == app.me.publicKeyHex &&
-              state.members[t.to]?.lightningAddress != null)
-            Padding(
-              padding: const EdgeInsets.only(left: 56, bottom: 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  icon: const Icon(Icons.bolt, color: Color(0xFFF7931A)),
-                  label: Text(l.balancesPayWithLightning),
-                  onPressed: () => payWithLightning(
-                    context,
-                    app,
-                    app.group(groupId)!,
-                    t: t,
-                    target: state.members[t.to]!.lightningAddress!,
+          Padding(
+            padding: const EdgeInsets.only(left: 56, right: 16, bottom: 8),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.handshake_outlined),
+                  label: Text(l.balancesPay),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => PaymentScreen(
+                        app: app,
+                        groupId: groupId,
+                        transfer: t,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                if (t.from == app.me.publicKeyHex &&
+                    state.members[t.to]?.lightningAddress != null)
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.bolt, color: Color(0xFFF7931A)),
+                    label: Text(l.balancesPayWithLightning),
+                    onPressed: () => payWithLightning(
+                      context,
+                      app,
+                      app.group(groupId)!,
+                      t: t,
+                      target: state.members[t.to]!.lightningAddress!,
+                    ),
+                  ),
+              ],
             ),
+          ),
         ],
       ],
     );

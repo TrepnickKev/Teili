@@ -771,5 +771,21 @@
         "type": "String"
       }
     }
-  }
+  },
+  "paymentTitle": "Record payment",
+  "paymentEditTitle": "Edit payment",
+  "paymentFrom": "Paid by",
+  "paymentTo": "Paid to",
+  "paymentDate": "Date of the payment",
+  "paymentEnterAmount": "Enter an amount",
+  "paymentSameMember": "Choose two different members",
+  "paymentRestOpen": "{amount} stays open",
+  "@paymentRestOpen": {"placeholders": {"amount": {"type": "String"}}},
+  "balancesPay": "Pay",
+  "billSettledUp": "Settled up",
+  "billSettlementLine": "{from} → {to} · {title}",
+  "@billSettlementLine": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}, "title": {"type": "String"}}},
+  "homeSettledUp": "Settled up",
+  "billSettlementPair": "{from} → {to}",
+  "@billSettlementPair": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}}
 }

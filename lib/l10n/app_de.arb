@@ -233,5 +233,18 @@
   "newsABill": "eine Rechnung",
   "newsChangedBill": "{who} hat eine Rechnung geändert",
   "newsDeletedBill": "{who} hat eine Rechnung gelöscht",
-  "newsChanges": "{count, plural, other{{count} Änderungen: {lines}}}"
+  "newsChanges": "{count, plural, other{{count} Änderungen: {lines}}}",
+  "paymentTitle": "Zahlung erfassen",
+  "paymentEditTitle": "Zahlung bearbeiten",
+  "paymentFrom": "Bezahlt von",
+  "paymentTo": "Bezahlt an",
+  "paymentDate": "Datum der Zahlung",
+  "paymentEnterAmount": "Gib einen Betrag ein",
+  "paymentSameMember": "Wähle zwei verschiedene Mitglieder",
+  "paymentRestOpen": "{amount} bleiben offen",
+  "balancesPay": "Bezahlen",
+  "billSettledUp": "Quitt",
+  "billSettlementLine": "{from} → {to} · {title}",
+  "homeSettledUp": "Quitt",
+  "billSettlementPair": "{from} → {to}"
 }

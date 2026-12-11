@@ -881,4 +881,49 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get paymentTitle => 'Zahlung erfassen';
+
+  @override
+  String get paymentEditTitle => 'Zahlung bearbeiten';
+
+  @override
+  String get paymentFrom => 'Bezahlt von';
+
+  @override
+  String get paymentTo => 'Bezahlt an';
+
+  @override
+  String get paymentDate => 'Datum der Zahlung';
+
+  @override
+  String get paymentEnterAmount => 'Gib einen Betrag ein';
+
+  @override
+  String get paymentSameMember => 'Wähle zwei verschiedene Mitglieder';
+
+  @override
+  String paymentRestOpen(String amount) {
+    return '$amount bleiben offen';
+  }
+
+  @override
+  String get balancesPay => 'Bezahlen';
+
+  @override
+  String get billSettledUp => 'Quitt';
+
+  @override
+  String billSettlementLine(String from, String to, String title) {
+    return '$from → $to · $title';
+  }
+
+  @override
+  String get homeSettledUp => 'Quitt';
+
+  @override
+  String billSettlementPair(String from, String to) {
+    return '$from → $to';
+  }
 }

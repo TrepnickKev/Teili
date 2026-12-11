@@ -64,6 +64,13 @@ class HomeScreen extends StatelessWidget {
                         final range = s.billDateRange;
                         return ListTile(
                           leading: const Icon(Icons.group),
+                          trailing: joined && s.settledUp
+                              ? Chip(
+                                  avatar: const Icon(Icons.check, size: 16),
+                                  label: Text(l.homeSettledUp),
+                                  visualDensity: VisualDensity.compact,
+                                )
+                              : null,
                           title: Text(s.name.isEmpty ? l.groupJoining : s.name),
                           isThreeLine: joined && range != null,
                           subtitle: Text(

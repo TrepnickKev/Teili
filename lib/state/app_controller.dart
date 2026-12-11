@@ -374,6 +374,7 @@ class AppController extends ChangeNotifier {
     required List<String> participants,
     required DateTime date,
     Map<String, int>? percentages,
+    bool settlement = false,
   }) async {
     final id = toHex(SecretKeyData.random(length: 12).bytes);
     await g.append(me, EventType.expenseAdded, {
@@ -384,6 +385,7 @@ class AppController extends ChangeNotifier {
       'participants': participants,
       'percentages': ?percentages,
       'date': date.millisecondsSinceEpoch,
+      if (settlement) 'settlement': true,
     });
     await _commit(g);
     _pushChanges(g);

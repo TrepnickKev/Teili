@@ -214,29 +214,6 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     return percentageShares(amount, percentages);
   }
 
-  /// Who added and changed this bill, and when, oldest first.
-  List<Widget> _history(ThemeData theme, GroupState s, AppLocalizations l) {
-    final entries = s.historyOf(widget.existing!.id);
-    if (entries.isEmpty) return const [];
-    return [
-      const SizedBox(height: 24),
-      Text(l.expenseHistory, style: theme.textTheme.titleSmall),
-      for (final a in entries)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          dense: true,
-          leading: MemberAvatar(a.author, size: 28),
-          title: Text(describeActivity(a, s, l)),
-          subtitle: Text(_when(a.timestamp, l)),
-        ),
-    ];
-  }
-
-  static String _when(int ms, AppLocalizations l) {
-    final t = DateTime.fromMillisecondsSinceEpoch(ms);
-    return l.dateWithTime(formatDay(t, l), formatTime(t));
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -344,9 +321,38 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                 ),
               ),
             ),
-          if (widget.existing != null) ..._history(theme, s, l),
+          if (widget.existing != null)
+            ...billHistory(context, s, widget.existing!.id, l),
         ],
       ),
     );
   }
+}
+
+/// Who added and changed bill [id], and when, oldest first.
+List<Widget> billHistory(
+  BuildContext context,
+  GroupState s,
+  String id,
+  AppLocalizations l,
+) {
+  final entries = s.historyOf(id);
+  if (entries.isEmpty) return const [];
+  String when(int ms) {
+    final t = DateTime.fromMillisecondsSinceEpoch(ms);
+    return l.dateWithTime(formatDay(t, l), formatTime(t));
+  }
+
+  return [
+    const SizedBox(height: 24),
+    Text(l.expenseHistory, style: Theme.of(context).textTheme.titleSmall),
+    for (final a in entries)
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        dense: true,
+        leading: MemberAvatar(a.author, size: 28),
+        title: Text(describeActivity(a, s, l)),
+        subtitle: Text(when(a.timestamp)),
+      ),
+  ];
 }

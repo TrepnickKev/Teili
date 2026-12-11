@@ -1414,6 +1414,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, other{{count} changes: {lines}}}'**
   String newsChanges(int count, String lines);
+
+  /// No description provided for @paymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get paymentTitle;
+
+  /// No description provided for @paymentEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit payment'**
+  String get paymentEditTitle;
+
+  /// No description provided for @paymentFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get paymentFrom;
+
+  /// No description provided for @paymentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to'**
+  String get paymentTo;
+
+  /// No description provided for @paymentDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of the payment'**
+  String get paymentDate;
+
+  /// No description provided for @paymentEnterAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount'**
+  String get paymentEnterAmount;
+
+  /// No description provided for @paymentSameMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose two different members'**
+  String get paymentSameMember;
+
+  /// No description provided for @paymentRestOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} stays open'**
+  String paymentRestOpen(String amount);
+
+  /// No description provided for @balancesPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get balancesPay;
+
+  /// No description provided for @billSettledUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled up'**
+  String get billSettledUp;
+
+  /// No description provided for @billSettlementLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to} · {title}'**
+  String billSettlementLine(String from, String to, String title);
+
+  /// No description provided for @homeSettledUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled up'**
+  String get homeSettledUp;
+
+  /// No description provided for @billSettlementPair.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to}'**
+  String billSettlementPair(String from, String to);
 }
 
 class _AppLocalizationsDelegate

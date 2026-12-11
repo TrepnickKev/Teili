@@ -80,5 +80,9 @@ flutter run
 ## Support
 
 Tabkin is built and maintained in spare time. If it makes splitting bills
-with friends easier, the Lightning donation address is shown inside the app
-at **Settings → About**. Every bit keeps the project alive. Thank you.
+with friends easier, the Lightning and Bitcoin donation addresses are shown
+inside the app at **Settings → About**. Every bit keeps the project alive.
+Thank you.
+
+- Lightning: `LNURL1DP68GURN8GHJ7MRWVF5HGUEWW3EX2URWD93KKTNYV5HKCMN4WFK8QT63FPG4XJ65L3U6W3`
+- Bitcoin: `bc1qcvm7vc3cqt3dazjj9pqvxdg0pxuxf3jtdaf5la`

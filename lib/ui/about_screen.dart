@@ -13,6 +13,16 @@ class AboutScreen extends StatelessWidget {
   static const lnDonation =
       'LNURL1DP68GURN8GHJ7MRWVF5HGUEWW3EX2URWD93KKTNYV5HKCMN4WFK8QT63FPG4XJ65L3U6W3';
 
+  /// On-chain address, the same as EmberSpark's.
+  static const btcDonation = 'bc1qcvm7vc3cqt3dazjj9pqvxdg0pxuxf3jtdaf5la';
+
+  Future<void> _copyBtc(BuildContext context) async {
+    await Clipboard.setData(const ClipboardData(text: btcDonation));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Address copied')));
+  }
+
   Future<void> _copyLn(BuildContext context, {String? message}) async {
     await Clipboard.setData(const ClipboardData(text: lnDonation));
     if (!context.mounted) return;
@@ -117,11 +127,11 @@ class AboutScreen extends StatelessWidget {
           const Text(
             'Tabkin is built and maintained in spare time. If it makes '
             'splitting bills with friends easier, consider tossing a few sats '
-            'via Lightning. Every bit keeps the project alive. Thank you!',
+            'via Lightning or Bitcoin. Every bit keeps the project alive. Thank you!',
           ),
           const SizedBox(height: 16),
           Text(
-            'Donate via Lightning',
+            'Donate via Lightning or Bitcoin',
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 8),
@@ -146,6 +156,28 @@ class AboutScreen extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Icon(
+                Icons.currency_bitcoin,
+                color: _bitcoinOrange,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: SelectableText(
+                  btcDonation,
+                  style: TextStyle(fontFamily: 'monospace', fontSize: 12),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.copy),
+                tooltip: 'Copy address',
+                onPressed: () => _copyBtc(context),
+              ),
+            ],
           ),
         ],
       ),

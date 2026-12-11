@@ -34,6 +34,28 @@ void main() {
     }
   });
 
+  test('pasted or scanned addresses are read like wallets write them', () {
+    String? read(String t) => switch (parseAddressInput(t)) {
+      AddressFound(:final address) => address,
+      _ => null,
+    };
+    expect(read('bob@wallet.example'), 'bob@wallet.example');
+    expect(read('  lightning:Bob@Wallet.Example \n'), 'bob@wallet.example');
+    expect(read('LIGHTNING:bob@wallet.example'), 'bob@wallet.example');
+    expect(read('lightning: bob@wallet.example'), 'bob@wallet.example');
+    expect(
+      parseAddressInput('LNURL1DP68GURN8GHJ7MRWVF5HGUEWW3EX2URWD93KK'),
+      isA<AddressIsLnurl>(),
+    );
+    expect(
+      parseAddressInput('lightning:lnurl1dp68gurn8ghj7'),
+      isA<AddressIsLnurl>(),
+    );
+    expect(parseAddressInput('lnbc10u1p3xyz'), isA<AddressInvalid>());
+    expect(parseAddressInput('https://example.com'), isA<AddressInvalid>());
+    expect(parseAddressInput(''), isA<AddressInvalid>());
+  });
+
   test('sats are rounded up from cents at the price', () {
     // 40.50 EUR at 100,000 EUR per BTC = 40,500 sats exactly.
     expect(satsFor(4050, 100000), 40500);

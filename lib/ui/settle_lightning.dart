@@ -7,6 +7,7 @@ import '../core/lightning.dart';
 import '../core/split.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
+import 'qr_scan_screen.dart';
 
 /// Lets the user set, change or remove their Lightning address.
 Future<void> editLightningAddress(
@@ -42,9 +43,41 @@ class _AddressDialog extends StatefulWidget {
 class _AddressDialogState extends State<_AddressDialog> {
   late final _field = TextEditingController(text: widget.initial);
 
+  /// Shown instead of the format hint after a paste or scan that did not
+  /// bring an address.
+  String? _problem;
+
+  void _take(String? text) {
+    if (text == null || !mounted) return;
+    setState(() {
+      switch (parseAddressInput(text)) {
+        case AddressFound(:final address):
+          _field.text = address;
+          _problem = null;
+        case AddressIsLnurl():
+          _problem =
+              'That is an LNURL. Tabkin needs a Lightning address that '
+              'looks like name@domain.';
+        case AddressInvalid():
+          _problem = 'No Lightning address found in it';
+      }
+    });
+  }
+
+  Future<void> _paste() async =>
+      _take((await Clipboard.getData(Clipboard.kTextPlain))?.text);
+
+  Future<void> _scan() async => _take(
+    await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => const QrScanScreen(title: 'Scan Lightning address'),
+      ),
+    ),
+  );
+
   bool get _valid =>
       _field.text.trim().isEmpty ||
-      normalizeLightningAddress(_field.text) != null;
+      parseAddressInput(_field.text) is AddressFound;
 
   @override
   Widget build(BuildContext context) => AlertDialog(
@@ -64,9 +97,25 @@ class _AddressDialogState extends State<_AddressDialog> {
           autocorrect: false,
           decoration: InputDecoration(
             hintText: 'name@wallet.com',
-            errorText: _valid ? null : 'Looks like name@domain',
+            errorText: _problem ?? (_valid ? null : 'Looks like name@domain'),
+            errorMaxLines: 3,
           ),
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => setState(() => _problem = null),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            TextButton.icon(
+              icon: const Icon(Icons.content_paste),
+              label: const Text('Paste'),
+              onPressed: _paste,
+            ),
+            TextButton.icon(
+              icon: const Icon(Icons.qr_code_scanner),
+              label: const Text('Scan QR'),
+              onPressed: _scan,
+            ),
+          ],
         ),
       ],
     ),
@@ -76,7 +125,14 @@ class _AddressDialogState extends State<_AddressDialog> {
         child: const Text('Cancel'),
       ),
       FilledButton(
-        onPressed: _valid ? () => Navigator.pop(context, _field.text) : null,
+        onPressed: _valid
+            ? () => Navigator.pop(context, switch (parseAddressInput(
+                _field.text,
+              )) {
+                AddressFound(:final address) => address,
+                _ => '',
+              })
+            : null,
         child: const Text('Save'),
       ),
     ],

@@ -9,6 +9,32 @@ String? normalizeLightningAddress(String text) {
   return ok && t.length <= 200 ? t : null;
 }
 
+/// What was pasted or scanned where a Lightning address is expected.
+sealed class AddressInput {}
+
+class AddressFound extends AddressInput {
+  AddressFound(this.address);
+  final String address;
+}
+
+/// An LNURL (lnurl1…): it names a wallet, but is not name@domain.
+class AddressIsLnurl extends AddressInput {}
+
+class AddressInvalid extends AddressInput {}
+
+/// Reads a Lightning address from a QR code or the clipboard. Accepts
+/// "name@domain", "lightning:name@domain" (any case) and surrounding white
+/// space.
+AddressInput parseAddressInput(String text) {
+  var t = text.trim();
+  if (t.toLowerCase().startsWith('lightning:')) {
+    t = t.substring('lightning:'.length).trim();
+  }
+  if (t.toLowerCase().startsWith('lnurl1')) return AddressIsLnurl();
+  final address = normalizeLightningAddress(t);
+  return address == null ? AddressInvalid() : AddressFound(address);
+}
+
 /// Sats for [minor] units (cents) of a currency at [pricePerBtc] in that
 /// currency. Rounded up, so the recipient does not get less.
 int satsFor(int minor, double pricePerBtc) {

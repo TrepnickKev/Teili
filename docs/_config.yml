@@ -6,7 +6,8 @@
 
 title: Teili
 repository: TrepnickKev/Teili
-url: https://trepnickkev.github.io/Teili
+url: https://trepnickkev.github.io
+baseurl: /Teili
 
 # Render every markdown file at /<basename> without trailing slash, so
 # docs/privacy.md serves at https://.../Teili/privacy.

@@ -6,6 +6,7 @@ WAS TEILI KANN
 
 * Gruppe anlegen und andere per QR-Code oder Link einladen.
 * Rechnungen eintragen und gleichmäßig oder nach Prozent aufteilen, in jeder Währung.
+* Alle Rechnungen auf einer Zeitleiste sehen, nach Tagen sortiert.
 * Salden sehen und den kürzesten Weg, um quitt zu werden.
 * Eine Zahlung mit einem Tipp auf Bezahlen eintragen, auch Teilzahlungen. Zahlungen stehen als „Quitt“ in der Rechnungsliste, und eine Gruppe, in der alle quitt sind, bekommt ein Quitt-Abzeichen.
 * Rechnungen bearbeiten und löschen. Jede Änderung bleibt im Verlauf der Rechnung sichtbar.
@@ -39,7 +40,8 @@ SPRACHEN
 
 Deutsch und Englisch.
 
-OPEN SOURCE
+KOSTENLOS UND OPEN SOURCE
 
+Teili ist kostenlos, ohne Werbung und ohne In-App-Käufe, und steht unter der GNU GPL v3.
 Code, Fehlermeldungen und Wünsche auf GitHub:
 https://github.com/TrepnickKev/Teili

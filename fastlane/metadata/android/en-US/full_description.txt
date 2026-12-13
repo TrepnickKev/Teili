@@ -6,6 +6,7 @@ WHAT IT DOES
 
 * Create a group and invite others with a QR code or a link.
 * Add bills and split them equally or by percentage, in any currency.
+* See every bill on a timeline, grouped by day.
 * See balances and the shortest way to settle up.
 * Record a payment with one tap on Pay, also partial payments. Payments show as "Settled up" in the bill list, and a group where everyone is even gets a Settled up badge.
 * Edit and delete bills. Every change is kept in the bill's history.
@@ -39,7 +40,8 @@ LANGUAGES
 
 English and German.
 
-OPEN SOURCE
+FREE AND OPEN SOURCE
 
+Teili is free, with no ads and no in-app purchases, and licensed under the GNU GPL v3.
 Code, issues and feature requests on GitHub:
 https://github.com/TrepnickKev/Teili

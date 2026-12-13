@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.trepnickkev.tabkin"
+    namespace = "com.trepnickkev.teili"
     // flutter_local_notifications needs at least 37.
     compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
@@ -19,7 +19,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.trepnickkev.tabkin"
+        applicationId = "com.trepnickkev.teili"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = maxOf(flutter.minSdkVersion, 23)

@@ -99,7 +99,7 @@ class MoveCodeException implements Exception {
   String toString() => 'Wrong passphrase or damaged code';
 }
 
-const movePrefix = 'tabkin-move:';
+const movePrefix = 'teili-move:';
 
 /// PBKDF2 rounds for new codes. The count travels in the code, so it can be
 /// raised later without breaking older codes.
@@ -110,7 +110,7 @@ const _version = 1;
 /// Codes made without a passphrase. Their key comes from a fixed app
 /// constant and the salt, so the code alone is enough to open them.
 const _versionOpen = 2;
-const _openKeyLabel = 'tabkin-move-without-passphrase:';
+const _openKeyLabel = 'teili-move-without-passphrase:';
 const _minRounds = 1000;
 const _maxRounds = 10000000;
 const minPassphraseLength = 8;

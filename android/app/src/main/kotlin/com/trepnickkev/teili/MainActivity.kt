@@ -1,4 +1,4 @@
-package com.trepnickkev.tabkin
+package com.trepnickkev.teili
 
 import io.flutter.embedding.android.FlutterActivity
 

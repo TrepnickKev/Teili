@@ -228,7 +228,7 @@ class GroupScreen extends StatelessWidget {
           ? await showPasteCodeDialog(
               context,
               title: l.groupPasteSyncLinkTitle,
-              hint: 'tabkin://sync?…',
+              hint: 'teili://sync?…',
               isValid: (t) => SyncOffer.tryDecode(t) != null,
             )
           : await Navigator.of(context).push<String>(

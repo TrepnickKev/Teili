@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tabkin/core/events.dart';
-import 'package:tabkin/core/group_replica.dart';
-import 'package:tabkin/core/identity.dart';
-import 'package:tabkin/core/invite.dart';
-import 'package:tabkin/sync/frame_channel.dart';
-import 'package:tabkin/sync/lan_sync.dart';
-import 'package:tabkin/sync/sync_session.dart';
+import 'package:teili/core/events.dart';
+import 'package:teili/core/group_replica.dart';
+import 'package:teili/core/identity.dart';
+import 'package:teili/core/invite.dart';
+import 'package:teili/sync/frame_channel.dart';
+import 'package:teili/sync/lan_sync.dart';
+import 'package:teili/sync/sync_session.dart';
 
 Future<GroupReplica> joinFromInvite(
   Identity me,

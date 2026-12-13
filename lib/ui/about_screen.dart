@@ -71,7 +71,7 @@ class AboutScreen extends StatelessWidget {
             Column(
               children: [
                 const Text(
-                  'Tabkin',
+                  'Teili',
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
@@ -100,7 +100,7 @@ class AboutScreen extends StatelessWidget {
                 title: Text(l.aboutLicenses),
                 onTap: () => showLicensePage(
                   context: context,
-                  applicationName: 'Tabkin',
+                  applicationName: 'Teili',
                 ),
               ),
             ),

@@ -11,15 +11,15 @@ import '../storage/settings_store.dart';
 import '../sync/nostr_sync.dart';
 import 'news.dart';
 
-/// Notifications while Tabkin is closed.
+/// Notifications while Teili is closed.
 ///
-/// Nostr relays cannot push to a phone, and Tabkin has no server of its own
+/// Nostr relays cannot push to a phone, and Teili has no server of its own
 /// to do it. So Android's WorkManager wakes the app about every 15 minutes
 /// (Android may wait longer to save battery), the app asks the relays for
 /// new entries and shows a notification for changes by other members. Only
 /// groups using Nostr relays can be checked. Android only for now.
 class BackgroundCheck {
-  static const _task = 'tabkin-news-check';
+  static const _task = 'teili-news-check';
   static AndroidNotificationDetails _channel(AppLocalizations l) =>
       AndroidNotificationDetails(
         'news',
@@ -28,7 +28,7 @@ class BackgroundCheck {
       );
 
   /// The strings for the language chosen in Settings, else the phone's
-  /// language if Tabkin has it, else English. Runs without a widget tree.
+  /// language if Teili has it, else English. Runs without a widget tree.
   static Future<AppLocalizations> localizations(SettingsStore settings) async {
     var code = await settings.language();
     if (code == null) {

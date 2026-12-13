@@ -86,7 +86,7 @@
   "homeScanInviteQr": "Scan invite QR code",
   "homePasteInviteLink": "Paste invite link",
   "homeScanInvite": "Scan invite",
-  "homeNotAnInvite": "That is not a Tabkin invite",
+  "homeNotAnInvite": "That is not a Teili invite",
   "homeJoinedWaiting": "Joined. The bills arrive at the next sync with a member.",
   "homeJoinedSynced": "{count, plural, =1{Joined and synced 1 entry.} other{Joined and synced {count} entries.}}",
   "@homeJoinedSynced": {
@@ -98,9 +98,9 @@
   },
   "homeYourName": "Your name",
   "settingsTitle": "Settings",
-  "settingsNotificationsDenied": "Tabkin may not show notifications. You can allow them in the Android settings.",
+  "settingsNotificationsDenied": "Teili may not show notifications. You can allow them in the Android settings.",
   "settingsNotifications": "Notifications",
-  "settingsNotificationsInfo": "Tells you about new bills and members while Tabkin is closed. Tabkin checks the Nostr relays about every 15 minutes, and Android may wait longer to save battery. Groups set to WLAN Only are not checked.",
+  "settingsNotificationsInfo": "Tells you about new bills and members while Teili is closed. Teili checks the Nostr relays about every 15 minutes, and Android may wait longer to save battery. Groups set to WLAN Only are not checked.",
   "settingsNotificationsAndroidOnly": "Only available on Android for now.",
   "settingsLightningAddress": "Lightning address",
   "settingsLightningAddressEmpty": "Optional. Lets others pay you back with Lightning",
@@ -120,10 +120,10 @@
     }
   },
   "aboutLicense": "Licensed under the GNU GPL v3",
-  "aboutDescription": "Tabkin splits bills within a group. Each group lives only on its members' phones and syncs directly between them, or through Nostr relays that only see encrypted data. There is no account and no Tabkin server. Once every member deletes a group, it is gone.",
+  "aboutDescription": "Teili splits bills within a group. Each group lives only on its members' phones and syncs directly between them, or through Nostr relays that only see encrypted data. There is no account and no Teili server. Once every member deletes a group, it is gone.",
   "aboutLicenses": "Open-source licenses",
   "aboutSupport": "Support development",
-  "aboutSupportText": "Tabkin is built and maintained in spare time. If it makes splitting bills with friends easier, consider tossing a few sats via Lightning or Bitcoin. Every bit keeps the project alive. Thank you!",
+  "aboutSupportText": "Teili is built and maintained in spare time. If it makes splitting bills with friends easier, consider tossing a few sats via Lightning or Bitcoin. Every bit keeps the project alive. Thank you!",
   "aboutDonate": "Donate via Lightning or Bitcoin",
   "aboutCopyAddress": "Copy address",
   "groupSyncNearby": "Sync with a nearby member",
@@ -143,7 +143,7 @@
       }
     }
   },
-  "groupInviteExplanation": "Let the new member scan this in Tabkin, or copy the link and send it to them to paste. Anyone with this code can join, so only share it with people you invite.\n\nOn the same Wi-Fi, their phone fetches all bills right away.",
+  "groupInviteExplanation": "Let the new member scan this in Teili, or copy the link and send it to them to paste. Anyone with this code can join, so only share it with people you invite.\n\nOn the same Wi-Fi, their phone fetches all bills right away.",
   "groupShowSyncCode": "Show my sync code",
   "groupScanSyncCode": "Scan a member's sync code",
   "groupPasteSyncLink": "Paste a member's sync link",
@@ -185,7 +185,7 @@
   "syncModeNostr": "Nostr Relay",
   "syncModeWlan": "WLAN Only",
   "syncModeNostrInfo": "Members stay up to date wherever they are. Public Nostr relays pass the changes on. They only store encrypted entries that expire after 90 days, and they cannot read them.",
-  "syncModeWlanInfo": "Nothing leaves your Wi-Fi, but phones only sync when two members have Tabkin open on the same network at the same time. Bills added on the go show up later, new members see nothing until they meet someone from the group, and there are no notifications while the app is closed.",
+  "syncModeWlanInfo": "Nothing leaves your Wi-Fi, but phones only sync when two members have Teili open on the same network at the same time. Bills added on the go show up later, new members see nothing until they meet someone from the group, and there are no notifications while the app is closed.",
   "syncModeForEveryone": "This changes the setting for every member of the group.",
   "groupDeleteTitle": "Delete from this phone?",
   "groupDeleteText": "The group and all its bills are removed from this phone. Other members keep their copies. Once everyone deletes it, it is gone.",
@@ -300,8 +300,8 @@
   "identityPreparing": "Preparing…",
   "identityEncrypting": "Encrypting…",
   "identityDecrypting": "Decrypting…",
-  "identityWarningSealed": "Anyone with this code and your passphrase can act as you in all your groups. After moving, stop using Tabkin on this phone and delete the app: the same identity on two phones at once causes conflicts.",
-  "identityWarningOpen": "This code has no passphrase: anyone who sees it can act as you in all your groups. Only show it to your new phone. Do not send it through a chat and do not take a screenshot of it. After moving, stop using Tabkin on this phone and delete the app: the same identity on two phones at once causes conflicts.",
+  "identityWarningSealed": "Anyone with this code and your passphrase can act as you in all your groups. After moving, stop using Teili on this phone and delete the app: the same identity on two phones at once causes conflicts.",
+  "identityWarningOpen": "This code has no passphrase: anyone who sees it can act as you in all your groups. Only show it to your new phone. Do not send it through a chat and do not take a screenshot of it. After moving, stop using Teili on this phone and delete the app: the same identity on two phones at once causes conflicts.",
   "identityCopyCode": "Copy code",
   "identityMoveGroups": "{count, plural, =1{your group} other{your {count} groups}}",
   "@identityMoveGroups": {
@@ -311,7 +311,7 @@
       }
     }
   },
-  "identityMoveExplanationOpen": "On the new phone, install Tabkin, tap \"Restore from old phone\" and scan this code or paste it. Your avatar, your name and {groups} come along. The bills arrive from the other members and the relays.",
+  "identityMoveExplanationOpen": "On the new phone, install Teili, tap \"Restore from old phone\" and scan this code or paste it. Your avatar, your name and {groups} come along. The bills arrive from the other members and the relays.",
   "@identityMoveExplanationOpen": {
     "placeholders": {
       "groups": {
@@ -319,7 +319,7 @@
       }
     }
   },
-  "identityMoveExplanationSealed": "On the new phone, install Tabkin, tap \"Restore from old phone\" and scan this code or paste it, then enter your passphrase. Your avatar, your name and {groups} come along. The bills arrive from the other members and the relays.",
+  "identityMoveExplanationSealed": "On the new phone, install Teili, tap \"Restore from old phone\" and scan this code or paste it, then enter your passphrase. Your avatar, your name and {groups} come along. The bills arrive from the other members and the relays.",
   "@identityMoveExplanationSealed": {
     "placeholders": {
       "groups": {
@@ -331,7 +331,7 @@
   "identityPasteCode": "Paste code",
   "identityPasteFromOldPhone": "Paste code from old phone",
   "identityScanCode": "Scan code",
-  "identityNotMoveCode": "That is not a Tabkin move code",
+  "identityNotMoveCode": "That is not a Teili move code",
   "identityCodeDamaged": "The code is incomplete or damaged",
   "identityWrongPassphrase": "Wrong passphrase, or the code is incomplete",
   "identityWelcomeBack": "Welcome back",
@@ -454,7 +454,7 @@
       }
     }
   },
-  "lightningPayNoInvoice": "Tabkin could not get an invoice with the amount. Your wallet opens with {address}: enter the amount there, {amount} in sats.",
+  "lightningPayNoInvoice": "Teili could not get an invoice with the amount. Your wallet opens with {address}: enter the amount there, {amount} in sats.",
   "@lightningPayNoInvoice": {
     "placeholders": {
       "address": {
@@ -476,7 +476,7 @@
     }
   },
   "lightningDidPay": "Did the payment go through?",
-  "lightningDidPayText": "If yes, Tabkin records that you paid {name} {amount}, and the balances update for everyone in the group.",
+  "lightningDidPayText": "If yes, Teili records that you paid {name} {amount}, and the balances update for everyone in the group.",
   "@lightningDidPayText": {
     "placeholders": {
       "name": {

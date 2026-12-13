@@ -2,15 +2,15 @@ import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tabkin/core/events.dart';
-import 'package:tabkin/core/group_replica.dart';
-import 'package:tabkin/core/identity.dart';
-import 'package:tabkin/core/lightning.dart';
-import 'package:tabkin/core/split.dart';
-import 'package:tabkin/state/app_controller.dart';
-import 'package:tabkin/storage/group_store.dart';
-import 'package:tabkin/storage/identity_store.dart';
-import 'package:tabkin/storage/settings_store.dart';
+import 'package:teili/core/events.dart';
+import 'package:teili/core/group_replica.dart';
+import 'package:teili/core/identity.dart';
+import 'package:teili/core/lightning.dart';
+import 'package:teili/core/split.dart';
+import 'package:teili/state/app_controller.dart';
+import 'package:teili/storage/group_store.dart';
+import 'package:teili/storage/identity_store.dart';
+import 'package:teili/storage/settings_store.dart';
 
 void main() {
   test('Lightning addresses are checked and lower-cased', () {
@@ -312,7 +312,7 @@ void main() {
 
     setUp(() async {
       FlutterSecureStorage.setMockInitialValues({});
-      dir = await Directory.systemTemp.createTemp('tabkin-ln');
+      dir = await Directory.systemTemp.createTemp('teili-ln');
       app = AppController(
         identityStore: const IdentityStore(),
         groupStore: GroupStore(dir),

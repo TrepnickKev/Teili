@@ -22,7 +22,7 @@ class HomeScreen extends StatelessWidget {
       final groups = app.groups;
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Tabkin'),
+          title: const Text('Teili'),
           actions: [
             IconButton(
               tooltip: l.homeJoinGroup,
@@ -179,7 +179,7 @@ class HomeScreen extends StatelessWidget {
         ? await showPasteCodeDialog(
             context,
             title: l.homePasteInviteLink,
-            hint: 'tabkin://invite?d=…',
+            hint: 'teili://invite?d=…',
             isValid: (t) => Invite.tryDecode(t) != null,
           )
         : await Navigator.of(context).push<String>(

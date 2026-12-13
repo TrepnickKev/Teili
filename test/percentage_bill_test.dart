@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tabkin/core/events.dart';
-import 'package:tabkin/core/group_replica.dart';
-import 'package:tabkin/core/identity.dart';
+import 'package:teili/core/events.dart';
+import 'package:teili/core/group_replica.dart';
+import 'package:teili/core/identity.dart';
 
 void main() {
   late Identity alice, bob;

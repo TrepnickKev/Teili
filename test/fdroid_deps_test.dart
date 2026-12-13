@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Tabkin must stay buildable for F-Droid: no proprietary Google services
+/// Teili must stay buildable for F-Droid: no proprietary Google services
 /// (Play Services, Firebase, ML Kit, ads) anywhere in the dependency tree.
 /// This guards the resolved Dart packages; the native Android libraries they
 /// pull in are listed in README.md.

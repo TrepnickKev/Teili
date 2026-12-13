@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart' show Locale;
-import 'package:tabkin/l10n/app_localizations.dart';
-import 'package:tabkin/core/events.dart';
-import 'package:tabkin/core/group_replica.dart';
-import 'package:tabkin/core/identity.dart';
-import 'package:tabkin/ui/activity_text.dart';
-import 'package:tabkin/ui/format.dart';
+import 'package:teili/l10n/app_localizations.dart';
+import 'package:teili/core/events.dart';
+import 'package:teili/core/group_replica.dart';
+import 'package:teili/core/identity.dart';
+import 'package:teili/ui/activity_text.dart';
+import 'package:teili/ui/format.dart';
 
 void main() {
   final en = lookupAppLocalizations(const Locale('en'));

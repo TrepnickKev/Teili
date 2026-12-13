@@ -146,7 +146,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeScanInvite => 'Scan invite';
 
   @override
-  String get homeNotAnInvite => 'That is not a Tabkin invite';
+  String get homeNotAnInvite => 'That is not a Teili invite';
 
   @override
   String get homeJoinedWaiting =>
@@ -171,14 +171,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsNotificationsDenied =>
-      'Tabkin may not show notifications. You can allow them in the Android settings.';
+      'Teili may not show notifications. You can allow them in the Android settings.';
 
   @override
   String get settingsNotifications => 'Notifications';
 
   @override
   String get settingsNotificationsInfo =>
-      'Tells you about new bills and members while Tabkin is closed. Tabkin checks the Nostr relays about every 15 minutes, and Android may wait longer to save battery. Groups set to WLAN Only are not checked.';
+      'Tells you about new bills and members while Teili is closed. Teili checks the Nostr relays about every 15 minutes, and Android may wait longer to save battery. Groups set to WLAN Only are not checked.';
 
   @override
   String get settingsNotificationsAndroidOnly =>
@@ -223,7 +223,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Tabkin splits bills within a group. Each group lives only on its members\' phones and syncs directly between them, or through Nostr relays that only see encrypted data. There is no account and no Tabkin server. Once every member deletes a group, it is gone.';
+      'Teili splits bills within a group. Each group lives only on its members\' phones and syncs directly between them, or through Nostr relays that only see encrypted data. There is no account and no Teili server. Once every member deletes a group, it is gone.';
 
   @override
   String get aboutLicenses => 'Open-source licenses';
@@ -233,7 +233,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutSupportText =>
-      'Tabkin is built and maintained in spare time. If it makes splitting bills with friends easier, consider tossing a few sats via Lightning or Bitcoin. Every bit keeps the project alive. Thank you!';
+      'Teili is built and maintained in spare time. If it makes splitting bills with friends easier, consider tossing a few sats via Lightning or Bitcoin. Every bit keeps the project alive. Thank you!';
 
   @override
   String get aboutDonate => 'Donate via Lightning or Bitcoin';
@@ -276,7 +276,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupInviteExplanation =>
-      'Let the new member scan this in Tabkin, or copy the link and send it to them to paste. Anyone with this code can join, so only share it with people you invite.\n\nOn the same Wi-Fi, their phone fetches all bills right away.';
+      'Let the new member scan this in Teili, or copy the link and send it to them to paste. Anyone with this code can join, so only share it with people you invite.\n\nOn the same Wi-Fi, their phone fetches all bills right away.';
 
   @override
   String get groupShowSyncCode => 'Show my sync code';
@@ -340,7 +340,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncModeWlanInfo =>
-      'Nothing leaves your Wi-Fi, but phones only sync when two members have Tabkin open on the same network at the same time. Bills added on the go show up later, new members see nothing until they meet someone from the group, and there are no notifications while the app is closed.';
+      'Nothing leaves your Wi-Fi, but phones only sync when two members have Teili open on the same network at the same time. Bills added on the go show up later, new members see nothing until they meet someone from the group, and there are no notifications while the app is closed.';
 
   @override
   String get syncModeForEveryone =>
@@ -503,11 +503,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get identityWarningSealed =>
-      'Anyone with this code and your passphrase can act as you in all your groups. After moving, stop using Tabkin on this phone and delete the app: the same identity on two phones at once causes conflicts.';
+      'Anyone with this code and your passphrase can act as you in all your groups. After moving, stop using Teili on this phone and delete the app: the same identity on two phones at once causes conflicts.';
 
   @override
   String get identityWarningOpen =>
-      'This code has no passphrase: anyone who sees it can act as you in all your groups. Only show it to your new phone. Do not send it through a chat and do not take a screenshot of it. After moving, stop using Tabkin on this phone and delete the app: the same identity on two phones at once causes conflicts.';
+      'This code has no passphrase: anyone who sees it can act as you in all your groups. Only show it to your new phone. Do not send it through a chat and do not take a screenshot of it. After moving, stop using Teili on this phone and delete the app: the same identity on two phones at once causes conflicts.';
 
   @override
   String get identityCopyCode => 'Copy code';
@@ -525,12 +525,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String identityMoveExplanationOpen(String groups) {
-    return 'On the new phone, install Tabkin, tap \"Restore from old phone\" and scan this code or paste it. Your avatar, your name and $groups come along. The bills arrive from the other members and the relays.';
+    return 'On the new phone, install Teili, tap \"Restore from old phone\" and scan this code or paste it. Your avatar, your name and $groups come along. The bills arrive from the other members and the relays.';
   }
 
   @override
   String identityMoveExplanationSealed(String groups) {
-    return 'On the new phone, install Tabkin, tap \"Restore from old phone\" and scan this code or paste it, then enter your passphrase. Your avatar, your name and $groups come along. The bills arrive from the other members and the relays.';
+    return 'On the new phone, install Teili, tap \"Restore from old phone\" and scan this code or paste it, then enter your passphrase. Your avatar, your name and $groups come along. The bills arrive from the other members and the relays.';
   }
 
   @override
@@ -546,7 +546,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get identityScanCode => 'Scan code';
 
   @override
-  String get identityNotMoveCode => 'That is not a Tabkin move code';
+  String get identityNotMoveCode => 'That is not a Teili move code';
 
   @override
   String get identityCodeDamaged => 'The code is incomplete or damaged';
@@ -677,7 +677,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lightningPayNoInvoice(String address, String amount) {
-    return 'Tabkin could not get an invoice with the amount. Your wallet opens with $address: enter the amount there, $amount in sats.';
+    return 'Teili could not get an invoice with the amount. Your wallet opens with $address: enter the amount there, $amount in sats.';
   }
 
   @override
@@ -697,7 +697,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lightningDidPayText(String name, String amount) {
-    return 'If yes, Tabkin records that you paid $name $amount, and the balances update for everyone in the group.';
+    return 'If yes, Teili records that you paid $name $amount, and the balances update for everyone in the group.';
   }
 
   @override

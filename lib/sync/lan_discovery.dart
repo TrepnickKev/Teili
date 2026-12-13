@@ -3,7 +3,7 @@ import 'dart:math';
 
 import 'package:bonsoir/bonsoir.dart';
 
-/// Finds other phones running Tabkin on the same Wi-Fi via mDNS/DNS-SD, and
+/// Finds other phones running Teili on the same Wi-Fi via mDNS/DNS-SD, and
 /// announces this phone's sync port so they can find it.
 ///
 /// The announcement holds a random instance name and the port only, no
@@ -12,18 +12,18 @@ import 'package:bonsoir/bonsoir.dart';
 class LanDiscovery {
   LanDiscovery({required this.onFound});
 
-  static const serviceType = '_tabkin._tcp';
+  static const serviceType = '_teili._tcp';
 
   /// Called when a phone is found or its address changes.
   final void Function(String address) onFound;
 
-  final String _name = 'tabkin-${Random.secure().nextInt(1 << 32)}';
+  final String _name = 'teili-${Random.secure().nextInt(1 << 32)}';
   final Map<String, String> _byName = {};
   BonsoirBroadcast? _broadcast;
   BonsoirDiscovery? _discovery;
   StreamSubscription<BonsoirDiscoveryEvent>? _events;
 
-  /// `host:port` of Tabkin phones currently seen on the network.
+  /// `host:port` of Teili phones currently seen on the network.
   Iterable<String> get addresses => _byName.values;
 
   bool get running => _discovery != null;

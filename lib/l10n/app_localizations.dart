@@ -326,7 +326,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeNotAnInvite.
   ///
   /// In en, this message translates to:
-  /// **'That is not a Tabkin invite'**
+  /// **'That is not a Teili invite'**
   String get homeNotAnInvite;
 
   /// No description provided for @homeJoinedWaiting.
@@ -356,7 +356,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsNotificationsDenied.
   ///
   /// In en, this message translates to:
-  /// **'Tabkin may not show notifications. You can allow them in the Android settings.'**
+  /// **'Teili may not show notifications. You can allow them in the Android settings.'**
   String get settingsNotificationsDenied;
 
   /// No description provided for @settingsNotifications.
@@ -368,7 +368,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsNotificationsInfo.
   ///
   /// In en, this message translates to:
-  /// **'Tells you about new bills and members while Tabkin is closed. Tabkin checks the Nostr relays about every 15 minutes, and Android may wait longer to save battery. Groups set to WLAN Only are not checked.'**
+  /// **'Tells you about new bills and members while Teili is closed. Teili checks the Nostr relays about every 15 minutes, and Android may wait longer to save battery. Groups set to WLAN Only are not checked.'**
   String get settingsNotificationsInfo;
 
   /// No description provided for @settingsNotificationsAndroidOnly.
@@ -446,7 +446,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutDescription.
   ///
   /// In en, this message translates to:
-  /// **'Tabkin splits bills within a group. Each group lives only on its members\' phones and syncs directly between them, or through Nostr relays that only see encrypted data. There is no account and no Tabkin server. Once every member deletes a group, it is gone.'**
+  /// **'Teili splits bills within a group. Each group lives only on its members\' phones and syncs directly between them, or through Nostr relays that only see encrypted data. There is no account and no Teili server. Once every member deletes a group, it is gone.'**
   String get aboutDescription;
 
   /// No description provided for @aboutLicenses.
@@ -464,7 +464,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutSupportText.
   ///
   /// In en, this message translates to:
-  /// **'Tabkin is built and maintained in spare time. If it makes splitting bills with friends easier, consider tossing a few sats via Lightning or Bitcoin. Every bit keeps the project alive. Thank you!'**
+  /// **'Teili is built and maintained in spare time. If it makes splitting bills with friends easier, consider tossing a few sats via Lightning or Bitcoin. Every bit keeps the project alive. Thank you!'**
   String get aboutSupportText;
 
   /// No description provided for @aboutDonate.
@@ -542,7 +542,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupInviteExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Let the new member scan this in Tabkin, or copy the link and send it to them to paste. Anyone with this code can join, so only share it with people you invite.\n\nOn the same Wi-Fi, their phone fetches all bills right away.'**
+  /// **'Let the new member scan this in Teili, or copy the link and send it to them to paste. Anyone with this code can join, so only share it with people you invite.\n\nOn the same Wi-Fi, their phone fetches all bills right away.'**
   String get groupInviteExplanation;
 
   /// No description provided for @groupShowSyncCode.
@@ -650,7 +650,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncModeWlanInfo.
   ///
   /// In en, this message translates to:
-  /// **'Nothing leaves your Wi-Fi, but phones only sync when two members have Tabkin open on the same network at the same time. Bills added on the go show up later, new members see nothing until they meet someone from the group, and there are no notifications while the app is closed.'**
+  /// **'Nothing leaves your Wi-Fi, but phones only sync when two members have Teili open on the same network at the same time. Bills added on the go show up later, new members see nothing until they meet someone from the group, and there are no notifications while the app is closed.'**
   String get syncModeWlanInfo;
 
   /// No description provided for @syncModeForEveryone.
@@ -908,13 +908,13 @@ abstract class AppLocalizations {
   /// No description provided for @identityWarningSealed.
   ///
   /// In en, this message translates to:
-  /// **'Anyone with this code and your passphrase can act as you in all your groups. After moving, stop using Tabkin on this phone and delete the app: the same identity on two phones at once causes conflicts.'**
+  /// **'Anyone with this code and your passphrase can act as you in all your groups. After moving, stop using Teili on this phone and delete the app: the same identity on two phones at once causes conflicts.'**
   String get identityWarningSealed;
 
   /// No description provided for @identityWarningOpen.
   ///
   /// In en, this message translates to:
-  /// **'This code has no passphrase: anyone who sees it can act as you in all your groups. Only show it to your new phone. Do not send it through a chat and do not take a screenshot of it. After moving, stop using Tabkin on this phone and delete the app: the same identity on two phones at once causes conflicts.'**
+  /// **'This code has no passphrase: anyone who sees it can act as you in all your groups. Only show it to your new phone. Do not send it through a chat and do not take a screenshot of it. After moving, stop using Teili on this phone and delete the app: the same identity on two phones at once causes conflicts.'**
   String get identityWarningOpen;
 
   /// No description provided for @identityCopyCode.
@@ -932,13 +932,13 @@ abstract class AppLocalizations {
   /// No description provided for @identityMoveExplanationOpen.
   ///
   /// In en, this message translates to:
-  /// **'On the new phone, install Tabkin, tap \"Restore from old phone\" and scan this code or paste it. Your avatar, your name and {groups} come along. The bills arrive from the other members and the relays.'**
+  /// **'On the new phone, install Teili, tap \"Restore from old phone\" and scan this code or paste it. Your avatar, your name and {groups} come along. The bills arrive from the other members and the relays.'**
   String identityMoveExplanationOpen(String groups);
 
   /// No description provided for @identityMoveExplanationSealed.
   ///
   /// In en, this message translates to:
-  /// **'On the new phone, install Tabkin, tap \"Restore from old phone\" and scan this code or paste it, then enter your passphrase. Your avatar, your name and {groups} come along. The bills arrive from the other members and the relays.'**
+  /// **'On the new phone, install Teili, tap \"Restore from old phone\" and scan this code or paste it, then enter your passphrase. Your avatar, your name and {groups} come along. The bills arrive from the other members and the relays.'**
   String identityMoveExplanationSealed(String groups);
 
   /// No description provided for @identityScanFromOldPhone.
@@ -968,7 +968,7 @@ abstract class AppLocalizations {
   /// No description provided for @identityNotMoveCode.
   ///
   /// In en, this message translates to:
-  /// **'That is not a Tabkin move code'**
+  /// **'That is not a Teili move code'**
   String get identityNotMoveCode;
 
   /// No description provided for @identityCodeDamaged.
@@ -1172,7 +1172,7 @@ abstract class AppLocalizations {
   /// No description provided for @lightningPayNoInvoice.
   ///
   /// In en, this message translates to:
-  /// **'Tabkin could not get an invoice with the amount. Your wallet opens with {address}: enter the amount there, {amount} in sats.'**
+  /// **'Teili could not get an invoice with the amount. Your wallet opens with {address}: enter the amount there, {amount} in sats.'**
   String lightningPayNoInvoice(String address, String amount);
 
   /// No description provided for @lightningOpenWallet.
@@ -1202,7 +1202,7 @@ abstract class AppLocalizations {
   /// No description provided for @lightningDidPayText.
   ///
   /// In en, this message translates to:
-  /// **'If yes, Tabkin records that you paid {name} {amount}, and the balances update for everyone in the group.'**
+  /// **'If yes, Teili records that you paid {name} {amount}, and the balances update for everyone in the group.'**
   String lightningDidPayText(String name, String amount);
 
   /// No description provided for @lightningYesPaid.

@@ -147,7 +147,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeScanInvite => 'Einladung scannen';
 
   @override
-  String get homeNotAnInvite => 'Das ist keine Tabkin-Einladung';
+  String get homeNotAnInvite => 'Das ist keine Teili-Einladung';
 
   @override
   String get homeJoinedWaiting =>
@@ -172,14 +172,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsNotificationsDenied =>
-      'Tabkin darf keine Benachrichtigungen zeigen. Du kannst sie in den Android-Einstellungen erlauben.';
+      'Teili darf keine Benachrichtigungen zeigen. Du kannst sie in den Android-Einstellungen erlauben.';
 
   @override
   String get settingsNotifications => 'Benachrichtigungen';
 
   @override
   String get settingsNotificationsInfo =>
-      'Sagt dir Bescheid über neue Rechnungen und Mitglieder, während Tabkin geschlossen ist. Tabkin fragt etwa alle 15 Minuten bei den Nostr-Relays nach, Android wartet manchmal länger, um Akku zu sparen. Gruppen mit „Nur WLAN“ werden nicht geprüft.';
+      'Sagt dir Bescheid über neue Rechnungen und Mitglieder, während Teili geschlossen ist. Teili fragt etwa alle 15 Minuten bei den Nostr-Relays nach, Android wartet manchmal länger, um Akku zu sparen. Gruppen mit „Nur WLAN“ werden nicht geprüft.';
 
   @override
   String get settingsNotificationsAndroidOnly =>
@@ -200,7 +200,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Avatar und Gruppen auf ein neues Handy umziehen';
 
   @override
-  String get settingsAbout => 'Über Tabkin';
+  String get settingsAbout => 'Über Teili';
 
   @override
   String get settingsLanguage => 'Sprache';
@@ -225,7 +225,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Tabkin teilt Rechnungen innerhalb einer Gruppe auf. Jede Gruppe liegt nur auf den Handys ihrer Mitglieder und wird direkt zwischen ihnen synchronisiert, oder über Nostr-Relays, die nur verschlüsselte Daten sehen. Es gibt kein Konto und keinen Tabkin-Server. Sobald alle Mitglieder eine Gruppe gelöscht haben, ist sie weg.';
+      'Teili teilt Rechnungen innerhalb einer Gruppe auf. Jede Gruppe liegt nur auf den Handys ihrer Mitglieder und wird direkt zwischen ihnen synchronisiert, oder über Nostr-Relays, die nur verschlüsselte Daten sehen. Es gibt kein Konto und keinen Teili-Server. Sobald alle Mitglieder eine Gruppe gelöscht haben, ist sie weg.';
 
   @override
   String get aboutLicenses => 'Open-Source-Lizenzen';
@@ -235,7 +235,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutSupportText =>
-      'Tabkin entsteht in der Freizeit. Wenn es dir das Aufteilen von Rechnungen mit Freunden leichter macht, freue ich mich über ein paar Sats per Lightning oder Bitcoin. Jeder Beitrag hält das Projekt am Leben. Danke!';
+      'Teili entsteht in der Freizeit. Wenn es dir das Aufteilen von Rechnungen mit Freunden leichter macht, freue ich mich über ein paar Sats per Lightning oder Bitcoin. Jeder Beitrag hält das Projekt am Leben. Danke!';
 
   @override
   String get aboutDonate => 'Spenden per Lightning oder Bitcoin';
@@ -279,7 +279,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get groupInviteExplanation =>
-      'Lass das neue Mitglied diesen Code in Tabkin scannen, oder kopiere den Link und schick ihn zum Einfügen. Mit diesem Code kann jeder beitreten, teile ihn also nur mit Leuten, die du einlädst.\n\nIm selben WLAN holt sich das andere Handy sofort alle Rechnungen.';
+      'Lass das neue Mitglied diesen Code in Teili scannen, oder kopiere den Link und schick ihn zum Einfügen. Mit diesem Code kann jeder beitreten, teile ihn also nur mit Leuten, die du einlädst.\n\nIm selben WLAN holt sich das andere Handy sofort alle Rechnungen.';
 
   @override
   String get groupShowSyncCode => 'Meinen Sync-Code zeigen';
@@ -345,7 +345,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncModeWlanInfo =>
-      'Nichts verlässt dein WLAN, aber Handys synchronisieren sich nur, wenn zwei Mitglieder Tabkin gleichzeitig im selben Netz offen haben. Unterwegs hinzugefügte Rechnungen tauchen erst später auf, neue Mitglieder sehen nichts, bis sie jemanden aus der Gruppe treffen, und solange die App geschlossen ist, gibt es keine Benachrichtigungen.';
+      'Nichts verlässt dein WLAN, aber Handys synchronisieren sich nur, wenn zwei Mitglieder Teili gleichzeitig im selben Netz offen haben. Unterwegs hinzugefügte Rechnungen tauchen erst später auf, neue Mitglieder sehen nichts, bis sie jemanden aus der Gruppe treffen, und solange die App geschlossen ist, gibt es keine Benachrichtigungen.';
 
   @override
   String get syncModeForEveryone =>
@@ -510,11 +510,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get identityWarningSealed =>
-      'Wer diesen Code und deine Passphrase hat, kann in all deinen Gruppen als du auftreten. Nutze Tabkin nach dem Umzug nicht mehr auf diesem Handy und lösch die App: Dieselbe Identität auf zwei Handys gleichzeitig führt zu Konflikten.';
+      'Wer diesen Code und deine Passphrase hat, kann in all deinen Gruppen als du auftreten. Nutze Teili nach dem Umzug nicht mehr auf diesem Handy und lösch die App: Dieselbe Identität auf zwei Handys gleichzeitig führt zu Konflikten.';
 
   @override
   String get identityWarningOpen =>
-      'Dieser Code hat keine Passphrase: Wer ihn sieht, kann in all deinen Gruppen als du auftreten. Zeig ihn nur deinem neuen Handy. Schick ihn nicht über einen Chat und mach keinen Screenshot davon. Nutze Tabkin nach dem Umzug nicht mehr auf diesem Handy und lösch die App: Dieselbe Identität auf zwei Handys gleichzeitig führt zu Konflikten.';
+      'Dieser Code hat keine Passphrase: Wer ihn sieht, kann in all deinen Gruppen als du auftreten. Zeig ihn nur deinem neuen Handy. Schick ihn nicht über einen Chat und mach keinen Screenshot davon. Nutze Teili nach dem Umzug nicht mehr auf diesem Handy und lösch die App: Dieselbe Identität auf zwei Handys gleichzeitig führt zu Konflikten.';
 
   @override
   String get identityCopyCode => 'Code kopieren';
@@ -532,12 +532,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String identityMoveExplanationOpen(String groups) {
-    return 'Installiere Tabkin auf dem neuen Handy, tippe auf „Vom alten Handy übernehmen“ und scanne diesen Code oder füge ihn ein. Dein Avatar, dein Name und $groups kommen mit. Die Rechnungen kommen von den anderen Mitgliedern und den Relays.';
+    return 'Installiere Teili auf dem neuen Handy, tippe auf „Vom alten Handy übernehmen“ und scanne diesen Code oder füge ihn ein. Dein Avatar, dein Name und $groups kommen mit. Die Rechnungen kommen von den anderen Mitgliedern und den Relays.';
   }
 
   @override
   String identityMoveExplanationSealed(String groups) {
-    return 'Installiere Tabkin auf dem neuen Handy, tippe auf „Vom alten Handy übernehmen“, scanne diesen Code oder füge ihn ein und gib dann deine Passphrase ein. Dein Avatar, dein Name und $groups kommen mit. Die Rechnungen kommen von den anderen Mitgliedern und den Relays.';
+    return 'Installiere Teili auf dem neuen Handy, tippe auf „Vom alten Handy übernehmen“, scanne diesen Code oder füge ihn ein und gib dann deine Passphrase ein. Dein Avatar, dein Name und $groups kommen mit. Die Rechnungen kommen von den anderen Mitgliedern und den Relays.';
   }
 
   @override
@@ -553,7 +553,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get identityScanCode => 'Code scannen';
 
   @override
-  String get identityNotMoveCode => 'Das ist kein Tabkin-Umzugscode';
+  String get identityNotMoveCode => 'Das ist kein Teili-Umzugscode';
 
   @override
   String get identityCodeDamaged =>
@@ -692,7 +692,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String lightningPayNoInvoice(String address, String amount) {
-    return 'Tabkin konnte keine Lightning-Rechnung mit Betrag bekommen. Deine Wallet öffnet sich mit $address: Gib den Betrag dort ein, $amount in Sats.';
+    return 'Teili konnte keine Lightning-Rechnung mit Betrag bekommen. Deine Wallet öffnet sich mit $address: Gib den Betrag dort ein, $amount in Sats.';
   }
 
   @override
@@ -712,7 +712,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String lightningDidPayText(String name, String amount) {
-    return 'Wenn ja, hält Tabkin fest, dass du $name $amount gezahlt hast, und die Salden ändern sich für alle in der Gruppe.';
+    return 'Wenn ja, hält Teili fest, dass du $name $amount gezahlt hast, und die Salden ändern sich für alle in der Gruppe.';
   }
 
   @override

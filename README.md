@@ -1,4 +1,4 @@
-# Tabkin
+# Teili
 
 Split bills with friends and family, Splitwise-style, without servers.
 A group lives only on its members' phones and syncs peer-to-peer. Once every
@@ -27,7 +27,7 @@ member deletes it, it is gone.
 - **Sync** exchanges version vectors and missing events, encrypted with the
   group key (`lib/sync/sync_session.dart`), over any `FrameChannel`.
   Implemented: TCP on the local network (`lib/sync/lan_sync.dart`).
-  Phones on the same Wi-Fi find each other via mDNS (`_tabkin._tcp`,
+  Phones on the same Wi-Fi find each other via mDNS (`_teili._tcp`,
   `lib/sync/lan_discovery.dart`). The announcement holds only a random name
   and the port.
   Each group's sync mode is either "Nostr Relay" (default for new groups) or
@@ -39,7 +39,7 @@ member deletes it, it is gone.
   groups. An LNURL is checked once when saved and must be a pay request;
   if its wallet names a Lightning address that leads to the same place,
   that address is stored instead because it reads better. Whoever owes them money gets a "Pay with Lightning" button
-  under To settle up. Tabkin converts the amount to sats at the current
+  under To settle up. Teili converts the amount to sats at the current
   rate, asks the recipient's wallet for an invoice (LNURL-pay) and hands
   it to any installed Lightning wallet; if that fails, the wallet gets the
   bare address or LNURL. After "Yes, paid" the payment is recorded as a settlement
@@ -47,18 +47,18 @@ member deletes it, it is gone.
   mempool.space for the exchange rate and the recipient's wallet domain.
   Members without a Lightning address see no change.
 - **Notifications** while the app is closed (Android, opt-in in Settings,
-  `lib/background/`). Relays cannot push and there is no Tabkin server, so
+  `lib/background/`). Relays cannot push and there is no Teili server, so
   WorkManager runs a check about every 15 minutes: it fetches new entries
   from the relays, shows a notification for changes by other members and
   saves nothing. Groups set to WLAN Only are not checked.
   While the app is open, each group syncs every 30 seconds, when the app comes
   back to the foreground and right after a change. It syncs with members'
-  phones it has met before, with Tabkin phones found on the Wi-Fi and with
+  phones it has met before, with Teili phones found on the Wi-Fi and with
   the relays if enabled. Planned: encrypted sync file.
 
 ## F-Droid compatibility
 
-Tabkin uses no proprietary Google components (no Play Services, Firebase,
+Teili uses no proprietary Google components (no Play Services, Firebase,
 ML Kit or ads), so it can be built for F-Droid. `test/fdroid_deps_test.dart`
 fails if a Dart dependency brings one in.
 
@@ -92,7 +92,7 @@ flutter run
 
 ## Support
 
-Tabkin is built and maintained in spare time. If it makes splitting bills
+Teili is built and maintained in spare time. If it makes splitting bills
 with friends easier, the Lightning and Bitcoin donation addresses are shown
 inside the app at **Settings → About**. Every bit keeps the project alive.
 Thank you.

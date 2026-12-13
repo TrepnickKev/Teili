@@ -4,13 +4,13 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart' show Locale;
-import 'package:tabkin/core/events.dart';
-import 'package:tabkin/core/group_replica.dart';
-import 'package:tabkin/core/identity.dart';
-import 'package:tabkin/l10n/app_localizations.dart';
-import 'package:tabkin/storage/settings_store.dart';
-import 'package:tabkin/ui/activity_text.dart';
-import 'package:tabkin/ui/format.dart';
+import 'package:teili/core/events.dart';
+import 'package:teili/core/group_replica.dart';
+import 'package:teili/core/identity.dart';
+import 'package:teili/l10n/app_localizations.dart';
+import 'package:teili/storage/settings_store.dart';
+import 'package:teili/ui/activity_text.dart';
+import 'package:teili/ui/format.dart';
 
 void main() {
   final de = lookupAppLocalizations(const Locale('de'));
@@ -73,7 +73,7 @@ void main() {
   });
 
   test('the language setting round-trips', () async {
-    final dir = await Directory.systemTemp.createTemp('tabkin_l10n');
+    final dir = await Directory.systemTemp.createTemp('teili_l10n');
     addTearDown(() => dir.delete(recursive: true));
     final store = SettingsStore(dir);
     expect(await store.language(), isNull);

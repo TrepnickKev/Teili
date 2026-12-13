@@ -103,7 +103,7 @@ class AppController extends ChangeNotifier {
   }
 
   /// Keeps groups up to date without the user doing anything: listens for
-  /// nearby members, finds Tabkin phones on the Wi-Fi, and while the app is
+  /// nearby members, finds Teili phones on the Wi-Fi, and while the app is
   /// open syncs every group with those phones, with members' phones it has
   /// met before and, if enabled, the Nostr relays.
   /// Runs right away, every [syncInterval], and whenever the app comes back
@@ -166,7 +166,7 @@ class AppController extends ChangeNotifier {
     }
   }
 
-  /// Syncs [g] with members' phones it has met before and Tabkin phones
+  /// Syncs [g] with members' phones it has met before and Teili phones
   /// found on the Wi-Fi, then with its relays if enabled. A found phone that
   /// is not in the group refuses, which costs one short connection.
   /// If called while a sync of [g] runs, it runs once more afterwards so

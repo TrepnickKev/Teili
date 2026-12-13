@@ -3,16 +3,16 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tabkin/core/events.dart';
-import 'package:tabkin/core/group_replica.dart';
-import 'package:tabkin/core/identity.dart';
-import 'package:tabkin/core/identity_move.dart';
-import 'package:tabkin/l10n/app_localizations.dart';
-import 'package:tabkin/state/app_controller.dart';
-import 'package:tabkin/storage/group_store.dart';
-import 'package:tabkin/storage/identity_store.dart';
-import 'package:tabkin/storage/settings_store.dart';
-import 'package:tabkin/ui/qr_show_screen.dart';
+import 'package:teili/core/events.dart';
+import 'package:teili/core/group_replica.dart';
+import 'package:teili/core/identity.dart';
+import 'package:teili/core/identity_move.dart';
+import 'package:teili/l10n/app_localizations.dart';
+import 'package:teili/state/app_controller.dart';
+import 'package:teili/storage/group_store.dart';
+import 'package:teili/storage/identity_store.dart';
+import 'package:teili/storage/settings_store.dart';
+import 'package:teili/ui/qr_show_screen.dart';
 
 const relay = 'wss://relay.test';
 
@@ -23,7 +23,7 @@ void main() {
 
   setUp(() async {
     FlutterSecureStorage.setMockInitialValues({});
-    dir = await Directory.systemTemp.createTemp('tabkin-identity');
+    dir = await Directory.systemTemp.createTemp('teili-identity');
     settings = SettingsStore(dir);
     app = AppController(
       identityStore: const IdentityStore(),

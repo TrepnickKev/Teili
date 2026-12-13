@@ -3,17 +3,17 @@ import 'dart:io';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tabkin/core/events.dart';
-import 'package:tabkin/core/group_replica.dart';
-import 'package:tabkin/core/identity.dart';
-import 'package:tabkin/core/split.dart';
-import 'package:tabkin/l10n/app_localizations.dart';
-import 'package:tabkin/state/app_controller.dart';
-import 'package:tabkin/storage/group_store.dart';
-import 'package:tabkin/storage/identity_store.dart';
-import 'package:tabkin/storage/settings_store.dart';
-import 'package:tabkin/ui/activity_text.dart';
-import 'package:tabkin/ui/payment_screen.dart';
+import 'package:teili/core/events.dart';
+import 'package:teili/core/group_replica.dart';
+import 'package:teili/core/identity.dart';
+import 'package:teili/core/split.dart';
+import 'package:teili/l10n/app_localizations.dart';
+import 'package:teili/state/app_controller.dart';
+import 'package:teili/storage/group_store.dart';
+import 'package:teili/storage/identity_store.dart';
+import 'package:teili/storage/settings_store.dart';
+import 'package:teili/ui/activity_text.dart';
+import 'package:teili/ui/payment_screen.dart';
 
 void main() {
   late Directory dir;
@@ -24,7 +24,7 @@ void main() {
 
   Future<void> setUpGroup() async {
     FlutterSecureStorage.setMockInitialValues({});
-    dir = await Directory.systemTemp.createTemp('tabkin-pay');
+    dir = await Directory.systemTemp.createTemp('teili-pay');
     app = AppController(
       identityStore: const IdentityStore(),
       groupStore: GroupStore(dir),

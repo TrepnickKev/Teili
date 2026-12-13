@@ -11,11 +11,11 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   BackgroundCheck.initialize().ignore();
   final app = AppController()..init();
-  runApp(TabkinApp(app: app));
+  runApp(TeiliApp(app: app));
 }
 
-class TabkinApp extends StatelessWidget {
-  const TabkinApp({super.key, required this.app});
+class TeiliApp extends StatelessWidget {
+  const TeiliApp({super.key, required this.app});
   final AppController app;
 
   // Built once: the app root rebuilds on every change, also each sync.
@@ -30,7 +30,7 @@ class TabkinApp extends StatelessWidget {
     listenable: app,
     // Rebuilt on every change, so a new language applies right away.
     builder: (context, _) => MaterialApp(
-      title: 'Tabkin',
+      title: 'Teili',
       theme: _light,
       darkTheme: _dark,
       locale: app.locale,

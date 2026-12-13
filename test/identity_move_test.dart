@@ -1,14 +1,14 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tabkin/background/background_check.dart';
-import 'package:tabkin/core/events.dart';
-import 'package:tabkin/core/group_replica.dart';
-import 'package:tabkin/core/identity.dart';
-import 'package:tabkin/core/identity_move.dart';
-import 'package:tabkin/storage/group_store.dart';
-import 'package:tabkin/storage/settings_store.dart';
-import 'package:tabkin/sync/nostr_sync.dart';
+import 'package:teili/background/background_check.dart';
+import 'package:teili/core/events.dart';
+import 'package:teili/core/group_replica.dart';
+import 'package:teili/core/identity.dart';
+import 'package:teili/core/identity_move.dart';
+import 'package:teili/storage/group_store.dart';
+import 'package:teili/storage/settings_store.dart';
+import 'package:teili/sync/nostr_sync.dart';
 
 import 'nostr_sync_test.dart' show FakeRelay;
 
@@ -115,7 +115,7 @@ void main() {
       throwsA(isA<MoveCodeException>()),
     );
     await expectLater(
-      openMove('tabkin://invite?d=x', 'correct horse'),
+      openMove('teili://invite?d=x', 'correct horse'),
       throwsA(isA<MoveCodeException>()),
     );
   });
@@ -208,7 +208,7 @@ void main() {
   test(
     'the background check leaves a moved, still empty group alone',
     () async {
-      final dir = await Directory.systemTemp.createTemp('tabkin-move');
+      final dir = await Directory.systemTemp.createTemp('teili-move');
       addTearDown(() => dir.delete(recursive: true));
       final a = await GroupReplica.found(
         creator: alice,

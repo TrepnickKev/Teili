@@ -170,7 +170,7 @@ Future<SyncResult> lanSync(
 /// Names the group in the unencrypted hello without revealing its id:
 /// only holders of the group key can compute it.
 Future<String> lanTagFor(List<int> groupKey) async {
-  final h = await Sha256().hash([...utf8.encode('tabkin-lan-v1'), ...groupKey]);
+  final h = await Sha256().hash([...utf8.encode('teili-lan-v1'), ...groupKey]);
   return toHex(h.bytes);
 }
 

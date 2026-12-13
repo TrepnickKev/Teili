@@ -29,7 +29,7 @@ class NostrSync {
     Future<WebSocket> Function(String url)? connect,
   }) : _connect = connect ?? WebSocket.connect;
 
-  /// Regular (stored) event kind used for Tabkin entries.
+  /// Regular (stored) event kind used for Teili entries.
   static const kind = 4370;
 
   static const defaultRelays = [
@@ -116,7 +116,7 @@ class NostrSync {
   /// the group id. Only holders of the group key can compute it.
   static Future<String> topicFor(List<int> groupKey) async {
     final h = await Sha256().hash([
-      ...utf8.encode('tabkin-topic-v1'),
+      ...utf8.encode('teili-topic-v1'),
       ...groupKey,
     ]);
     return toHex(h.bytes);

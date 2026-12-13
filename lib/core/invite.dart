@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'bytes.dart';
 
 /// Everything a new member needs to join, carried in a QR code or link:
-/// `tabkin://invite?d=<base64url json>`. Whoever holds it can join, so it
+/// `teili://invite?d=<base64url json>`. Whoever holds it can join, so it
 /// should only be shown to the people being invited.
 class Invite {
   const Invite({
@@ -34,7 +34,7 @@ class Invite {
   /// invitee fetch the history without meeting anyone.
   final List<String> relays;
 
-  static const scheme = 'tabkin';
+  static const scheme = 'teili';
 
   String encode() {
     final payload = {
@@ -79,7 +79,7 @@ class Invite {
   }
 }
 
-/// A "sync with me" code an existing member shows: `tabkin://sync?g=..&a=host:port`.
+/// A "sync with me" code an existing member shows: `teili://sync?g=..&a=host:port`.
 class SyncOffer {
   const SyncOffer({required this.groupId, required this.address});
   final String groupId;

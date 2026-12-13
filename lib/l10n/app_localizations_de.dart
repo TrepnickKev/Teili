@@ -235,10 +235,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutSupportText =>
-      'Teili entsteht in der Freizeit. Wenn es dir das Aufteilen von Rechnungen mit Freunden leichter macht, freue ich mich über ein paar Sats per Lightning oder Bitcoin. Jeder Beitrag hält das Projekt am Leben. Danke!';
+      'Teili entsteht in der Freizeit. Wenn es dir das Aufteilen von Rechnungen mit Freunden leichter macht, freue ich mich über ein paar Sats per Lightning oder Bitcoin. Jeder Beitrag hält das Projekt am Leben. Danke! Fehlermeldungen oder Wünsche auf GitHub sind genauso willkommen.';
 
   @override
   String get aboutDonate => 'Spenden per Lightning oder Bitcoin';
+
+  @override
+  String get aboutContributeOnGithub => 'Auf GitHub mitwirken';
 
   @override
   String get aboutCopyAddress => 'Adresse kopieren';

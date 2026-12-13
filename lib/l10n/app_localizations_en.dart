@@ -233,10 +233,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutSupportText =>
-      'Teili is built and maintained in spare time. If it makes splitting bills with friends easier, consider tossing a few sats via Lightning or Bitcoin. Every bit keeps the project alive. Thank you!';
+      'Teili is built and maintained in spare time. If it makes splitting bills with friends easier, consider tossing a few sats via Lightning or Bitcoin. Every bit keeps the project alive. Thank you! Reporting bugs or feature requests on GitHub is just as welcome.';
 
   @override
   String get aboutDonate => 'Donate via Lightning or Bitcoin';
+
+  @override
+  String get aboutContributeOnGithub => 'Contribute on GitHub';
 
   @override
   String get aboutCopyAddress => 'Copy address';

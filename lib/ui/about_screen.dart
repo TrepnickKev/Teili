@@ -40,6 +40,13 @@ class AboutScreen extends StatelessWidget {
 
   /// Hands the address to an installed Lightning wallet. Without one, the
   /// address is copied instead.
+  Future<void> _openGithub() async {
+    await launchUrl(
+      Uri.parse('https://github.com/TrepnickKev/Teili'),
+      mode: LaunchMode.externalApplication,
+    );
+  }
+
   Future<void> _donateLn(BuildContext context) async {
     var opened = false;
     try {
@@ -177,6 +184,15 @@ class AboutScreen extends StatelessWidget {
                 onPressed: () => _copyBtc(context),
               ),
             ],
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              icon: const Icon(Icons.open_in_new, size: 18),
+              label: Text(l.aboutContributeOnGithub),
+              onPressed: _openGithub,
+            ),
           ),
         ],
       ),

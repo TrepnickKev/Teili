@@ -464,7 +464,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutSupportText.
   ///
   /// In en, this message translates to:
-  /// **'Teili is built and maintained in spare time. If it makes splitting bills with friends easier, consider tossing a few sats via Lightning or Bitcoin. Every bit keeps the project alive. Thank you!'**
+  /// **'Teili is built and maintained in spare time. If it makes splitting bills with friends easier, consider tossing a few sats via Lightning or Bitcoin. Every bit keeps the project alive. Thank you! Reporting bugs or feature requests on GitHub is just as welcome.'**
   String get aboutSupportText;
 
   /// No description provided for @aboutDonate.
@@ -472,6 +472,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Donate via Lightning or Bitcoin'**
   String get aboutDonate;
+
+  /// No description provided for @aboutContributeOnGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribute on GitHub'**
+  String get aboutContributeOnGithub;
 
   /// No description provided for @aboutCopyAddress.
   ///

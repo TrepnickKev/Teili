@@ -1,0 +1,45 @@
+Teili teilt Rechnungen in einer Gruppe auf, mit Freunden, Familie oder der WG. Wer hat was bezahlt, wer schuldet wem wie viel, und wie wird man mit möglichst wenigen Zahlungen quitt.
+
+Es gibt kein Konto und keinen Teili-Server. Jede Gruppe liegt nur auf den Handys ihrer Mitglieder und wird direkt zwischen ihnen synchronisiert. Sobald alle Mitglieder eine Gruppe gelöscht haben, ist sie weg.
+
+WAS TEILI KANN
+
+* Gruppe anlegen und andere per QR-Code oder Link einladen.
+* Rechnungen eintragen und gleichmäßig oder nach Prozent aufteilen, in jeder Währung.
+* Salden sehen und den kürzesten Weg, um quitt zu werden.
+* Eine Zahlung mit einem Tipp auf Bezahlen eintragen, auch Teilzahlungen. Zahlungen stehen als „Quitt“ in der Rechnungsliste, und eine Gruppe, in der alle quitt sind, bekommt ein Quitt-Abzeichen.
+* Rechnungen bearbeiten und löschen. Jede Änderung bleibt im Verlauf der Rechnung sichtbar.
+* Auf Wunsch Benachrichtigungen über neue Rechnungen und Mitglieder, während Teili geschlossen ist.
+
+SYNC OHNE SERVER
+
+* Im selben WLAN finden sich die Handys und tauschen neue Rechnungen direkt aus.
+* Unterwegs synchronisieren Gruppen über öffentliche Nostr-Relays. Die Relays sehen nur verschlüsselte Daten unter einem zufälligen Thema, und nach 90 Tagen verfallen sie.
+* Stell eine Gruppe auf „Nur WLAN“, wenn sie dein Heimnetz nie verlassen soll.
+* Jeder Eintrag ist von dem Mitglied signiert, das ihn angelegt hat. Niemand kann die Rechnungen anderer verändern.
+
+MIT LIGHTNING QUITT WERDEN (OPTIONAL)
+
+* Mitglieder können eine Lightning-Adresse oder ein LNURL-pay hinterlegen.
+* Wer ihnen Geld schuldet, bekommt einen Knopf „Mit Lightning bezahlen“. Teili rechnet den Betrag in Sats um und gibt die Rechnung an deine Lightning-Wallet-App weiter.
+* Teili verwahrt und bewegt nie Geld. Bezahlt wird in deiner eigenen Wallet.
+
+NEUES HANDY
+
+* Zieh deine Identität und deine Gruppen mit einem Umzugscode auf ein neues Handy um, auf Wunsch mit einer Passphrase geschützt. Die Rechnungen kommen von den anderen Mitgliedern wieder.
+
+DATENSCHUTZ
+
+* Kein Konto, keine E-Mail, keine Telefonnummer.
+* Keine Analyse, keine Werbung, keine fremden SDKs.
+* Teili spricht mit den Nostr-Relays deiner Gruppen und, nur wenn du mit Lightning bezahlst, mit mempool.space für den Wechselkurs und dem Wallet-Server des Empfängers. Das ist die ganze Liste.
+* Die Cloud-Sicherung ist absichtlich aus. Nimm stattdessen den Umzugscode.
+
+SPRACHEN
+
+Deutsch und Englisch.
+
+OPEN SOURCE
+
+Code, Fehlermeldungen und Wünsche auf GitHub:
+https://github.com/TrepnickKev/Teili

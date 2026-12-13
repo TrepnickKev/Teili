@@ -4,6 +4,31 @@ Split bills with friends and family, Splitwise-style, without servers.
 A group lives only on its members' phones and syncs peer-to-peer. Once every
 member deletes it, it is gone.
 
+[![Latest release](https://img.shields.io/github/v/release/TrepnickKev/Teili?label=latest&color=26a69a)](https://github.com/TrepnickKev/Teili/releases/latest)
+
+## Install
+
+Grab the latest APK from
+**[Releases](https://github.com/TrepnickKev/Teili/releases/latest)**.
+
+| File | For |
+|---|---|
+| `Teili-v*.*.*-arm64-v8a.apk` | Modern phones (most users) |
+| `Teili-v*.*.*-armeabi-v7a.apk` | Older 32-bit Android phones |
+| `Teili-v*.*.*-x86_64.apk` | Emulators / Chromebooks |
+
+1. On your phone, enable "Install unknown apps" for your file manager or
+   browser
+2. Tap the APK → **Install**
+
+The F-Droid build is reproducible: F-Droid rebuilds each release from source
+and ships it with the same signature as the GitHub APKs, so the two can update
+each other. Google Play installs are signed by Google; to switch between Play
+and the others, move your identity with the move code, uninstall, install the
+other one and restore.
+
+Requires **Android 7.0** (API 24) or newer.
+
 ## How it works
 
 - **Identity:** an Ed25519 keypair per phone (`lib/core/identity.dart`). The
@@ -79,9 +104,15 @@ Native Android libraries pulled in by plugins, all open source:
 QR scanning uses zxing-cpp, because the more common `mobile_scanner` needs
 ML Kit.
 
+The release build also leaves out the Google-encrypted dependency list AGP
+adds to APKs (F-Droid rejects it; the Play bundle keeps it), links the
+plugins' native libraries without a build ID, and strips the audio, storage
+and foreground-service permissions the plugins pull in but Teili never uses.
+
 ## Develop
 
-Requires Flutter >= 3.50 (same as EmberSpark).
+Requires Flutter >= 3.50 (same as EmberSpark). Release builds use the exact
+version in `FLUTTER_VERSION` of `.github/workflows/build.yml`.
 
 ```sh
 flutter pub get
@@ -89,6 +120,37 @@ flutter analyze
 flutter test
 flutter run
 ```
+
+Build APKs to sideload:
+
+```sh
+flutter build apk --release --split-per-abi
+```
+
+Release signing needs an `android/key.properties` with your own keystore
+(`storeFile`, `storePassword`, `keyAlias`, `keyPassword`, with `storeFile`
+relative to `android/app`); without it, release builds are signed with the
+debug key. `TEILI_UNSIGNED_RELEASE=1` builds an unsigned APK, which is what
+F-Droid does. Official releases are built by the `Build & publish` GitHub
+workflow, which signs with the keystore from the repository secrets, uploads
+the AAB to Google Play and attaches the APKs to a GitHub release. The secrets
+it needs, and the steps on Google Play and F-Droid, are in
+[STORE_CHECKLIST.md](STORE_CHECKLIST.md).
+
+### Releasing
+
+1. Bump `version:` in `pubspec.yaml`, e.g. `0.1.0+1` to `0.1.1+2`. The part
+   after `+` is the Android version code and must only ever grow. The App
+   Bundle uses it as is; split APKs get code * 10 + 1 (armeabi-v7a), 2
+   (arm64-v8a) or 3 (x86_64).
+2. Add `fastlane/metadata/android/<locale>/changelogs/<code>.txt` in `en-US`
+   and `de-DE` for the three APK codes, e.g. `21.txt`, `22.txt`, `23.txt`.
+3. Commit on `main`, then run the `Build & publish` workflow on `main`. It
+   reads the version from `pubspec.yaml`, fails if the tag already exists, and
+   creates the tag `v<version>`. F-Droid picks up new tags, rebuilds that
+   commit and checks that its APKs match the ones on the GitHub release.
+4. When updating Flutter, change `FLUTTER_VERSION` in the workflow and the
+   `flutter@` srclib of the F-Droid recipe together.
 
 ## Support
 

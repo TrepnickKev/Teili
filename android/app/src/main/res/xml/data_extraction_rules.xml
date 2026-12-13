@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  flutter_secure_storage holds the identity key, whose Android Keystore key
+  is never backed up. A restored copy of the app data could not be decrypted
+  on the new phone, and a cloud copy of the group keys would leave the
+  members' phones. Opt out of both transports entirely: moving to a new phone
+  goes through Settings → Your identity → move code, and the groups fill in
+  again from the other members and the relays.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root"/>
+        <exclude domain="file"/>
+        <exclude domain="database"/>
+        <exclude domain="sharedpref"/>
+        <exclude domain="external"/>
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root"/>
+        <exclude domain="file"/>
+        <exclude domain="database"/>
+        <exclude domain="sharedpref"/>
+        <exclude domain="external"/>
+    </device-transfer>
+</data-extraction-rules>

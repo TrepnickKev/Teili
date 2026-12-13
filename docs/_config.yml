@@ -1,0 +1,17 @@
+# GitHub Pages / Jekyll config.
+#
+# Hard-coding the repository info below keeps Pages from calling the GitHub
+# API at build time via jekyll-github-metadata, which can fail and take the
+# auto-generated pages-build-deployment workflow down with it.
+
+title: Teili
+repository: TrepnickKev/Teili
+url: https://trepnickkev.github.io/Teili
+
+# Render every markdown file at /<basename> without trailing slash, so
+# docs/privacy.md serves at https://.../Teili/privacy.
+permalink: /:basename
+
+# Declare the github object as already-populated so jekyll-github-metadata
+# treats it as resolved and skips the API call.
+github: [metadata]

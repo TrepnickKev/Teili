@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notification icon is referenced only by string name from Dart
+     (flutter_local_notifications, lib/background/background_check.dart), so
+     the release resource shrinker cannot see it is used and could strip it,
+     making notifications fail to post. Keep. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@mipmap/ic_launcher" />

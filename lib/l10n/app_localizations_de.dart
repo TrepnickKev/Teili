@@ -309,7 +309,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get groupConnectWifi =>
-      'Verbinde dich mit einem WLAN, um in der Nähe abzugleichen';
+      'Verbinde dich mit einem WLAN, um in der Nähe zu synchronisieren';
 
   @override
   String get groupSyncCodeTitle => 'Sync-Code';

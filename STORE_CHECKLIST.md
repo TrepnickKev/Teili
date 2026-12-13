@@ -1,0 +1,204 @@
+# Release checklist: Google Play and F-Droid
+
+The in-repo work is done: release signing from `android/key.properties`, R8 and
+resource shrinking, split APKs with F-Droid version codes, a reproducible
+native build, the release workflow (`.github/workflows/build.yml`), store
+texts in `fastlane/metadata/android/` and the privacy policy in `docs/`. This
+file lists the steps that happen **outside** the repo.
+
+## One-time setup
+
+- [ ] **Make the repository public** at <https://github.com/TrepnickKev/Teili/settings>.
+  F-Droid and the privacy policy page both need it.
+- [ ] **Create the upload keystore** on your own machine and keep a backup
+  outside the repo. If it is lost, F-Droid and sideloaded installs cannot be
+  updated any more:
+
+  ```sh
+  keytool -genkeypair -v -keystore teili-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias teili
+  ```
+
+- [ ] **Add the repository secrets** at
+  <https://github.com/TrepnickKev/Teili/settings/secrets/actions>:
+
+  | Secret | Value |
+  |---|---|
+  | `RELEASE_KEYSTORE_BASE64` | The keystore, base64-encoded (`base64 -w0 teili-release.jks`, or `[Convert]::ToBase64String([IO.File]::ReadAllBytes("teili-release.jks"))` in PowerShell) |
+  | `RELEASE_KEYSTORE_PASSWORD` | The keystore password |
+  | `RELEASE_KEY_ALIAS` | The key alias, e.g. `teili` |
+  | `RELEASE_KEY_PASSWORD` | The key password |
+  | `PLAY_SERVICE_ACCOUNT_JSON` | Optional: the Google Play service account key (JSON). Without it the workflow skips the Play upload |
+
+- [ ] **Enable GitHub Pages** at <https://github.com/TrepnickKev/Teili/settings/pages>
+  → Source: deploy from branch → `main` / `/docs`. The privacy policy is then at
+  <https://trepnickkev.github.io/Teili/privacy>.
+
+## Google Play
+
+- [ ] **Create the app** in the Play Console → All apps → Create app:
+  - Package name: `com.trepnickkev.teili` *(IRREVERSIBLE, matches `applicationId`)*
+  - App name: `Teili`
+  - Category: `Finance`
+  - Free / no in-app purchases / no ads
+- [ ] **Play App Signing**: on the first upload, your keystore becomes the
+  upload key and Google holds the app signing key. Play installs are therefore
+  signed by Google; to switch between Play and F-Droid or GitHub APKs, users
+  uninstall first and move with the move code.
+- [ ] **Service account** for the upload: Play Console → Setup → API access,
+  grant it release rights for Teili, then put its JSON key in
+  `PLAY_SERVICE_ACCOUNT_JSON`. The Play API only accepts uploads to an app
+  that already has one release, so upload the first AAB by hand.
+
+### App-content forms
+
+- [ ] **Privacy policy URL**: `https://trepnickkev.github.io/Teili/privacy`
+- [ ] **App access**: all functionality is available without special access
+  (no login).
+- [ ] **Ads**: No
+- [ ] **Content rating**: utility/finance, no violence, no gambling, no user
+  chat. Expect PEGI 3 / ESRB Everyone.
+- [ ] **Target audience**: 18+ (a bill-splitting tool, not directed at children)
+- [ ] **Data safety**:
+  - No data collected by the developer. Everything stays on the device or is
+    exchanged encrypted between the members' phones.
+  - Shared off the device: group entries, end-to-end encrypted, to the
+    user's chosen Nostr relays; for Lightning payments only, a price request to
+    mempool.space and an invoice request to the recipient's wallet server.
+  - No analytics, advertising or crash reporting.
+- [ ] **Financial features**: none of the listed ones. Teili records who owes
+  whom and can hand a Lightning invoice to the user's own wallet app; it never
+  holds, sends or exchanges money.
+
+### Store listing assets
+
+The texts come from `fastlane/metadata/android/<locale>/` (title, short and
+full description, changelogs) and the 512 px icon from
+`fastlane/metadata/android/en-US/images/icon.png`. Still missing:
+
+- [ ] **2 to 8 phone screenshots** per language in
+  `fastlane/metadata/android/<locale>/images/phoneScreenshots/`
+  (F-Droid shows them too)
+- [ ] **Feature graphic**: 1024×500 PNG/JPG, no alpha (Play only)
+
+### Testing track gate
+
+New developer accounts need a closed test with at least 12 testers for 14
+days before the Production track opens. The workflow uploads to the
+Internal testing track.
+
+## F-Droid
+
+F-Droid rebuilds each release from source and checks that its APKs match the
+ones on the GitHub release (reproducible build). It then ships them with the
+same signature as the GitHub APKs, so the two can update each other.
+
+- [ ] **Release on GitHub first** (see "Releasing" in the README), so a tag
+  `v<version>` and the signed APKs exist.
+- [ ] **Get the certificate fingerprint** for `AllowedAPKSigningKeys`:
+
+  ```sh
+  keytool -list -v -keystore teili-release.jks -alias teili | grep SHA256
+  ```
+
+  Use it lowercase and without colons.
+- [ ] **Open a merge request** on <https://gitlab.com/fdroid/fdroiddata> adding
+  `metadata/com.trepnickkev.teili.yml`. Draft, based on EmberSpark's recipe
+  (one build entry per ABI; Flutter comes from the `flutter` srclib, because
+  this repository uses SHA-256 object IDs and cannot hold Flutter as a
+  submodule):
+
+```yaml
+Categories:
+  - Money
+License: GPL-3.0-only
+AuthorName: Trepnick Solutions
+SourceCode: https://github.com/TrepnickKev/Teili
+IssueTracker: https://github.com/TrepnickKev/Teili/issues
+Changelog: https://github.com/TrepnickKev/Teili/releases
+Bitcoin: bc1qcvm7vc3cqt3dazjj9pqvxdg0pxuxf3jtdaf5la
+
+AutoName: Teili
+
+RepoType: git
+Repo: https://github.com/TrepnickKev/Teili.git
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 11
+    commit: v0.1.0
+    sudo:
+      - mkdir -p /home/runner/work/Teili
+      - chown -R vagrant /home/runner
+    output: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+    binary: https://github.com/TrepnickKev/Teili/releases/download/v%v/Teili-v%v-armeabi-v7a.apk
+    srclibs:
+      - flutter@3.50.2
+    rm:
+      - ios
+    prebuild:
+      - export repo=/home/runner/work/Teili/Teili
+      - cd ..
+      - mv com.trepnickkev.teili $repo
+      - pushd $repo
+      - cp -a $$flutter$$ .flutter
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - .flutter/bin/flutter config --no-analytics
+      - .flutter/bin/flutter pub get --enforce-lockfile
+      - popd
+      - mv $repo com.trepnickkev.teili
+    scanignore:
+      - .flutter/bin/cache
+    scandelete:
+      - .flutter
+      - .pub-cache
+    build:
+      - export repo=/home/runner/work/Teili/Teili
+      - cd ..
+      - mv com.trepnickkev.teili $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache TEILI_UNSIGNED_RELEASE=1
+      - .flutter/bin/flutter build apk --release --split-per-abi --target-platform=android-arm
+      - popd
+      - mv $repo com.trepnickkev.teili
+    ndk: r28c
+
+  # Two more entries like the one above:
+  #   versionCode 12, app-arm64-v8a-release.apk, Teili-v%v-arm64-v8a.apk,
+  #     --target-platform=android-arm64
+  #   versionCode 13, app-x86_64-release.apk, Teili-v%v-x86_64.apk,
+  #     --target-platform=android-x64
+
+AllowedAPKSigningKeys: <sha256 of your certificate, lowercase, no colons>
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v\d+\.\d+\.\d+$
+VercodeOperation:
+  - '%c * 10 + 1'
+  - '%c * 10 + 2'
+  - '%c * 10 + 3'
+UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
+CurrentVersion: 0.1.0
+CurrentVersionCode: 13
+```
+
+  When Flutter is updated, change `FLUTTER_VERSION` in the workflow and the
+  `flutter@` srclib in the recipe together, or the APKs differ.
+
+## Per-release smoke check (release build, R8)
+
+- [ ] Create a group, scan an invite QR on a second phone (zxing + CameraX under R8)
+- [ ] Sync on the same Wi-Fi (bonsoir mDNS under R8)
+- [ ] Sync over the relays and get a notification with the app closed (workmanager, flutter_local_notifications under R8)
+- [ ] Move code: restore on a fresh install (flutter_secure_storage under R8)
+- [ ] Pay with Lightning opens the wallet app (url_launcher, LNURL-pay)
+- [ ] About shows the version of the release tag
+
+If a path crashes only in the release build, add the missing `-keep` rule to
+`android/app/proguard-rules.pro`.
+
+## Yearly
+
+- **`targetSdk`**: Google Play raises the floor every August. Update
+  `targetSdk` in `android/app/build.gradle.kts` before that year's deadline.
+- **Privacy policy**: check `docs/privacy.md` whenever a permission, a
+  network host or a stored field is added.

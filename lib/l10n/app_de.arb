@@ -82,7 +82,7 @@
   "groupRelaySyncOff": "Sync über Relays ist für diese Gruppe aus (Nur WLAN)",
   "groupSynced": "Synchronisiert: {sent} gesendet, {received} empfangen",
   "groupRelaySyncFailed": "Sync über Relays fehlgeschlagen: {error}",
-  "groupConnectWifi": "Verbinde dich mit einem WLAN, um in der Nähe abzugleichen",
+  "groupConnectWifi": "Verbinde dich mit einem WLAN, um in der Nähe zu synchronisieren",
   "groupSyncCodeTitle": "Sync-Code",
   "groupSyncCodeExplanation": "Ein anderes Mitglied im selben WLAN scannt diesen Code, dann tauscht ihr alle neuen Rechnungen in beide Richtungen aus.",
   "groupPasteSyncLinkTitle": "Sync-Link einfügen",

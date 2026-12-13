@@ -46,3 +46,14 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Release signing: never check these into source control.
+# Provided by CI from GitHub Secrets, or by you locally.
+/android/key.properties
+/android/app/release.keystore
+key.properties
+*.keystore
+*.jks
+
+# Flutter SDK cloned by the release workflow and the F-Droid recipe
+/.flutter/

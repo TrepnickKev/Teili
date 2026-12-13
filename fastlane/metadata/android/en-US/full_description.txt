@@ -1,0 +1,45 @@
+Teili splits bills within a group of friends, family or flatmates. Who paid what, who owes whom, and how to settle up with as few payments as possible.
+
+There is no account and no Teili server. Each group lives only on its members' phones and syncs directly between them. Once every member deletes a group, it is gone.
+
+WHAT IT DOES
+
+* Create a group and invite others with a QR code or a link.
+* Add bills and split them equally or by percentage, in any currency.
+* See balances and the shortest way to settle up.
+* Record a payment with one tap on Pay, also partial payments. Payments show as "Settled up" in the bill list, and a group where everyone is even gets a Settled up badge.
+* Edit and delete bills. Every change is kept in the bill's history.
+* Optional notifications about new bills and members while Teili is closed.
+
+SYNC WITHOUT A SERVER
+
+* On the same Wi-Fi, phones find each other and swap new bills directly.
+* Away from home, groups sync over public Nostr relays. The relays only see encrypted data under a random topic, and it expires after 90 days.
+* Set a group to Wi-Fi only if it should never leave your local network.
+* Every entry is signed by the member who made it, so nobody can change someone else's bills.
+
+SETTLE UP WITH LIGHTNING (OPTIONAL)
+
+* Members can add a Lightning address or an LNURL-pay.
+* Whoever owes them money gets a "Pay with Lightning" button. Teili converts the amount to sats and hands the invoice to your Lightning wallet app.
+* Teili never holds or moves money. Paying happens in your own wallet.
+
+NEW PHONE
+
+* Move your identity and your groups to a new phone with a move code, optionally protected by a passphrase. The bills fill in again from the other members.
+
+PRIVACY
+
+* No account, no email, no phone number.
+* No analytics, no ads, no third-party SDKs.
+* Teili contacts the Nostr relays of your groups, and only when you pay with Lightning, mempool.space for the exchange rate and the recipient's wallet server. That is the full list.
+* Cloud backup is turned off on purpose. Use the move code instead.
+
+LANGUAGES
+
+English and German.
+
+OPEN SOURCE
+
+Code, issues and feature requests on GitHub:
+https://github.com/TrepnickKev/Teili

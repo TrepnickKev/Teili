@@ -7,7 +7,7 @@ permalink: /privacy
 
 *Last updated: 2026-12-13*
 
-Teili is an open-source app for splitting bills within a group of friends, family or flatmates. It is published by the Teili project on GitHub. This policy describes exactly what data Teili handles, where it goes, and what it does **not** do.
+Teili is an open-source app for splitting bills within a group of friends, family or flatmates. It is published by the Teili project on GitHub. This policy describes exactly what data Teili handles, where it goes, and what it does **not** do. The German version, [Datenschutzerklärung](datenschutz), is the binding one.
 
 ## TL;DR
 
@@ -16,6 +16,17 @@ Teili is an open-source app for splitting bills within a group of friends, famil
 - Teili never holds or moves money. Lightning payments happen in your own wallet app.
 - **No analytics, no ads, no third-party SDKs, no telemetry.**
 - Auto-backup to Google Drive and device-to-device transfer are **disabled**. Moving to a new phone goes through the move code in Settings.
+
+## Controller
+
+[NAME]
+[STREET AND NUMBER]
+[POSTCODE CITY]
+Germany
+
+Email: [EMAIL ADDRESS]
+
+Almost everything below happens on your phone or between the phones of your group. We, the publisher of the app, see none of it and store no data about you.
 
 ## Data stored on your device
 
@@ -42,6 +53,12 @@ If you turn on notifications, Teili checks the Nostr relays of your groups in th
 
 Scanning a QR code happens on your device only. Nothing is uploaded. Teili does **not** contact any server operated by the Teili project itself.
 
+## Legal bases
+
+- Splitting, syncing and paying with Lightning are what you use Teili for; the processing they need is based on Art. 6(1)(b) GDPR.
+- That servers see your IP address cannot be avoided for a connection over the internet; this is based on our legitimate interest in offering a working app, Art. 6(1)(f) GDPR.
+- Teili uses notifications and the camera only once you allow them in Android, and you can withdraw that in the Android settings at any time.
+
 ## Permissions
 
 | Android permission | Purpose |
@@ -59,9 +76,21 @@ The camera is marked optional, so the app still installs on devices without one.
 
 Teili opts **out** of Android Auto Backup to Google Drive and of device-to-device transfer (`android:allowBackup="false"` and data-extraction rules that exclude all storage). The identity key cannot be restored on another phone anyway, and a cloud copy of the group keys would leave the members' phones. To move to a new phone, use Settings → Your identity → Move to a new phone.
 
+## App stores
+
+If you install Teili from Google Play or F-Droid, these stores process data for downloads and updates under their own privacy policies. Teili itself sends them nothing.
+
 ## Children
 
 Teili is not directed at children under 13.
+
+## Your rights
+
+Under the GDPR you have the right of access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and to object to processing based on Art. 6(1)(f) (Art. 21). As we store no data about you, we can usually only confirm that we hold nothing. Your data is on your phone: edit or delete entries in the app, leave a group or uninstall the app. Entries already on other members' phones cannot be deleted by us.
+
+You also have the right to lodge a complaint with a data protection supervisory authority, for example the one responsible for us:
+
+[NAME AND ADDRESS OF THE STATE DATA PROTECTION AUTHORITY]
 
 ## Open source
 
@@ -69,7 +98,7 @@ Teili is open source. The code that handles everything described above is public
 
 ## Contact
 
-Questions, complaints, or data requests: open an issue at <https://github.com/TrepnickKev/Teili/issues>.
+Questions, complaints, or data requests: write to the email address under Controller above, or open an issue at <https://github.com/TrepnickKev/Teili/issues>.
 
 ## Changes
 

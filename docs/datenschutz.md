@@ -76,6 +76,7 @@ Unter Einstellungen → Deine Identität → Auf ein neues Handy umziehen zeigt 
 | `CHANGE_WIFI_MULTICAST_STATE` | Handys anderer Mitglieder im selben WLAN finden (mDNS) |
 | `CAMERA` | QR-Codes scannen |
 | `POST_NOTIFICATIONS` | Optionale Benachrichtigungen über neue Rechnungen und Mitglieder |
+| `VIBRATE` | Eine Benachrichtigung vibrieren lassen, wie in Android eingestellt |
 | `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` | Die Prüfung im Hintergrund zu Ende bringen und nach einem Neustart weiter planen |
 
 ## Cloud-Sicherung

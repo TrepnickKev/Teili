@@ -17,6 +17,7 @@ class AboutScreen extends StatelessWidget {
 
   /// On-chain address, the same as EmberSpark's.
   static const btcDonation = 'bc1qcvm7vc3cqt3dazjj9pqvxdg0pxuxf3jtdaf5la';
+  static const githubUrl = 'https://github.com/TrepnickKev/Teili';
 
   Future<void> _copyBtc(BuildContext context) async {
     await Clipboard.setData(const ClipboardData(text: btcDonation));
@@ -38,15 +39,26 @@ class AboutScreen extends StatelessWidget {
     );
   }
 
-  /// Hands the address to an installed Lightning wallet. Without one, the
-  /// address is copied instead.
-  Future<void> _openGithub() async {
-    await launchUrl(
-      Uri.parse('https://github.com/TrepnickKev/Teili'),
-      mode: LaunchMode.externalApplication,
-    );
+  /// Opens the repository in the browser. Without one, the link is copied
+  /// instead.
+  Future<void> _openGithub(BuildContext context) async {
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        Uri.parse(githubUrl),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {}
+    if (opened || !context.mounted) return;
+    final message = AppLocalizations.of(context)!.aboutNoBrowser;
+    await Clipboard.setData(const ClipboardData(text: githubUrl));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// Hands the address to an installed Lightning wallet. Without one, the
+  /// address is copied instead.
   Future<void> _donateLn(BuildContext context) async {
     var opened = false;
     try {
@@ -105,10 +117,8 @@ class AboutScreen extends StatelessWidget {
               child: ListTile(
                 leading: const Icon(Icons.description_outlined),
                 title: Text(l.aboutLicenses),
-                onTap: () => showLicensePage(
-                  context: context,
-                  applicationName: 'Teili',
-                ),
+                onTap: () =>
+                    showLicensePage(context: context, applicationName: 'Teili'),
               ),
             ),
           ],
@@ -191,7 +201,7 @@ class AboutScreen extends StatelessWidget {
             child: TextButton.icon(
               icon: const Icon(Icons.open_in_new, size: 18),
               label: Text(l.aboutContributeOnGithub),
-              onPressed: _openGithub,
+              onPressed: () => _openGithub(context),
             ),
           ),
         ],

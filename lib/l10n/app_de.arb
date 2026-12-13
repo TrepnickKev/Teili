@@ -63,6 +63,7 @@
   "aboutSupport": "Entwicklung unterstützen",
   "aboutSupportText": "Teili entsteht in der Freizeit. Wenn es dir das Aufteilen von Rechnungen mit Freunden leichter macht, freue ich mich über ein paar Sats per Lightning oder Bitcoin. Jeder Beitrag hält das Projekt am Leben. Danke! Fehlermeldungen oder Wünsche auf GitHub sind genauso willkommen.",
   "aboutDonate": "Spenden per Lightning oder Bitcoin",
+  "aboutNoBrowser": "Kein Browser gefunden. Link kopiert.",
   "aboutContributeOnGithub": "Auf GitHub mitwirken",
   "aboutCopyAddress": "Adresse kopieren",
   "groupSyncNearby": "Mit einem Mitglied in der Nähe synchronisieren",

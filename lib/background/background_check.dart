@@ -47,7 +47,7 @@ class BackgroundCheck {
 
   static Future<void> _initNotifications() => _notifications.initialize(
     settings: const InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      android: AndroidInitializationSettings('@drawable/ic_stat_teili'),
     ),
   );
 

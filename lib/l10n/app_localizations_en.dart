@@ -239,6 +239,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutDonate => 'Donate via Lightning or Bitcoin';
 
   @override
+  String get aboutNoBrowser => 'No browser found. Link copied.';
+
+  @override
   String get aboutContributeOnGithub => 'Contribute on GitHub';
 
   @override

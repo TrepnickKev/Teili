@@ -66,6 +66,7 @@ Scanning a QR code happens on your device only. Nothing is uploaded. Teili does 
 | `CHANGE_WIFI_MULTICAST_STATE` | Find other members' phones on the same Wi-Fi (mDNS) |
 | `CAMERA` | Scan invite, sync and move codes, and Lightning addresses |
 | `POST_NOTIFICATIONS` | Optional notifications about new bills and members |
+| `VIBRATE` | Let a notification vibrate, as set in Android |
 | `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` | Let the background check finish and keep it scheduled after a restart |
 
 The camera is marked optional, so the app still installs on devices without one.

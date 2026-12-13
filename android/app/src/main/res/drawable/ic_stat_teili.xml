@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon for notifications: the two receipts of
+     assets/icon/app_icon.svg, white on transparent, since Android draws the
+     small icon from its alpha channel only. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:scaleX="0.06875"
+        android:scaleY="0.06875"
+        android:translateX="-5.6"
+        android:translateY="-5.6">
+        <group
+            android:pivotX="256"
+            android:pivotY="256"
+            android:rotation="-6">
+            <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M136,106 L248,106 L248,394 L220,370 L192,394 L164,370 L136,394 Z M170.0,154 h48.0 a8.0,8.0 0 0 1 0,16 h-48.0 a8.0,8.0 0 0 1 0,-16 z M170.0,204 h48.0 a8.0,8.0 0 0 1 0,16 h-48.0 a8.0,8.0 0 0 1 0,-16 z M170.0,254 h48.0 a8.0,8.0 0 0 1 0,16 h-48.0 a8.0,8.0 0 0 1 0,-16 z M173.0,318 h18.0 a11.0,11.0 0 0 1 0,22 h-18.0 a11.0,11.0 0 0 1 0,-22 z" />
+            <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M264,118 L376,118 L376,406 L348,382 L320,406 L292,382 L264,406 Z M294.0,166 h48.0 a8.0,8.0 0 0 1 0,16 h-48.0 a8.0,8.0 0 0 1 0,-16 z M294.0,216 h48.0 a8.0,8.0 0 0 1 0,16 h-48.0 a8.0,8.0 0 0 1 0,-16 z M294.0,266 h48.0 a8.0,8.0 0 0 1 0,16 h-48.0 a8.0,8.0 0 0 1 0,-16 z M297.0,330 h18.0 a11.0,11.0 0 0 1 0,22 h-18.0 a11.0,11.0 0 0 1 0,-22 z" />
+        </group>
+    </group>
+</vector>

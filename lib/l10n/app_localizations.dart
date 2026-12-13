@@ -473,6 +473,12 @@ abstract class AppLocalizations {
   /// **'Donate via Lightning or Bitcoin'**
   String get aboutDonate;
 
+  /// No description provided for @aboutNoBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'No browser found. Link copied.'**
+  String get aboutNoBrowser;
+
   /// No description provided for @aboutContributeOnGithub.
   ///
   /// In en, this message translates to:

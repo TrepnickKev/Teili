@@ -125,6 +125,7 @@
   "aboutSupport": "Support development",
   "aboutSupportText": "Teili is built and maintained in spare time. If it makes splitting bills with friends easier, consider tossing a few sats via Lightning or Bitcoin. Every bit keeps the project alive. Thank you! Reporting bugs or feature requests on GitHub is just as welcome.",
   "aboutDonate": "Donate via Lightning or Bitcoin",
+  "aboutNoBrowser": "No browser found. Link copied.",
   "aboutContributeOnGithub": "Contribute on GitHub",
   "aboutCopyAddress": "Copy address",
   "groupSyncNearby": "Sync with a nearby member",

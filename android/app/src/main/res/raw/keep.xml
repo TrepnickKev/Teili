@@ -4,4 +4,4 @@
      the release resource shrinker cannot see it is used and could strip it,
      making notifications fail to post. Keep. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@mipmap/ic_launcher" />
+    tools:keep="@drawable/ic_stat_teili" />

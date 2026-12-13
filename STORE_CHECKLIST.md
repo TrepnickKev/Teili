@@ -37,7 +37,10 @@ file lists the steps that happen **outside** the repo.
 
 - [ ] **Create the app** in the Play Console → All apps → Create app:
   - Package name: `com.teili.split` *(IRREVERSIBLE, matches `applicationId`)*
-  - App name: `Teili`
+  - App name: `Teili`. On the store listing, enter the longer title per
+    language: `Teili - Private bill splitting` (en-US) and
+    `Teili - Kosten privat teilen` (de-DE). `title.txt` stays `Teili`,
+    because F-Droid shows it as the app name
   - Category: `Finance`
   - Free / no in-app purchases / no ads
 - [ ] **Play App Signing**: on the first upload, your keystore becomes the
@@ -73,12 +76,11 @@ file lists the steps that happen **outside** the repo.
 
 The texts come from `fastlane/metadata/android/<locale>/` (title, short and
 full description, changelogs) and the 512 px icon from
-`fastlane/metadata/android/en-US/images/icon.png`. Still missing:
-
-- [ ] **2 to 8 phone screenshots** per language in
-  `fastlane/metadata/android/<locale>/images/phoneScreenshots/`
-  (F-Droid shows them too)
-- [ ] **Feature graphic**: 1024×500 PNG/JPG, no alpha (Play only)
+`fastlane/metadata/android/en-US/images/icon.png`. The phone screenshots
+(`images/phoneScreenshots/`, F-Droid shows them too) and the 1024×500 feature
+graphic (`images/featureGraphic.png`, Play only) are there per language;
+`tool/store_screenshots/` remakes them. Upload them by hand in the Play
+Console, as the workflow only uploads the AAB.
 
 ### Testing track gate
 

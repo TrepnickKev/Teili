@@ -178,7 +178,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsNotificationsInfo =>
-      'Tells you about new bills and members while Teili is closed. Teili checks the Nostr relays about every 15 minutes, and Android may wait longer to save battery. Groups set to WLAN Only are not checked.';
+      'Tells you about new bills and members while Teili is closed. Teili checks the Nostr relays about every 15 minutes, and Android may wait longer to save battery. Groups set to Wi-Fi only are not checked.';
 
   @override
   String get settingsNotificationsAndroidOnly =>
@@ -295,7 +295,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupRelaySyncOff =>
-      'Relay sync is off for this group (WLAN Only)';
+      'Relay sync is off for this group (Wi-Fi only)';
 
   @override
   String groupSynced(int sent, int received) {
@@ -335,7 +335,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncModeNostr => 'Nostr Relay';
 
   @override
-  String get syncModeWlan => 'WLAN Only';
+  String get syncModeWlan => 'Wi-Fi only';
 
   @override
   String get syncModeNostrInfo =>
@@ -753,7 +753,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String activitySyncWlan(String who) {
-    return '$who set sync to WLAN Only';
+    return '$who set sync to Wi-Fi only';
   }
 
   @override

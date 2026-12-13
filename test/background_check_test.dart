@@ -93,7 +93,7 @@ void main() {
   });
 
   test(
-    'stays quiet when notifications are off or the group is WLAN only',
+    'stays quiet when notifications are off or the group is Wi-Fi only',
     () async {
       final (a, b) = await twoPhones();
       final settings = SettingsStore(dir);
@@ -120,7 +120,7 @@ void main() {
       await settings.setNotifications(true, alice.publicKeyHex);
       await a.append(alice, EventType.groupSettings, {'nostrRelays': []});
       await GroupStore(dir).save(a);
-      await run(); // Group switched to WLAN Only.
+      await run(); // Group switched to Wi-Fi only.
       expect(shown, isEmpty);
     },
   );

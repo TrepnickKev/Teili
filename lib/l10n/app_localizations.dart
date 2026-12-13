@@ -368,7 +368,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsNotificationsInfo.
   ///
   /// In en, this message translates to:
-  /// **'Tells you about new bills and members while Teili is closed. Teili checks the Nostr relays about every 15 minutes, and Android may wait longer to save battery. Groups set to WLAN Only are not checked.'**
+  /// **'Tells you about new bills and members while Teili is closed. Teili checks the Nostr relays about every 15 minutes, and Android may wait longer to save battery. Groups set to Wi-Fi only are not checked.'**
   String get settingsNotificationsInfo;
 
   /// No description provided for @settingsNotificationsAndroidOnly.
@@ -578,7 +578,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupRelaySyncOff.
   ///
   /// In en, this message translates to:
-  /// **'Relay sync is off for this group (WLAN Only)'**
+  /// **'Relay sync is off for this group (Wi-Fi only)'**
   String get groupRelaySyncOff;
 
   /// No description provided for @groupSynced.
@@ -644,7 +644,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncModeWlan.
   ///
   /// In en, this message translates to:
-  /// **'WLAN Only'**
+  /// **'Wi-Fi only'**
   String get syncModeWlan;
 
   /// No description provided for @syncModeNostrInfo.
@@ -1274,7 +1274,7 @@ abstract class AppLocalizations {
   /// No description provided for @activitySyncWlan.
   ///
   /// In en, this message translates to:
-  /// **'{who} set sync to WLAN Only'**
+  /// **'{who} set sync to Wi-Fi only'**
   String activitySyncWlan(String who);
 
   /// No description provided for @activitySyncNostr.

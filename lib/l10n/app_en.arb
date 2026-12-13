@@ -100,7 +100,7 @@
   "settingsTitle": "Settings",
   "settingsNotificationsDenied": "Teili may not show notifications. You can allow them in the Android settings.",
   "settingsNotifications": "Notifications",
-  "settingsNotificationsInfo": "Tells you about new bills and members while Teili is closed. Teili checks the Nostr relays about every 15 minutes, and Android may wait longer to save battery. Groups set to WLAN Only are not checked.",
+  "settingsNotificationsInfo": "Tells you about new bills and members while Teili is closed. Teili checks the Nostr relays about every 15 minutes, and Android may wait longer to save battery. Groups set to Wi-Fi only are not checked.",
   "settingsNotificationsAndroidOnly": "Only available on Android for now.",
   "settingsLightningAddress": "Lightning address",
   "settingsLightningAddressEmpty": "Optional. Lets others pay you back with Lightning",
@@ -149,7 +149,7 @@
   "groupScanSyncCode": "Scan a member's sync code",
   "groupPasteSyncLink": "Paste a member's sync link",
   "groupSyncViaRelays": "Sync via Nostr relays",
-  "groupRelaySyncOff": "Relay sync is off for this group (WLAN Only)",
+  "groupRelaySyncOff": "Relay sync is off for this group (Wi-Fi only)",
   "groupSynced": "Synced: sent {sent}, received {received}",
   "@groupSynced": {
     "placeholders": {
@@ -184,7 +184,7 @@
     }
   },
   "syncModeNostr": "Nostr Relay",
-  "syncModeWlan": "WLAN Only",
+  "syncModeWlan": "Wi-Fi only",
   "syncModeNostrInfo": "Members stay up to date wherever they are. Public Nostr relays pass the changes on. They only store encrypted entries that expire after 90 days, and they cannot read them.",
   "syncModeWlanInfo": "Nothing leaves your Wi-Fi, but phones only sync when two members have Teili open on the same network at the same time. Bills added on the go show up later, new members see nothing until they meet someone from the group, and there are no notifications while the app is closed.",
   "syncModeForEveryone": "This changes the setting for every member of the group.",
@@ -570,7 +570,7 @@
       }
     }
   },
-  "activitySyncWlan": "{who} set sync to WLAN Only",
+  "activitySyncWlan": "{who} set sync to Wi-Fi only",
   "@activitySyncWlan": {
     "placeholders": {
       "who": {

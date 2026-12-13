@@ -53,7 +53,7 @@ void main() {
         'Alice added Dinner (40.00 EUR)',
         'Bob edited Dinner: amount 40.00 to 45.00 EUR, paid by Bob, '
             'date ${formatDay(DateTime(2026, 12, 8), en)}',
-        'Alice set sync to WLAN Only',
+        'Alice set sync to Wi-Fi only',
         'Alice deleted Dinner (45.00 EUR)',
       ]);
       expect(s.history.map((x) => x.author), [a, b, a, b, a, a]);

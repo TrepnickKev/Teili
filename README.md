@@ -56,7 +56,7 @@ Requires **Android 7.0** (API 24) or newer.
   `lib/sync/lan_discovery.dart`). The announcement holds only a random name
   and the port.
   Each group's sync mode is either "Nostr Relay" (default for new groups) or
-  "WLAN Only". Nostr relays (`lib/sync/nostr_sync.dart`) only see ciphertext
+  "Wi-Fi only". Nostr relays (`lib/sync/nostr_sync.dart`) only see ciphertext
   under a key-derived topic, with a 90-day NIP-40 expiry.
 - **Settle up with Lightning** (optional, `lib/core/lightning.dart`): a
   member can set a Lightning address (name@domain) or an LNURL-pay in
@@ -75,7 +75,7 @@ Requires **Android 7.0** (API 24) or newer.
   `lib/background/`). Relays cannot push and there is no Teili server, so
   WorkManager runs a check about every 15 minutes: it fetches new entries
   from the relays, shows a notification for changes by other members and
-  saves nothing. Groups set to WLAN Only are not checked.
+  saves nothing. Groups set to Wi-Fi only are not checked.
   While the app is open, each group syncs every 30 seconds, when the app comes
   back to the foreground and right after a change. It syncs with members'
   phones it has met before, with Teili phones found on the Wi-Fi and with

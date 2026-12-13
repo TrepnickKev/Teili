@@ -104,7 +104,7 @@ class Activity {
   /// The bill after it was added or edited.
   final Expense? after;
 
-  /// For sync mode changes: the relays afterwards (empty = WLAN Only).
+  /// For sync mode changes: the relays afterwards (empty = Wi-Fi only).
   final List<String>? relays;
 
   /// For joins: who invited the member that time.
@@ -128,7 +128,7 @@ class GroupState {
   String name = '';
   String currency = 'EUR';
 
-  /// Relays for Nostr Relay sync; empty means WLAN Only.
+  /// Relays for Nostr Relay sync; empty means Wi-Fi only.
   List<String> nostrRelays = const [];
 
   /// Whether a settings entry has set [nostrRelays] yet. Until then an

@@ -145,7 +145,9 @@ it needs, and the steps on Google Play and F-Droid, are in
    (arm64-v8a) or 3 (x86_64).
 2. Add `fastlane/metadata/android/<locale>/changelogs/<code>.txt` in `en-US`
    and `de-DE` for the three APK codes, e.g. `21.txt`, `22.txt`, `23.txt`.
-3. Commit on `main`, then run the `Build & publish` workflow on `main`. It
+3. Commit on `main`, then run the `Build & publish` workflow on `main` with
+   "Publish" ticked (unticked, it is a test run that only keeps the signed
+   APKs and the AAB as workflow artifacts). It
    reads the version from `pubspec.yaml`, fails if the tag already exists, and
    creates the tag `v<version>`. F-Droid picks up new tags, rebuilds that
    commit and checks that its APKs match the ones on the GitHub release.

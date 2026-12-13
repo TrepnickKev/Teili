@@ -8,8 +8,16 @@ name: Build & release Android APKs + AAB
 # to the Google Play internal-testing track via a service account (secret
 # PLAY_SERVICE_ACCOUNT_JSON), so it is not stored as an Actions artifact. If
 # that secret is unset the upload step is skipped.
+# With "publish" unticked it is a test run: it builds and signs everything and
+# keeps the APKs and the AAB as workflow artifacts, but creates no tag, no
+# GitHub release and no Play upload.
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish: create the tag and GitHub release and upload to Google Play"
+        type: boolean
+        default: false
 
 env:
   # Forces remaining older JS actions (e.g. r0adkll/upload-google-play@v1) onto
@@ -47,7 +55,7 @@ jobs:
           fi
           name=${BASH_REMATCH[1]}
           code=${BASH_REMATCH[2]}
-          if git rev-parse -q --verify "refs/tags/v$name" >/dev/null; then
+          if [[ "${{ inputs.publish }}" == "true" ]] && git rev-parse -q --verify "refs/tags/v$name" >/dev/null; then
             echo "::error::Tag v$name already exists; bump the version in pubspec.yaml"
             exit 1
           fi
@@ -130,16 +138,27 @@ jobs:
           mv app-release.aab "Teili-v${{ env.VERSION }}.aab"
           ls -lh
 
+      - name: Keep the APKs and the AAB (test run)
+        if: ${{ !inputs.publish }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Teili-v${{ env.VERSION }}-test
+          path: |
+            build/app/outputs/flutter-apk/Teili-v${{ env.VERSION }}-*.apk
+            build/app/outputs/bundle/release/Teili-v${{ env.VERSION }}.aab
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Warn if the Play upload is skipped
         env:
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        if: ${{ env.PLAY_JSON == '' }}
+        if: ${{ inputs.publish && env.PLAY_JSON == '' }}
         run: echo "::warning::PLAY_SERVICE_ACCOUNT_JSON is not set; the AAB is not uploaded to Google Play"
 
       - name: Upload AAB to Google Play (internal track)
         env:
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        if: ${{ env.PLAY_JSON != '' }}
+        if: ${{ inputs.publish && env.PLAY_JSON != '' }}
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ env.PLAY_JSON }}
@@ -149,6 +168,7 @@ jobs:
           status: completed
 
       - name: Publish GitHub release
+        if: ${{ inputs.publish }}
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ env.VERSION }}

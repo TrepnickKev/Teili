@@ -162,7 +162,7 @@ jobs:
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ env.PLAY_JSON }}
-          packageName: com.trepnickkev.teili
+          packageName: com.teili.split
           releaseFiles: build/app/outputs/bundle/release/Teili-v${{ env.VERSION }}.aab
           tracks: internal
           status: completed

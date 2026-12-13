@@ -8,7 +8,7 @@ void main() {
   testWidgets('About shows both donation addresses', (t) async {
     PackageInfo.setMockInitialValues(
       appName: 'Teili',
-      packageName: 'com.trepnickkev.teili',
+      packageName: 'com.teili.split',
       version: '1.0.0',
       buildNumber: '1',
       buildSignature: '',

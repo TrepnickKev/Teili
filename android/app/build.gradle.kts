@@ -18,7 +18,7 @@ val hasReleaseSigning = keystorePropertiesFile.exists().also { exists ->
 }
 
 android {
-    namespace = "com.trepnickkev.teili"
+    namespace = "com.teili.split"
     // Pinned so the build stays valid regardless of Flutter's default
     // (targetSdk must be <= compileSdk).
     // flutter_local_notifications 23 needs 37; targetSdk stays at 36.
@@ -33,7 +33,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.trepnickkev.teili"
+        applicationId = "com.teili.split"
         // flutter_zxing (QR scanner) requires at least API 23. This only sets a
         // floor: Flutter's default (currently 24) applies while it is higher.
         minSdk = maxOf(flutter.minSdkVersion, 23)

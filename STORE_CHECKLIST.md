@@ -36,7 +36,7 @@ file lists the steps that happen **outside** the repo.
 ## Google Play
 
 - [ ] **Create the app** in the Play Console → All apps → Create app:
-  - Package name: `com.trepnickkev.teili` *(IRREVERSIBLE, matches `applicationId`)*
+  - Package name: `com.teili.split` *(IRREVERSIBLE, matches `applicationId`)*
   - App name: `Teili`
   - Category: `Finance`
   - Free / no in-app purchases / no ads
@@ -102,7 +102,7 @@ same signature as the GitHub APKs, so the two can update each other.
 
   Use it lowercase and without colons.
 - [ ] **Open a merge request** on <https://gitlab.com/fdroid/fdroiddata> adding
-  `metadata/com.trepnickkev.teili.yml`. Draft, based on EmberSpark's recipe
+  `metadata/com.teili.split.yml`. Draft, based on EmberSpark's recipe
   (one build entry per ABI; Flutter comes from the `flutter` srclib, because
   this repository uses SHA-256 object IDs and cannot hold Flutter as a
   submodule):
@@ -138,14 +138,14 @@ Builds:
     prebuild:
       - export repo=/home/runner/work/Teili/Teili
       - cd ..
-      - mv com.trepnickkev.teili $repo
+      - mv com.teili.split $repo
       - pushd $repo
       - cp -a $$flutter$$ .flutter
       - export PUB_CACHE=$(pwd)/.pub-cache
       - .flutter/bin/flutter config --no-analytics
       - .flutter/bin/flutter pub get --enforce-lockfile
       - popd
-      - mv $repo com.trepnickkev.teili
+      - mv $repo com.teili.split
     scanignore:
       - .flutter/bin/cache
     scandelete:
@@ -154,12 +154,12 @@ Builds:
     build:
       - export repo=/home/runner/work/Teili/Teili
       - cd ..
-      - mv com.trepnickkev.teili $repo
+      - mv com.teili.split $repo
       - pushd $repo
       - export PUB_CACHE=$(pwd)/.pub-cache TEILI_UNSIGNED_RELEASE=1
       - .flutter/bin/flutter build apk --release --split-per-abi --target-platform=android-arm
       - popd
-      - mv $repo com.trepnickkev.teili
+      - mv $repo com.teili.split
     ndk: r28c
 
   # Two more entries like the one above:

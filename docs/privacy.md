@@ -19,12 +19,10 @@ Teili is an open-source app for splitting bills within a group of friends, famil
 
 ## Controller
 
-[NAME]
-[STREET AND NUMBER]
-[POSTCODE CITY]
+Trepnick Solutions
 Germany
 
-Email: [EMAIL ADDRESS]
+Email: <teili@trepnick.de>
 
 Almost everything below happens on your phone or between the phones of your group. We, the publisher of the app, see none of it and store no data about you.
 
@@ -88,9 +86,7 @@ Teili is not directed at children under 13.
 
 Under the GDPR you have the right of access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and to object to processing based on Art. 6(1)(f) (Art. 21). As we store no data about you, we can usually only confirm that we hold nothing. Your data is on your phone: edit or delete entries in the app, leave a group or uninstall the app. Entries already on other members' phones cannot be deleted by us.
 
-You also have the right to lodge a complaint with a data protection supervisory authority, for example the one responsible for us:
-
-[NAME AND ADDRESS OF THE STATE DATA PROTECTION AUTHORITY]
+You also have the right to lodge a complaint with a data protection supervisory authority, in particular in the EU member state of your habitual residence or place of work (Art. 77 GDPR).
 
 ## Open source
 

@@ -19,12 +19,10 @@ Teili ist eine Open-Source-App, mit der du Rechnungen in einer Gruppe aufteilst,
 
 ## Verantwortlicher
 
-[NAME]
-[STRASSE UND HAUSNUMMER]
-[PLZ ORT]
+Trepnick Solutions
 Deutschland
 
-E-Mail: [E-MAIL-ADRESSE]
+E-Mail: <teili@trepnick.de>
 
 Wir haben keinen Datenschutzbeauftragten, weil wir dazu nicht verpflichtet sind. Bei Fragen zum Datenschutz schreib uns an die oben genannte Adresse.
 
@@ -98,9 +96,7 @@ Du hast nach der DSGVO das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16),
 
 Weil wir keine Daten über dich speichern, können wir dir meist nur bestätigen, dass wir nichts haben. Deine Daten liegen auf deinem Handy: Du kannst Einträge in der App bearbeiten und löschen, eine Gruppe verlassen oder die App deinstallieren. Einträge, die schon auf den Handys anderer Mitglieder liegen, können wir nicht löschen.
 
-Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der für uns zuständigen:
-
-[NAME UND ANSCHRIFT DER LANDESDATENSCHUTZBEHÖRDE]
+Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, insbesondere in dem Mitgliedstaat deines Wohnorts oder Arbeitsplatzes (Art. 77 DSGVO).
 
 ## Open Source
 

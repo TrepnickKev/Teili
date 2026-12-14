@@ -139,12 +139,14 @@ it needs, and the steps on Google Play and F-Droid, are in
 
 ### Releasing
 
-1. Bump `version:` in `pubspec.yaml`, e.g. `0.1.0+1` to `0.1.1+2`. The part
-   after `+` is the Android version code and must only ever grow. The App
-   Bundle uses it as is; split APKs get code * 10 + 1 (armeabi-v7a), 2
-   (arm64-v8a) or 3 (x86_64).
+1. Bump `version:` in `pubspec.yaml`, e.g. `0.1.0+2` to `0.1.1+3`. The part
+   after `+` is the Android version code and must only ever grow, also past
+   any AAB uploaded to Google Play by hand. The App Bundle uses it as is, and
+   split APKs get code * 10 + 1 (armeabi-v7a), 2 (arm64-v8a) or 3 (x86_64).
+   Play only ever sees the AAB codes and GitHub and F-Droid only the APK
+   codes, so the two never meet.
 2. Add `fastlane/metadata/android/<locale>/changelogs/<code>.txt` in `en-US`
-   and `de-DE` for the three APK codes, e.g. `21.txt`, `22.txt`, `23.txt`.
+   and `de-DE` for the three APK codes, e.g. `31.txt`, `32.txt`, `33.txt`.
 3. Commit on `main`, then run the `Build & publish` workflow on `main` with
    "Publish" ticked (unticked, it is a test run that only keeps the signed
    APKs and the AAB as workflow artifacts). It

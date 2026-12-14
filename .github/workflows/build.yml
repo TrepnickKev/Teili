@@ -56,8 +56,18 @@ jobs:
           name=${BASH_REMATCH[1]}
           code=${BASH_REMATCH[2]}
           if [[ "${{ inputs.publish }}" == "true" ]] && git rev-parse -q --verify "refs/tags/v$name" >/dev/null; then
-            echo "::error::Tag v$name already exists; bump the version in pubspec.yaml"
+            echo "::error::Tag v$name already exists. Bump the version in pubspec.yaml"
             exit 1
+          fi
+          # Google Play refuses a code it has seen, so a publish needs a code
+          # above the one of the last release tag.
+          prev=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          if [[ "${{ inputs.publish }}" == "true" && -n "$prev" ]]; then
+            prev_code=$(git show "$prev:pubspec.yaml" | grep -m1 '^version:' | sed -E 's/.*\+([0-9]+).*/\1/')
+            if (( code <= prev_code )); then
+              echo "::error::Version code $code is not higher than $prev_code of $prev. Bump the number after + in pubspec.yaml"
+              exit 1
+            fi
           fi
           echo "VERSION=$name" >> "$GITHUB_ENV"
           echo "Version $name, code $code"
@@ -103,7 +113,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
         run: |
           if [[ -z "$KEYSTORE_B64" || -z "$STORE_PASSWORD" || -z "$KEY_PASSWORD" || -z "$KEY_ALIAS" ]]; then
-            echo "::error::Release signing secrets are missing; a debug-signed APK can't update installed apps"
+            echo "::error::Release signing secrets are missing. A debug-signed APK can't update installed apps"
             exit 1
           fi
           echo "$KEYSTORE_B64" | base64 -d > android/app/release.keystore

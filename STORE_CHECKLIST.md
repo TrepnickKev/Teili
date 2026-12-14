@@ -95,6 +95,12 @@ F-Droid rebuilds each release from source and checks that its APKs match the
 ones on the GitHub release (reproducible build). It then ships them with the
 same signature as the GitHub APKs, so the two can update each other.
 
+- [ ] **Bump the build number before each publish.** Raise the number after
+  `+` in `pubspec.yaml` (for example `0.1.0+2` to `0.1.1+3`) and add its
+  changelogs, as described under "Releasing" in the README. Google Play
+  refuses a version code it has seen before, also one from an AAB uploaded by
+  hand, and the workflow stops early if the code is not higher than the one of
+  the last release tag.
 - [ ] **Release on GitHub first** (see "Releasing" in the README), so a tag
   `v<version>` and the signed APKs exist.
 - [ ] **Get the certificate fingerprint** for `AllowedAPKSigningKeys` with this command.
@@ -127,7 +133,7 @@ Repo: https://github.com/TrepnickKev/Teili.git
 
 Builds:
   - versionName: 0.1.0
-    versionCode: 11
+    versionCode: 21
     commit: v0.1.0
     sudo:
       - mkdir -p /home/runner/work/Teili
@@ -166,9 +172,9 @@ Builds:
     ndk: r28c
 
   # Two more entries like the one above:
-  #   versionCode 12, app-arm64-v8a-release.apk, Teili-v%v-arm64-v8a.apk,
+  #   versionCode 22, app-arm64-v8a-release.apk, Teili-v%v-arm64-v8a.apk,
   #     --target-platform=android-arm64
-  #   versionCode 13, app-x86_64-release.apk, Teili-v%v-x86_64.apk,
+  #   versionCode 23, app-x86_64-release.apk, Teili-v%v-x86_64.apk,
   #     --target-platform=android-x64
 
 AllowedAPKSigningKeys: <sha256 of your certificate, lowercase, no colons>
@@ -181,7 +187,7 @@ VercodeOperation:
   - '%c * 10 + 3'
 UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
 CurrentVersion: 0.1.0
-CurrentVersionCode: 13
+CurrentVersionCode: 23
 ```
 
   When Flutter is updated, change `FLUTTER_VERSION` in the workflow and the

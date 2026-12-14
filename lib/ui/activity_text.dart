@@ -7,6 +7,16 @@ import 'format.dart';
 
 /// How a bill or payment is named on screen. A payment stored without a
 /// title was left as suggested, so each phone says it in its own language.
+String expenseTitle(Expense e, GroupState s, AppLocalizations l) {
+  if (!e.settlement) return e.title;
+  if (e.title == settledWithLightningTitle) return l.billSettledWithLightning;
+  if (e.title.isNotEmpty) return e.title;
+  return l.billSettlement(
+    s.members[e.payer]?.name ?? '?',
+    s.members[e.participants.single]?.name ?? '?',
+  );
+}
+
 /// Who shares a bill. One person is named, more are counted, and a split by
 /// percentage says so.
 String billSplitText(Expense e, GroupState s, AppLocalizations l) {
@@ -16,16 +26,6 @@ String billSplitText(Expense e, GroupState s, AppLocalizations l) {
   return e.percentages == null
       ? l.billSplitWays(e.participants.length)
       : l.billSplitByPercentage;
-}
-
-String expenseTitle(Expense e, GroupState s, AppLocalizations l) {
-  if (!e.settlement) return e.title;
-  if (e.title == settledWithLightningTitle) return l.billSettledWithLightning;
-  if (e.title.isNotEmpty) return e.title;
-  return l.billSettlement(
-    s.members[e.payer]?.name ?? '?',
-    s.members[e.participants.single]?.name ?? '?',
-  );
 }
 
 /// Words a history entry, e.g. "Bob added Dinner (45.00 EUR)".

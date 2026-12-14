@@ -390,7 +390,6 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'split $count ways',
-      one: 'split 1 way',
     );
     return '$_temp0';
   }

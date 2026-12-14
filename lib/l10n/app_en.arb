@@ -215,7 +215,7 @@
       }
     }
   },
-  "billSplitWays": "{count, plural, =1{split 1 way} other{split {count} ways}}",
+  "billSplitWays": "{count, plural, other{split {count} ways}}",
   "@billSplitWays": {
     "placeholders": {
       "count": {

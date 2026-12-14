@@ -728,7 +728,7 @@ abstract class AppLocalizations {
   /// No description provided for @billSplitWays.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{split 1 way} other{split {count} ways}}'**
+  /// **'{count, plural, other{split {count} ways}}'**
   String billSplitWays(int count);
 
   /// A bill shared by one person only, e.g. for Liam

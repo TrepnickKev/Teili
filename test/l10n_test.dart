@@ -98,6 +98,11 @@ void main() {
     await bill('one', [bob.publicKeyHex]);
     await bill('two', [alice.publicKeyHex, bob.publicKeyHex]);
     await bill('pct', [bob.publicKeyHex], percent: {bob.publicKeyHex: 10000});
+    await bill(
+      'pct2',
+      [alice.publicKeyHex, bob.publicKeyHex],
+      percent: {alice.publicKeyHex: 7000, bob.publicKeyHex: 3000},
+    );
     final s = g.state;
     Expense e(String id) => s.expenses.firstWhere((e) => e.id == id);
     expect(billSplitText(e('one'), s, en), 'for Bob');
@@ -105,6 +110,8 @@ void main() {
     expect(billSplitText(e('two'), s, en), 'split 2 ways');
     expect(billSplitText(e('two'), s, de), 'auf 2 Personen aufgeteilt');
     expect(billSplitText(e('pct'), s, en), 'for Bob');
+    expect(billSplitText(e('pct2'), s, en), 'split by percentage');
+    expect(billSplitText(e('pct2'), s, de), 'nach Prozent aufgeteilt');
   });
 
   test('the language setting round-trips', () async {

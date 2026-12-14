@@ -396,7 +396,6 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: 'auf $count Personen aufgeteilt',
-      one: 'für 1 Person',
     );
     return '$_temp0';
   }

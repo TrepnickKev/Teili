@@ -81,7 +81,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get welcomeIntro =>
-      'Das bist du. Dein Avatar entsteht aus einem Schlüssel, der auf diesem Handy erzeugt wurde. Es gibt kein Konto und keinen Server. Würfle, bis er dir gefällt: Sobald du eine Gruppe erstellst oder einer beitrittst, bleibt er fest, auch wenn du später auf ein neues Handy umziehst.';
+      'Das bist du. Dein Avatar entsteht aus einem Schlüssel, der auf diesem Handy erzeugt wurde. Es gibt kein Konto und keinen Server. Würfle, bis er dir gefällt. Sobald du eine Gruppe erstellst oder einer beitrittst, bleibt er fest, auch wenn du später auf ein neues Handy umziehst.';
 
   @override
   String get welcomeNameLabel => 'Dein Name, wie deine Freunde ihn sehen';
@@ -305,7 +305,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String groupSynced(int sent, int received) {
-    return 'Synchronisiert: $sent gesendet, $received empfangen';
+    return 'Synchronisiert. $sent gesendet, $received empfangen';
   }
 
   @override
@@ -503,7 +503,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get identityRerollNotPossible =>
-      'Geht nicht mehr: Du bist schon in einer Gruppe';
+      'Geht nicht mehr, weil du schon in einer Gruppe bist';
 
   @override
   String get identityPreparing => 'Wird vorbereitet…';
@@ -516,11 +516,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get identityWarningSealed =>
-      'Wer diesen Code und deine Passphrase hat, kann in all deinen Gruppen als du auftreten. Nutze Teili nach dem Umzug nicht mehr auf diesem Handy und lösch die App: Dieselbe Identität auf zwei Handys gleichzeitig führt zu Konflikten.';
+      'Wer diesen Code und deine Passphrase hat, kann in all deinen Gruppen als du auftreten. Nutze Teili nach dem Umzug nicht mehr auf diesem Handy und lösch die App. Dieselbe Identität auf zwei Handys gleichzeitig führt zu Konflikten.';
 
   @override
   String get identityWarningOpen =>
-      'Dieser Code hat keine Passphrase: Wer ihn sieht, kann in all deinen Gruppen als du auftreten. Zeig ihn nur deinem neuen Handy. Schick ihn nicht über einen Chat und mach keinen Screenshot davon. Nutze Teili nach dem Umzug nicht mehr auf diesem Handy und lösch die App: Dieselbe Identität auf zwei Handys gleichzeitig führt zu Konflikten.';
+      'Dieser Code hat keine Passphrase. Wer ihn sieht, kann in all deinen Gruppen als du auftreten. Zeig ihn nur deinem neuen Handy. Schick ihn nicht über einen Chat und mach keinen Screenshot davon. Nutze Teili nach dem Umzug nicht mehr auf diesem Handy und lösch die App. Dieselbe Identität auf zwei Handys gleichzeitig führt zu Konflikten.';
 
   @override
   String get identityCopyCode => 'Code kopieren';
@@ -693,12 +693,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String lightningPayEstimate(String sats, String amount, String address) {
-    return 'Etwa $sats Sats zum aktuellen Kurs. Das ist eine Schätzung: Der Wechselkurs schwankt, deshalb kann es leicht von $amount abweichen.\n\nDeine Wallet öffnet sich mit der Lightning-Rechnung für $address.';
+    return 'Etwa $sats Sats zum aktuellen Kurs. Das ist eine Schätzung. Der Wechselkurs schwankt, deshalb kann es leicht von $amount abweichen.\n\nDeine Wallet öffnet sich mit der Lightning-Rechnung für $address.';
   }
 
   @override
   String lightningPayNoInvoice(String address, String amount) {
-    return 'Teili konnte keine Lightning-Rechnung mit Betrag bekommen. Deine Wallet öffnet sich mit $address: Gib den Betrag dort ein, $amount in Sats.';
+    return 'Teili konnte keine Lightning-Rechnung mit Betrag bekommen. Deine Wallet öffnet sich mit $address. Gib den Betrag dort ein, $amount in Sats.';
   }
 
   @override
@@ -726,7 +726,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String lightningRecorded(String name, String amount) {
-    return 'Festgehalten: Du hast $name $amount gezahlt';
+    return 'Festgehalten, dass du $name $amount gezahlt hast';
   }
 
   @override

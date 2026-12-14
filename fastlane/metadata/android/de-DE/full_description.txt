@@ -43,5 +43,5 @@ Deutsch und Englisch.
 KOSTENLOS UND OPEN SOURCE
 
 Teili ist kostenlos, ohne Werbung und ohne In-App-Käufe, und steht unter der GNU GPL v3.
-Code, Fehlermeldungen und Wünsche auf GitHub:
+Den Code findest du auf GitHub, und Fehlermeldungen und Wünsche sind dort willkommen.
 https://github.com/TrepnickKev/Teili

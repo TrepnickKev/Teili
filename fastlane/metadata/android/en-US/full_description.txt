@@ -43,5 +43,5 @@ English and German.
 FREE AND OPEN SOURCE
 
 Teili is free, with no ads and no in-app purchases, and licensed under the GNU GPL v3.
-Code, issues and feature requests on GitHub:
+You find the code on GitHub, and issues and feature requests are welcome there.
 https://github.com/TrepnickKev/Teili

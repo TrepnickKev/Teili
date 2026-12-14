@@ -56,7 +56,7 @@
     }
   },
   "welcomeAnotherAvatar": "Another avatar",
-  "welcomeIntro": "This is you. Your avatar comes from a key created on this phone. There is no account and no server. Roll until you like it: it stays fixed once you create or join a group, also when you move to a new phone later.",
+  "welcomeIntro": "This is you. Your avatar comes from a key created on this phone. There is no account and no server. Roll until you like it. Once you create or join a group, it stays fixed, also when you move to a new phone later.",
   "welcomeNameLabel": "Your name, as friends see it",
   "restoreFromOldPhone": "Restore from old phone",
   "homeJoinGroup": "Join a group",
@@ -151,7 +151,7 @@
   "groupPasteSyncLink": "Paste a member's sync link",
   "groupSyncViaRelays": "Sync via Nostr relays",
   "groupRelaySyncOff": "Relay sync is off for this group (Wi-Fi only)",
-  "groupSynced": "Synced: sent {sent}, received {received}",
+  "groupSynced": "Synced. Sent {sent}, received {received}",
   "@groupSynced": {
     "placeholders": {
       "sent": {
@@ -298,12 +298,12 @@
   "identityRestoreInfo": "Continue as the member you were on your old phone",
   "identityRestoreNotPossible": "Only possible before this phone has any group",
   "identityAnotherAvatarInfo": "Rolls a new key. Possible until you create or join a group.",
-  "identityRerollNotPossible": "Not possible any more: you are in a group",
+  "identityRerollNotPossible": "Not possible any more, because you are in a group",
   "identityPreparing": "Preparing…",
   "identityEncrypting": "Encrypting…",
   "identityDecrypting": "Decrypting…",
-  "identityWarningSealed": "Anyone with this code and your passphrase can act as you in all your groups. After moving, stop using Teili on this phone and delete the app: the same identity on two phones at once causes conflicts.",
-  "identityWarningOpen": "This code has no passphrase: anyone who sees it can act as you in all your groups. Only show it to your new phone. Do not send it through a chat and do not take a screenshot of it. After moving, stop using Teili on this phone and delete the app: the same identity on two phones at once causes conflicts.",
+  "identityWarningSealed": "Anyone with this code and your passphrase can act as you in all your groups. After moving, stop using Teili on this phone and delete the app. The same identity on two phones at once causes conflicts.",
+  "identityWarningOpen": "This code has no passphrase, so anyone who sees it can act as you in all your groups. Only show it to your new phone. Do not send it through a chat and do not take a screenshot of it. After moving, stop using Teili on this phone and delete the app. The same identity on two phones at once causes conflicts.",
   "identityCopyCode": "Copy code",
   "identityMoveGroups": "{count, plural, =1{your group} other{your {count} groups}}",
   "@identityMoveGroups": {
@@ -442,7 +442,7 @@
       }
     }
   },
-  "lightningPayEstimate": "About {sats} sats at the current rate. That is an estimate: the exchange rate moves, so it can differ slightly from {amount}.\n\nYour wallet opens with the invoice for {address}.",
+  "lightningPayEstimate": "About {sats} sats at the current rate. That is an estimate. The exchange rate moves, so it can differ slightly from {amount}.\n\nYour wallet opens with the invoice for {address}.",
   "@lightningPayEstimate": {
     "placeholders": {
       "sats": {
@@ -456,7 +456,7 @@
       }
     }
   },
-  "lightningPayNoInvoice": "Teili could not get an invoice with the amount. Your wallet opens with {address}: enter the amount there, {amount} in sats.",
+  "lightningPayNoInvoice": "Teili could not get an invoice with the amount. Your wallet opens with {address}. Enter the amount there, {amount} in sats.",
   "@lightningPayNoInvoice": {
     "placeholders": {
       "address": {
@@ -490,7 +490,7 @@
     }
   },
   "lightningYesPaid": "Yes, paid",
-  "lightningRecorded": "Recorded: you paid {name} {amount}",
+  "lightningRecorded": "Recorded that you paid {name} {amount}",
   "@lightningRecorded": {
     "placeholders": {
       "name": {

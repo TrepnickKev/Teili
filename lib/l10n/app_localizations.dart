@@ -230,7 +230,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeIntro.
   ///
   /// In en, this message translates to:
-  /// **'This is you. Your avatar comes from a key created on this phone. There is no account and no server. Roll until you like it: it stays fixed once you create or join a group, also when you move to a new phone later.'**
+  /// **'This is you. Your avatar comes from a key created on this phone. There is no account and no server. Roll until you like it. Once you create or join a group, it stays fixed, also when you move to a new phone later.'**
   String get welcomeIntro;
 
   /// No description provided for @welcomeNameLabel.
@@ -590,7 +590,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupSynced.
   ///
   /// In en, this message translates to:
-  /// **'Synced: sent {sent}, received {received}'**
+  /// **'Synced. Sent {sent}, received {received}'**
   String groupSynced(int sent, int received);
 
   /// No description provided for @groupRelaySyncFailed.
@@ -896,7 +896,7 @@ abstract class AppLocalizations {
   /// No description provided for @identityRerollNotPossible.
   ///
   /// In en, this message translates to:
-  /// **'Not possible any more: you are in a group'**
+  /// **'Not possible any more, because you are in a group'**
   String get identityRerollNotPossible;
 
   /// No description provided for @identityPreparing.
@@ -920,13 +920,13 @@ abstract class AppLocalizations {
   /// No description provided for @identityWarningSealed.
   ///
   /// In en, this message translates to:
-  /// **'Anyone with this code and your passphrase can act as you in all your groups. After moving, stop using Teili on this phone and delete the app: the same identity on two phones at once causes conflicts.'**
+  /// **'Anyone with this code and your passphrase can act as you in all your groups. After moving, stop using Teili on this phone and delete the app. The same identity on two phones at once causes conflicts.'**
   String get identityWarningSealed;
 
   /// No description provided for @identityWarningOpen.
   ///
   /// In en, this message translates to:
-  /// **'This code has no passphrase: anyone who sees it can act as you in all your groups. Only show it to your new phone. Do not send it through a chat and do not take a screenshot of it. After moving, stop using Teili on this phone and delete the app: the same identity on two phones at once causes conflicts.'**
+  /// **'This code has no passphrase, so anyone who sees it can act as you in all your groups. Only show it to your new phone. Do not send it through a chat and do not take a screenshot of it. After moving, stop using Teili on this phone and delete the app. The same identity on two phones at once causes conflicts.'**
   String get identityWarningOpen;
 
   /// No description provided for @identityCopyCode.
@@ -1178,13 +1178,13 @@ abstract class AppLocalizations {
   /// No description provided for @lightningPayEstimate.
   ///
   /// In en, this message translates to:
-  /// **'About {sats} sats at the current rate. That is an estimate: the exchange rate moves, so it can differ slightly from {amount}.\n\nYour wallet opens with the invoice for {address}.'**
+  /// **'About {sats} sats at the current rate. That is an estimate. The exchange rate moves, so it can differ slightly from {amount}.\n\nYour wallet opens with the invoice for {address}.'**
   String lightningPayEstimate(String sats, String amount, String address);
 
   /// No description provided for @lightningPayNoInvoice.
   ///
   /// In en, this message translates to:
-  /// **'Teili could not get an invoice with the amount. Your wallet opens with {address}: enter the amount there, {amount} in sats.'**
+  /// **'Teili could not get an invoice with the amount. Your wallet opens with {address}. Enter the amount there, {amount} in sats.'**
   String lightningPayNoInvoice(String address, String amount);
 
   /// No description provided for @lightningOpenWallet.
@@ -1226,7 +1226,7 @@ abstract class AppLocalizations {
   /// No description provided for @lightningRecorded.
   ///
   /// In en, this message translates to:
-  /// **'Recorded: you paid {name} {amount}'**
+  /// **'Recorded that you paid {name} {amount}'**
   String lightningRecorded(String name, String amount);
 
   /// No description provided for @activityCreatedGroup.

@@ -7,7 +7,7 @@ permalink: /datenschutz
 
 *Stand: 13. Dezember 2026*
 
-Teili ist eine Open-Source-App, mit der du Rechnungen in einer Gruppe aufteilst, mit Freunden, Familie oder der WG. Hier steht genau, welche Daten Teili verarbeitet, wohin sie gehen und was Teili **nicht** tut. Diese deutsche Fassung ist die maßgebliche; eine englische Fassung gibt es unter [Privacy Policy](privacy).
+Teili ist eine Open-Source-App, mit der du Rechnungen in einer Gruppe aufteilst, mit Freunden, Familie oder der WG. Hier steht genau, welche Daten Teili verarbeitet, wohin sie gehen und was Teili **nicht** tut. Diese deutsche Fassung ist die maßgebliche. Eine englische Fassung gibt es unter [Privacy Policy](privacy).
 
 ## Das Wichtigste in Kürze
 
@@ -26,7 +26,7 @@ E-Mail: <teili@trepnick.de>
 
 Wir haben keinen Datenschutzbeauftragten, weil wir dazu nicht verpflichtet sind. Bei Fragen zum Datenschutz schreib uns an die oben genannte Adresse.
 
-Wichtig vorab: Fast alles, was unten beschrieben ist, passiert auf deinem Handy oder zwischen den Handys deiner Gruppe. Wir als Anbieter der App bekommen davon nichts zu sehen und speichern keine Daten über dich.
+Vorab das Wichtigste. Fast alles, was unten beschrieben ist, passiert auf deinem Handy oder zwischen den Handys deiner Gruppe. Wir als Anbieter der App bekommen davon nichts zu sehen und speichern keine Daten über dich.
 
 ## Daten auf deinem Handy
 
@@ -44,14 +44,14 @@ Was du in eine Gruppe einträgst (Rechnungen, Beträge, Namen), sehen alle Mitgl
 
 ## Wohin Daten gehen
 
-Teili spricht nur mit diesen Stellen:
+Teili spricht nur mit den folgenden Stellen.
 
 1. **Handys anderer Mitglieder im selben WLAN.** Teili meldet sich im lokalen Netz per mDNS (`_teili._tcp`) mit einem zufälligen Namen und einem Port an und synchronisiert Gruppen direkt mit anderen Teili-Handys. Die Gruppendaten sind mit dem Gruppenschlüssel verschlüsselt, den nur Mitglieder haben. Das alles bleibt in deinem lokalen Netz.
 2. **Nostr-Relays**, nur für Gruppen mit der Sync-Art „Nostr Relay“ (Standard für neue Gruppen). Voreingestellt sind `relay.damus.io`, `nos.lol` und `relay.primal.net`. Teili legt dort die Einträge der Gruppe ab und holt sie ab, verschlüsselt mit dem Gruppenschlüssel und unter einem Thema, das aus ihm abgeleitet ist. Nach 90 Tagen verfallen sie. Die Relays sehen weder den Inhalt noch wer zur Gruppe gehört, aber wie jeder Server deine IP-Adresse. Die Relays werden von Dritten betrieben, für deren Umgang mit IP-Adressen gelten deren eigene Regeln. Gruppen mit „Nur WLAN“ nutzen nie Relays.
-3. **`mempool.space`**, nur wenn du auf „Mit Lightning bezahlen“ tippst: eine Abfrage des aktuellen Bitcoin-Kurses (`https://mempool.space/api/v1/prices`). Dabei wird nichts über dich mitgeschickt, der Server sieht aber deine IP-Adresse.
-4. **Der Wallet-Server des Empfängers**, nur wenn du auf „Mit Lightning bezahlen“ tippst: Teili fragt den Server hinter dessen Lightning-Adresse oder LNURL-pay nach einer Rechnung über den Betrag, den du schuldest. Der Server sieht den Betrag und deine IP-Adresse.
+3. **`mempool.space`**, nur wenn du auf „Mit Lightning bezahlen“ tippst. Teili fragt dort den aktuellen Bitcoin-Kurs ab (`https://mempool.space/api/v1/prices`). Dabei wird nichts über dich mitgeschickt, der Server sieht aber deine IP-Adresse.
+4. **Der Wallet-Server des Empfängers**, nur wenn du auf „Mit Lightning bezahlen“ tippst. Teili fragt den Server hinter dessen Lightning-Adresse oder LNURL-pay nach einer Rechnung über den Betrag, den du schuldest. Der Server sieht den Betrag und deine IP-Adresse.
 
-Wenn du Benachrichtigungen einschaltest, fragt Teili im Hintergrund etwa alle 15 Minuten die Relays deiner Gruppen nach Neuem. Die Benachrichtigung entsteht auf deinem Handy; einen Push-Dienst gibt es nicht.
+Wenn du Benachrichtigungen einschaltest, fragt Teili im Hintergrund etwa alle 15 Minuten die Relays deiner Gruppen nach Neuem. Die Benachrichtigung entsteht auf deinem Handy, einen Push-Dienst gibt es nicht.
 
 Die Kamera nutzt Teili nur zum Scannen von QR-Codes (Einladungen, Sync- und Umzugscodes, Lightning-Adressen). Die Erkennung läuft auf dem Handy, Bilder werden weder gespeichert noch hochgeladen.
 
@@ -59,7 +59,7 @@ Teili spricht mit **keinem** Server, den wir selbst betreiben.
 
 ## Umzug auf ein neues Handy
 
-Unter Einstellungen → Deine Identität → Auf ein neues Handy umziehen zeigt Teili einen Code mit deinem Schlüssel, deinem Namen und den Schlüsseln deiner Gruppen, auf Wunsch mit einer Passphrase verschlüsselt. Der Code wird nur angezeigt; was du damit machst, entscheidest du. Wer ihn hat, kann in deinen Gruppen als du auftreten. Zeig ihn deshalb nur deinem neuen Handy.
+Unter Einstellungen → Deine Identität → Auf ein neues Handy umziehen zeigt Teili einen Code mit deinem Schlüssel, deinem Namen und den Schlüsseln deiner Gruppen, auf Wunsch mit einer Passphrase verschlüsselt. Der Code wird nur angezeigt, und was du damit machst, entscheidest du. Wer ihn hat, kann in deinen Gruppen als du auftreten. Zeig ihn deshalb nur deinem neuen Handy.
 
 ## Rechtsgrundlagen
 
@@ -95,7 +95,7 @@ Teili richtet sich nicht an Kinder unter 13 Jahren und verarbeitet keine Daten s
 
 Du hast nach der DSGVO das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen eine Verarbeitung auf Grundlage von Art. 6 Abs. 1 lit. f (Art. 21).
 
-Weil wir keine Daten über dich speichern, können wir dir meist nur bestätigen, dass wir nichts haben. Deine Daten liegen auf deinem Handy: Du kannst Einträge in der App bearbeiten und löschen, eine Gruppe verlassen oder die App deinstallieren. Einträge, die schon auf den Handys anderer Mitglieder liegen, können wir nicht löschen.
+Weil wir keine Daten über dich speichern, können wir dir meist nur bestätigen, dass wir nichts haben. Deine Daten liegen auf deinem Handy. Du kannst Einträge in der App bearbeiten und löschen, eine Gruppe verlassen oder die App deinstallieren. Einträge, die schon auf den Handys anderer Mitglieder liegen, können wir nicht löschen.
 
 Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, insbesondere in dem Mitgliedstaat deines Wohnorts oder Arbeitsplatzes (Art. 77 DSGVO).
 

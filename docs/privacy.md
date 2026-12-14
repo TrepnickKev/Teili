@@ -40,12 +40,12 @@ These values are deleted when you uninstall the app. A group is gone for good on
 
 ## Data sent off the device
 
-Teili contacts only these:
+Teili contacts only the following.
 
-1. **Other members' phones on the same Wi-Fi.** Teili announces itself on the local network via mDNS (`_teili._tcp`) with a random name and a port, and syncs groups directly with other Teili phones. Group data is encrypted with the group key; only members have it.
-2. **Nostr relays** (for groups set to "Nostr Relay", the default; by default `relay.damus.io`, `nos.lol` and `relay.primal.net`). Teili publishes and fetches the group's entries there, encrypted with the group key and filed under a topic derived from it, with an expiry of 90 days. The relays see neither the group's content nor who its members are, but like any server they see your IP address. Groups set to "Wi-Fi only" never use relays.
-3. **`mempool.space`**, only when you tap "Pay with Lightning": `GET https://mempool.space/api/v1/prices` for the current BTC exchange rate. No identifying information is sent.
-4. **The recipient's Lightning wallet server**, only when you tap "Pay with Lightning": Teili asks the server behind their Lightning address or LNURL-pay for an invoice of the amount you owe. Like any server, it sees your IP address.
+1. **Other members' phones on the same Wi-Fi.** Teili announces itself on the local network via mDNS (`_teili._tcp`) with a random name and a port, and syncs groups directly with other Teili phones. Group data is encrypted with the group key, which only members have.
+2. **Nostr relays** (only for groups set to "Nostr Relay", the default for new groups). The preset relays are `relay.damus.io`, `nos.lol` and `relay.primal.net`. Teili publishes and fetches the group's entries there, encrypted with the group key and filed under a topic derived from it, with an expiry of 90 days. The relays see neither the group's content nor who its members are, but like any server they see your IP address. Groups set to "Wi-Fi only" never use relays.
+3. **`mempool.space`**, only when you tap "Pay with Lightning". Teili fetches the current BTC exchange rate from `https://mempool.space/api/v1/prices`. No identifying information is sent.
+4. **The recipient's Lightning wallet server**, only when you tap "Pay with Lightning". Teili asks the server behind their Lightning address or LNURL-pay for an invoice of the amount you owe. Like any server, it sees your IP address.
 
 If you turn on notifications, Teili checks the Nostr relays of your groups in the background about every 15 minutes. It contacts nothing else for this.
 
@@ -53,8 +53,8 @@ Scanning a QR code happens on your device only. Nothing is uploaded. Teili does 
 
 ## Legal bases
 
-- Splitting, syncing and paying with Lightning are what you use Teili for; the processing they need is based on Art. 6(1)(b) GDPR.
-- That servers see your IP address cannot be avoided for a connection over the internet; this is based on our legitimate interest in offering a working app, Art. 6(1)(f) GDPR.
+- Splitting, syncing and paying with Lightning are what you use Teili for. The processing they need is based on Art. 6(1)(b) GDPR.
+- That servers see your IP address cannot be avoided for a connection over the internet. This is based on our legitimate interest in offering a working app, Art. 6(1)(f) GDPR.
 - Teili uses notifications and the camera only once you allow them in Android, and you can withdraw that in the Android settings at any time.
 
 ## Permissions
@@ -85,7 +85,7 @@ Teili is not directed at children under 13.
 
 ## Your rights
 
-Under the GDPR you have the right of access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and to object to processing based on Art. 6(1)(f) (Art. 21). As we store no data about you, we can usually only confirm that we hold nothing. Your data is on your phone: edit or delete entries in the app, leave a group or uninstall the app. Entries already on other members' phones cannot be deleted by us.
+Under the GDPR you have the right of access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and to object to processing based on Art. 6(1)(f) (Art. 21). As we store no data about you, we can usually only confirm that we hold nothing. Your data is on your phone. You can edit or delete entries in the app, leave a group or uninstall the app. Entries already on other members' phones cannot be deleted by us.
 
 You also have the right to lodge a complaint with a data protection supervisory authority, in particular in the EU member state of your habitual residence or place of work (Art. 77 GDPR).
 
@@ -95,7 +95,7 @@ Teili is open source. The code that handles everything described above is public
 
 ## Contact
 
-Questions, complaints, or data requests: write to the email address under Controller above, or open an issue at <https://github.com/TrepnickKev/Teili/issues>.
+For questions, complaints or data requests, write to the email address under Controller above, or open an issue at <https://github.com/TrepnickKev/Teili/issues>.
 
 ## Changes
 

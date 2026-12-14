@@ -21,9 +21,9 @@ Grab the latest APK from
    browser
 2. Tap the APK → **Install**
 
-The F-Droid build is reproducible: F-Droid rebuilds each release from source
+The F-Droid build is reproducible. F-Droid rebuilds each release from source
 and ships it with the same signature as the GitHub APKs, so the two can update
-each other. Google Play installs are signed by Google; to switch between Play
+each other. Google Play installs are signed by Google. To switch between Play
 and the others, move your identity with the move code, uninstall, install the
 other one and restore.
 
@@ -38,7 +38,7 @@ Requires **Android 7.0** (API 24) or newer.
 - **Moving to a new phone** (`lib/core/identity_move.dart`): Settings → Your
   identity shows a code with the key, the name and the group keys, sealed
   with XChaCha20-Poly1305 under a PBKDF2-SHA256 key from a passphrase. The
-  passphrase is optional: without one the code alone is enough, and the app
+  passphrase is optional. Without one, the code alone is enough, and the app
   warns to show it only to the new phone. The new phone restores it at first
   start, and the groups fill in again from the other members and the relays.
 - **Group = signed event log** (`lib/core/events.dart`,
@@ -51,7 +51,7 @@ Requires **Android 7.0** (API 24) or newer.
   (`lib/core/invite.dart`).
 - **Sync** exchanges version vectors and missing events, encrypted with the
   group key (`lib/sync/sync_session.dart`), over any `FrameChannel`.
-  Implemented: TCP on the local network (`lib/sync/lan_sync.dart`).
+  It runs over TCP on the local network (`lib/sync/lan_sync.dart`).
   Phones on the same Wi-Fi find each other via mDNS (`_teili._tcp`,
   `lib/sync/lan_discovery.dart`). The announcement holds only a random name
   and the port.
@@ -61,25 +61,25 @@ Requires **Android 7.0** (API 24) or newer.
 - **Settle up with Lightning** (optional, `lib/core/lightning.dart`): a
   member can set a Lightning address (name@domain) or an LNURL-pay in
   Settings, by typing, pasting or scanning it, and it is shared with their
-  groups. An LNURL is checked once when saved and must be a pay request;
-  if its wallet names a Lightning address that leads to the same place,
+  groups. An LNURL is checked once when saved and must be a pay request.
+  If its wallet names a Lightning address that leads to the same place,
   that address is stored instead because it reads better. Whoever owes them money gets a "Pay with Lightning" button
   under To settle up. Teili converts the amount to sats at the current
   rate, asks the recipient's wallet for an invoice (LNURL-pay) and hands
-  it to any installed Lightning wallet; if that fails, the wallet gets the
+  it to any installed Lightning wallet. If that fails, the wallet gets the
   bare address or LNURL. After "Yes, paid" the payment is recorded as a settlement
-  for everyone. Only two hosts are asked, and only when you tap the button:
+  for everyone. Only two hosts are asked, and only when you tap the button,
   mempool.space for the exchange rate and the recipient's wallet domain.
   Members without a Lightning address see no change.
 - **Notifications** while the app is closed (Android, opt-in in Settings,
   `lib/background/`). Relays cannot push and there is no Teili server, so
-  WorkManager runs a check about every 15 minutes: it fetches new entries
+  WorkManager runs a check about every 15 minutes. It fetches new entries
   from the relays, shows a notification for changes by other members and
   saves nothing. Groups set to Wi-Fi only are not checked.
   While the app is open, each group syncs every 30 seconds, when the app comes
   back to the foreground and right after a change. It syncs with members'
   phones it has met before, with Teili phones found on the Wi-Fi and with
-  the relays if enabled. Planned: encrypted sync file.
+  the relays if enabled. An encrypted sync file is planned.
 
 ## F-Droid compatibility
 
@@ -87,7 +87,7 @@ Teili uses no proprietary Google components (no Play Services, Firebase,
 ML Kit or ads), so it can be built for F-Droid. `test/fdroid_deps_test.dart`
 fails if a Dart dependency brings one in.
 
-Native Android libraries pulled in by plugins, all open source:
+The plugins pull in these native Android libraries, all open source.
 
 | Plugin | Android library | License |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ QR scanning uses zxing-cpp, because the more common `mobile_scanner` needs
 ML Kit.
 
 The release build also leaves out the Google-encrypted dependency list AGP
-adds to APKs (F-Droid rejects it; the Play bundle keeps it), links the
+adds to APKs (F-Droid rejects it, the Play bundle keeps it), links the
 plugins' native libraries without a build ID, and strips the audio, storage
 and foreground-service permissions the plugins pull in but Teili never uses.
 
@@ -121,7 +121,7 @@ flutter test
 flutter run
 ```
 
-Build APKs to sideload:
+To build APKs to sideload, run this.
 
 ```sh
 flutter build apk --release --split-per-abi
@@ -129,7 +129,7 @@ flutter build apk --release --split-per-abi
 
 Release signing needs an `android/key.properties` with your own keystore
 (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`, with `storeFile`
-relative to `android/app`); without it, release builds are signed with the
+relative to `android/app`). Without it, release builds are signed with the
 debug key. `TEILI_UNSIGNED_RELEASE=1` builds an unsigned APK, which is what
 F-Droid does. Official releases are built by the `Build & publish` GitHub
 workflow, which signs with the keystore from the repository secrets, uploads

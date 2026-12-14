@@ -1,6 +1,6 @@
-# Release checklist: Google Play and F-Droid
+# Release checklist for Google Play and F-Droid
 
-The in-repo work is done: release signing from `android/key.properties`, R8 and
+The in-repo work is done. It covers release signing from `android/key.properties`, R8 and
 resource shrinking, split APKs with F-Droid version codes, a reproducible
 native build, the release workflow (`.github/workflows/build.yml`), store
 texts in `fastlane/metadata/android/` and the privacy policy in `docs/`. This
@@ -12,14 +12,14 @@ file lists the steps that happen **outside** the repo.
   F-Droid and the privacy policy page both need it.
 - [ ] **Create the upload keystore** on your own machine and keep a backup
   outside the repo. If it is lost, F-Droid and sideloaded installs cannot be
-  updated any more:
+  updated any more. Create it with this command.
 
   ```sh
   keytool -genkeypair -v -keystore teili-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias teili
   ```
 
 - [ ] **Add the repository secrets** at
-  <https://github.com/TrepnickKev/Teili/settings/secrets/actions>:
+  <https://github.com/TrepnickKev/Teili/settings/secrets/actions>, as listed below.
 
   | Secret | Value |
   |---|---|
@@ -27,7 +27,7 @@ file lists the steps that happen **outside** the repo.
   | `RELEASE_KEYSTORE_PASSWORD` | The keystore password |
   | `RELEASE_KEY_ALIAS` | The key alias, e.g. `teili` |
   | `RELEASE_KEY_PASSWORD` | The key password |
-  | `PLAY_SERVICE_ACCOUNT_JSON` | Optional: the Google Play service account key (JSON). Without it the workflow skips the Play upload |
+  | `PLAY_SERVICE_ACCOUNT_JSON` | Optional. The Google Play service account key (JSON). Without it the workflow skips the Play upload |
 
 - [ ] **Enable GitHub Pages** at <https://github.com/TrepnickKev/Teili/settings/pages>
   → Source: deploy from branch → `main` / `/docs`. The privacy policy is then at
@@ -35,7 +35,7 @@ file lists the steps that happen **outside** the repo.
 
 ## Google Play
 
-- [ ] **Create the app** in the Play Console → All apps → Create app:
+- [ ] **Create the app** in the Play Console → All apps → Create app, with these details.
   - Package name: `com.teili.split` *(IRREVERSIBLE, matches `applicationId`)*
   - App name: `Teili`. On the store listing, enter the longer title per
     language: `Teili - Private bill splitting` (en-US) and
@@ -45,7 +45,7 @@ file lists the steps that happen **outside** the repo.
   - Free / no in-app purchases / no ads
 - [ ] **Play App Signing**: on the first upload, your keystore becomes the
   upload key and Google holds the app signing key. Play installs are therefore
-  signed by Google; to switch between Play and F-Droid or GitHub APKs, users
+  signed by Google. To switch between Play and F-Droid or GitHub APKs, users
   uninstall first and move with the move code.
 - [ ] **Service account** for the upload: Play Console → Setup → API access,
   grant it release rights for Teili, then put its JSON key in
@@ -64,12 +64,13 @@ file lists the steps that happen **outside** the repo.
 - [ ] **Data safety**:
   - No data collected by the developer. Everything stays on the device or is
     exchanged encrypted between the members' phones.
-  - Shared off the device: group entries, end-to-end encrypted, to the
-    user's chosen Nostr relays; for Lightning payments only, a price request to
-    mempool.space and an invoice request to the recipient's wallet server.
+  - Shared off the device are group entries, end-to-end encrypted, to the
+    user's chosen Nostr relays. For Lightning payments only, Teili also sends a
+    price request to mempool.space and an invoice request to the recipient's
+    wallet server.
   - No analytics, advertising or crash reporting.
 - [ ] **Financial features**: none of the listed ones. Teili records who owes
-  whom and can hand a Lightning invoice to the user's own wallet app; it never
+  whom and can hand a Lightning invoice to the user's own wallet app. It never
   holds, sends or exchanges money.
 
 ### Store listing assets
@@ -78,7 +79,7 @@ The texts come from `fastlane/metadata/android/<locale>/` (title, short and
 full description, changelogs) and the 512 px icon from
 `fastlane/metadata/android/en-US/images/icon.png`. The phone screenshots
 (`images/phoneScreenshots/`, F-Droid shows them too) and the 1024×500 feature
-graphic (`images/featureGraphic.png`, Play only) are there per language;
+graphic (`images/featureGraphic.png`, Play only) are there per language, and
 `tool/store_screenshots/` remakes them. Upload them by hand in the Play
 Console, as the workflow only uploads the AAB.
 
@@ -96,7 +97,7 @@ same signature as the GitHub APKs, so the two can update each other.
 
 - [ ] **Release on GitHub first** (see "Releasing" in the README), so a tag
   `v<version>` and the signed APKs exist.
-- [ ] **Get the certificate fingerprint** for `AllowedAPKSigningKeys`:
+- [ ] **Get the certificate fingerprint** for `AllowedAPKSigningKeys` with this command.
 
   ```sh
   keytool -list -v -keystore teili-release.jks -alias teili | grep SHA256
@@ -104,10 +105,10 @@ same signature as the GitHub APKs, so the two can update each other.
 
   Use it lowercase and without colons.
 - [ ] **Open a merge request** on <https://gitlab.com/fdroid/fdroiddata> adding
-  `metadata/com.teili.split.yml`. Draft, based on EmberSpark's recipe
-  (one build entry per ABI; Flutter comes from the `flutter` srclib, because
-  this repository uses SHA-256 object IDs and cannot hold Flutter as a
-  submodule):
+  `metadata/com.teili.split.yml`. Below is a draft based on EmberSpark's
+  recipe, with one build entry per ABI. Flutter comes from the `flutter`
+  srclib, because this repository uses SHA-256 object IDs and cannot hold
+  Flutter as a submodule.
 
 ```yaml
 Categories:

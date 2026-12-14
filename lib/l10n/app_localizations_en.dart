@@ -81,7 +81,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeIntro =>
-      'This is you. Your avatar comes from a key created on this phone. There is no account and no server. Roll until you like it: it stays fixed once you create or join a group, also when you move to a new phone later.';
+      'This is you. Your avatar comes from a key created on this phone. There is no account and no server. Roll until you like it. Once you create or join a group, it stays fixed, also when you move to a new phone later.';
 
   @override
   String get welcomeNameLabel => 'Your name, as friends see it';
@@ -302,7 +302,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String groupSynced(int sent, int received) {
-    return 'Synced: sent $sent, received $received';
+    return 'Synced. Sent $sent, received $received';
   }
 
   @override
@@ -496,7 +496,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get identityRerollNotPossible =>
-      'Not possible any more: you are in a group';
+      'Not possible any more, because you are in a group';
 
   @override
   String get identityPreparing => 'Preparing…';
@@ -509,11 +509,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get identityWarningSealed =>
-      'Anyone with this code and your passphrase can act as you in all your groups. After moving, stop using Teili on this phone and delete the app: the same identity on two phones at once causes conflicts.';
+      'Anyone with this code and your passphrase can act as you in all your groups. After moving, stop using Teili on this phone and delete the app. The same identity on two phones at once causes conflicts.';
 
   @override
   String get identityWarningOpen =>
-      'This code has no passphrase: anyone who sees it can act as you in all your groups. Only show it to your new phone. Do not send it through a chat and do not take a screenshot of it. After moving, stop using Teili on this phone and delete the app: the same identity on two phones at once causes conflicts.';
+      'This code has no passphrase, so anyone who sees it can act as you in all your groups. Only show it to your new phone. Do not send it through a chat and do not take a screenshot of it. After moving, stop using Teili on this phone and delete the app. The same identity on two phones at once causes conflicts.';
 
   @override
   String get identityCopyCode => 'Copy code';
@@ -678,12 +678,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lightningPayEstimate(String sats, String amount, String address) {
-    return 'About $sats sats at the current rate. That is an estimate: the exchange rate moves, so it can differ slightly from $amount.\n\nYour wallet opens with the invoice for $address.';
+    return 'About $sats sats at the current rate. That is an estimate. The exchange rate moves, so it can differ slightly from $amount.\n\nYour wallet opens with the invoice for $address.';
   }
 
   @override
   String lightningPayNoInvoice(String address, String amount) {
-    return 'Teili could not get an invoice with the amount. Your wallet opens with $address: enter the amount there, $amount in sats.';
+    return 'Teili could not get an invoice with the amount. Your wallet opens with $address. Enter the amount there, $amount in sats.';
   }
 
   @override
@@ -711,7 +711,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lightningRecorded(String name, String amount) {
-    return 'Recorded: you paid $name $amount';
+    return 'Recorded that you paid $name $amount';
   }
 
   @override

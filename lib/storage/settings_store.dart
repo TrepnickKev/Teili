@@ -34,47 +34,71 @@ class SettingsStore {
     await tmp.rename(f.path);
   }
 
+  /// The last pending change per file, shared by every store in this
+  /// isolate, so two changes at once never overwrite each other's keys.
+  static final Map<String, Future<void>> _queues = {};
+
+  /// Reads [name], lets [change] edit it and writes it back, one change
+  /// per file at a time.
+  Future<void> _update(
+    String name,
+    void Function(Map<String, Object?> json) change,
+  ) async {
+    final path = (await _file(name)).path;
+    final previous = _queues[path] ?? Future<void>.value();
+    final done = previous.catchError((_) {}).then((_) async {
+      final json = await _read(name);
+      change(json);
+      await _write(name, json);
+    });
+    _queues[path] = done;
+    try {
+      await done;
+    } finally {
+      if (identical(_queues[path], done)) _queues.remove(path);
+    }
+  }
+
+  /// A text setting, or null when it is missing or not text.
+  Future<String?> _string(String key) async {
+    final value = (await _read('settings.json'))[key];
+    return value is String ? value : null;
+  }
+
   Future<bool> notificationsEnabled() async =>
       (await _read('settings.json'))['notifications'] == true;
 
   /// This phone's member id, so the background check can skip own changes
   /// without opening the keystore.
-  Future<String?> me() async => (await _read('settings.json'))['me'] as String?;
+  Future<String?> me() => _string('me');
 
-  Future<void> setNotifications(bool enabled, String me) async {
-    final json = await _read('settings.json');
-    json['notifications'] = enabled;
-    json['me'] = me;
-    await _write('settings.json', json);
-  }
+  Future<void> setNotifications(bool enabled, String me) =>
+      _update('settings.json', (json) {
+        json['notifications'] = enabled;
+        json['me'] = me;
+      });
 
   /// The app's language code ('en' or 'de'), or null to follow the phone.
-  Future<String?> language() async =>
-      (await _read('settings.json'))['language'] as String?;
+  Future<String?> language() => _string('language');
 
-  Future<void> setLanguage(String? code) async {
-    final json = await _read('settings.json');
+  Future<void> setLanguage(String? code) => _update('settings.json', (json) {
     if (code == null) {
       json.remove('language');
     } else {
       json['language'] = code;
     }
-    await _write('settings.json', json);
-  }
+  });
 
   /// 'light' or 'dark', or null to follow the phone.
-  Future<String?> theme() async =>
-      (await _read('settings.json'))['theme'] as String?;
+  Future<String?> theme() => _string('theme');
 
-  Future<void> setTheme(String? mode) async {
-    final json = await _read('settings.json');
+  Future<void> setTheme(String? mode) => _update('settings.json', (json) {
     if (mode == null) {
       json.remove('theme');
     } else {
       json['theme'] = mode;
     }
-    await _write('settings.json', json);
-  }
+  });
 
   Future<Set<String>> notifiedIds() async => {
     ...((await _read('notified.json'))['ids'] as List? ?? const [])
@@ -86,6 +110,6 @@ class SettingsStore {
     final keep = list.length > maxNotified
         ? list.sublist(list.length - maxNotified)
         : list;
-    await _write('notified.json', {'ids': keep});
+    await _update('notified.json', (json) => json['ids'] = keep);
   }
 }

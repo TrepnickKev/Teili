@@ -7,10 +7,13 @@ import 'ui/avatar.dart';
 import 'ui/home_screen.dart';
 import 'ui/identity_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   BackgroundCheck.initialize().ignore();
-  final app = AppController()..init();
+  final app = AppController();
+  // A small file read, so the first frame already has the chosen theme.
+  await app.loadAppearance();
+  app.init();
   runApp(TeiliApp(app: app));
 }
 

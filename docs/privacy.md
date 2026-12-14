@@ -34,7 +34,7 @@ Almost everything below happens on your phone or between the phones of your grou
 | Your display name and, optionally, your Lightning address or LNURL-pay | Shown to the members of your groups |
 | Your groups: name, currency, members, bills, payments and the group key | The bill split itself. Stored in the app's private storage |
 | Addresses of members' phones met on the Wi-Fi, and the relays of each group | To sync again later |
-| Language, notification setting and which changes you were already told about | UI preferences |
+| Language, appearance, notification setting and which changes you were already told about | UI preferences |
 
 These values are deleted when you uninstall the app. A group is gone for good once every member has deleted it.
 

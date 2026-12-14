@@ -98,10 +98,9 @@ class AppController extends ChangeNotifier {
 
   GroupReplica? group(String id) => _groups[id];
 
-  Future<void> init() async {
-    me = await _identityStore.loadOrCreate();
-    displayName = await _identityStore.displayName() ?? '';
-    lightningAddress = await _identityStore.lightningAddress();
+  /// Reads the saved language and theme. main() awaits this before the
+  /// first frame, so the app never starts in the wrong mode.
+  Future<void> loadAppearance() async {
     final language = await _settings.language();
     locale = language == null ? null : Locale(language);
     themeMode = switch (await _settings.theme()) {
@@ -109,6 +108,13 @@ class AppController extends ChangeNotifier {
       'dark' => ThemeMode.dark,
       _ => ThemeMode.system,
     };
+  }
+
+  Future<void> init() async {
+    me = await _identityStore.loadOrCreate();
+    displayName = await _identityStore.displayName() ?? '';
+    lightningAddress = await _identityStore.lightningAddress();
+    await loadAppearance();
     for (final g in await _groupStore.loadAll()) {
       _groups[g.groupId] = g;
     }

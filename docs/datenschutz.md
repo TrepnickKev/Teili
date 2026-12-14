@@ -36,7 +36,7 @@ Vorab das Wichtigste. Fast alles, was unten beschrieben ist, passiert auf deinem
 | Dein Anzeigename und, falls du sie einträgst, deine Lightning-Adresse oder dein LNURL-pay | Werden den Mitgliedern deiner Gruppen angezeigt |
 | Deine Gruppen: Name, Währung, Mitglieder, Rechnungen, Zahlungen und der Gruppenschlüssel | Das eigentliche Aufteilen. Liegt im privaten Speicher der App |
 | Adressen von Handys anderer Mitglieder, die Teili im WLAN getroffen hat, und die Relays jeder Gruppe | Um später wieder zu synchronisieren |
-| Sprache, Benachrichtigungs-Einstellung und welche Änderungen dir schon gemeldet wurden | Einstellungen der App |
+| Sprache, Darstellung, Benachrichtigungs-Einstellung und welche Änderungen dir schon gemeldet wurden | Einstellungen der App |
 
 Alles davon wird gelöscht, wenn du die App deinstallierst. Eine Gruppe ist endgültig weg, sobald alle Mitglieder sie gelöscht haben.
 

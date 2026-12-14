@@ -24,7 +24,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   BackgroundCheck.initialize().ignore();
   await _seed();
-  final app = AppController()..init();
+  final app = AppController();
+  await app.loadAppearance();
+  app.init();
   runApp(TeiliApp(app: app));
 }
 
@@ -162,15 +164,11 @@ Future<void> _seed() async {
     all,
     _ms(8, 10, 20),
   );
-  await bill(
-    trip,
+  await bill(trip, p2, const _Text('Ice cream', 'Eis').s, 1860, p2, [
+    me,
     p2,
-    const _Text('Ice cream', 'Eis').s,
-    1860,
-    p2,
-    [me, p2, p3],
-    _ms(8, 11, 16),
-  );
+    p3,
+  ], _ms(8, 11, 16));
   await bill(
     trip,
     p1,

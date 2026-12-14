@@ -90,6 +90,8 @@ Future<GroupNews?> newsFor(
         lines.add(l.activityJoined(who));
       case EventType.memberLeft:
         lines.add(l.activityLeft(who));
+      case EventType.memberClaimed:
+        lines.add(l.activityClaimed(who));
       default:
         break;
     }

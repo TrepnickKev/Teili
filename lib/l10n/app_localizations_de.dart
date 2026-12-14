@@ -1008,7 +1008,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String managedHandoverExplanation(String name) {
-    return 'Sobald $name Teili hat, tippt $name auf Gruppe beitreten und scannt diesen Code. So tritt $name mit dem eigenen Handy bei und übernimmt Rechnungen und Kontostand. Der Code funktioniert nur einmal, also zeig ihn nur $name.';
+    return 'Sobald $name Teili hat, tippt $name auf Gruppe beitreten und scannt diesen Code. So tritt $name mit dem eigenen Handy bei und übernimmt Rechnungen und Kontostand. Der Code funktioniert nur einmal und gilt nicht mehr, sobald du einen neuen zeigst. Zeig ihn also nur $name.';
   }
 
   @override
@@ -1031,7 +1031,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get claimAlreadyMember =>
-      'Du bist schon in dieser Gruppe und kannst darin keinen anderen Platz übernehmen.';
+      'Du bist oder warst schon in dieser Gruppe und kannst darin keinen anderen Platz übernehmen.';
+
+  @override
+  String get claimTaken => 'Dieser Platz wurde schon übernommen.';
+
+  @override
+  String get claimCodeInvalid =>
+      'Dieser Code gilt nicht mehr. Bitte um einen neuen.';
+
+  @override
+  String get claimPending =>
+      'Die Übernahme ist fertig, sobald du dich mit einem Mitglied synchronisierst.';
 
   @override
   String claimDone(String name) {

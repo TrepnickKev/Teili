@@ -37,9 +37,10 @@ class Member {
   /// Members who may change a managed member. Never empty for one.
   final Set<String> guardians = {};
 
-  /// SHA-256 of every hand-over token a guardian has shown for this
-  /// managed member. Any of them lets the person take over once.
-  final Set<String> handoverHashes = {};
+  /// SHA-256 of the hand-over token a guardian showed last for this managed
+  /// member, and who showed it. A newer code replaces it, and it stops
+  /// working when that guardian steps down.
+  final Map<String, String> handoverHashes = {};
 
   /// The managed member this member took over, if any.
   String? claimedFrom;
@@ -187,6 +188,24 @@ class GroupState {
 
   /// The member [id] stands for now, also after a takeover.
   Member? member(String id) => members[resolve(id)];
+
+  /// A takeover by [who] that every phone ignores, or null. Shown to the
+  /// person, who is then not a member of the group. Null too while the
+  /// managed member is unknown here, because the history has not arrived.
+  GroupEvent? refusedTakeover(String who) {
+    if (isActiveMember(who)) return null;
+    for (final e in ignored.reversed) {
+      if (e.type != EventType.memberClaimed || e.author != who) continue;
+      final id = e.body['memberId'];
+      if (id is String && (members.containsKey(id) || wasTakenOver(id))) {
+        return e;
+      }
+    }
+    return null;
+  }
+
+  /// Whether the managed member [memberId] was taken over by someone.
+  bool wasTakenOver(String memberId) => _claimedBy.containsKey(memberId);
 
   /// Whether [who] may change the managed member [memberId].
   bool isGuardian(String memberId, String who) {
@@ -443,6 +462,7 @@ class GroupState {
         final m = members[id]!;
         if (m.guardians.where(isActiveMember).length < 2) return false;
         m.guardians.remove(e.author);
+        m.handoverHashes.removeWhere((_, by) => by == e.author);
         return true;
       case EventType.handoverOffered:
         final id = b['memberId'];
@@ -451,7 +471,9 @@ class GroupState {
           return false;
         }
         if (!isGuardian(id, e.author)) return false;
-        members[id]!.handoverHashes.add(hash);
+        members[id]!.handoverHashes
+          ..clear()
+          ..[hash] = e.author;
         return true;
       case EventType.expenseAdded:
         final id = b['expenseId'] as String?;
@@ -514,19 +536,17 @@ class GroupState {
     if (id is! String || token is! String) return false;
     final m = members[id];
     if (m == null || !m.managed || m.left) return false;
-    if (!m.handoverHashes.contains(handoverTokenHash(token))) return false;
-    if (isActiveMember(e.author)) return false;
+    if (!m.handoverHashes.containsKey(handoverTokenHash(token))) return false;
+    // Only a key new to the group: merging a former member's bills with the
+    // managed member's would change other people's shares.
+    if (members.containsKey(e.author)) return false;
     final name = (b['name'] as String? ?? '').trim();
-    final existing = members[e.author];
-    final claimer =
-        existing ?? Member(id: e.author, name: '', joinedAt: e.timestamp);
-    claimer
-      ..left = false
+    final claimer = Member(id: e.author, name: '', joinedAt: e.timestamp)
       ..name = name.isEmpty ? m.name : name
       ..invitedBy = m.invitedBy
       ..joinLamport = m.joinLamport
       ..claimedFrom = id
-      ..lightningAddress = _lightningFrom(b, existing?.lightningAddress);
+      ..lightningAddress = _lightningFrom(b, null);
     members.remove(id);
     members[e.author] = claimer;
     _claimedBy[id] = e.author;

@@ -26,6 +26,40 @@ import 'package:cryptography/cryptography.dart';
 /// It travels to other members as is; screens show it translated.
 const settledWithLightningTitle = 'Settled up with Lightning';
 
+/// What became of a scanned hand-over code.
+enum HandoverOutcome {
+  /// This phone took over the place.
+  done,
+
+  /// Not decided yet, because the group's history has not arrived.
+  pending,
+
+  /// Someone else took over the place first.
+  taken,
+
+  /// The code was replaced by a newer one or its guardian stepped down.
+  invalid,
+}
+
+/// Judges a takeover by [me] from [inv] on what this phone knows. Without
+/// the group's history ([synced] false) a refused claim may only be early.
+HandoverOutcome handoverOutcome(
+  GroupState s,
+  Invite inv,
+  String me, {
+  required bool synced,
+}) {
+  if (s.isActiveMember(me)) return HandoverOutcome.done;
+  if (s.wasTakenOver(inv.managedId ?? '')) return HandoverOutcome.taken;
+  return synced ? HandoverOutcome.invalid : HandoverOutcome.pending;
+}
+
+/// Thrown by [AppController.joinFromInvite] when a hand-over did not work.
+class HandoverRefused implements Exception {
+  const HandoverRefused(this.outcome);
+  final HandoverOutcome outcome;
+}
+
 /// App-wide state: who I am, which groups are on this phone, and the local
 /// sync listener. Screens listen to it and call its methods.
 class AppController extends ChangeNotifier {
@@ -670,12 +704,28 @@ class AppController extends ChangeNotifier {
       }
     }
     if (inv.isHandover && !g.state.isActiveMember(me.publicKeyHex)) {
-      await g.append(me, EventType.memberClaimed, {
-        'memberId': inv.managedId,
-        'token': inv.token,
-        'name': keepName ? '' : displayName,
-        'lightningAddress': lightningAddress ?? '',
-      }, minLamport: inv.lamport + 1);
+      final known = _groups.containsKey(g.groupId);
+      if (!g.state.wasTakenOver(inv.managedId!)) {
+        await g.append(me, EventType.memberClaimed, {
+          'memberId': inv.managedId,
+          'token': inv.token,
+          'name': keepName ? '' : displayName,
+          'lightningAddress': lightningAddress ?? '',
+        }, minLamport: inv.lamport + 1);
+      }
+      final outcome = handoverOutcome(
+        g.state,
+        inv,
+        me.publicKeyHex,
+        synced: result != null,
+      );
+      if (outcome == HandoverOutcome.taken ||
+          outcome == HandoverOutcome.invalid) {
+        // Not a member, so the group is of no use on this phone. One that
+        // was here before is left as it was.
+        if (known) await _commit(g);
+        throw HandoverRefused(outcome);
+      }
     } else if (!g.state.isActiveMember(me.publicKeyHex)) {
       await g.append(me, EventType.memberJoined, {
         'name': displayName,

@@ -4,6 +4,8 @@ import 'package:teili/core/group_replica.dart';
 import 'package:teili/core/group_state.dart';
 import 'package:teili/core/identity.dart';
 import 'package:teili/core/invite.dart';
+import 'package:teili/state/app_controller.dart'
+    show HandoverOutcome, handoverOutcome;
 
 import 'replica_test.dart' show inviteFrom, joinFromInvite, syncInMemory;
 
@@ -329,6 +331,148 @@ void main() {
       expect(s.balances[liam.publicKeyHex], -300);
       expect(s.balances.containsKey(kid), isFalse);
     }
+  });
+
+  Invite handoverCode(GroupReplica g) => Invite(
+    groupId: g.groupId,
+    groupName: 'Family',
+    groupKey: g.groupKey,
+    inviter: alice.publicKeyHex,
+    lamport: g.maxLamport,
+    managedId: kid,
+    managedName: 'Liam',
+    token: 'x',
+  );
+
+  test('a newer hand-over code replaces the older one', () async {
+    final (a, _) = await family();
+    for (final token in ['first', 'second']) {
+      await a.append(alice, EventType.handoverOffered, {
+        'memberId': kid,
+        'tokenHash': handoverTokenHash(token),
+      });
+    }
+    var c = await claim(a, carol, 'first', a.maxLamport);
+    expect(c.state.isActiveMember(carol.publicKeyHex), isFalse);
+    expect(c.state.refusedTakeover(carol.publicKeyHex), isNotNull);
+    expect(
+      handoverOutcome(
+        c.state,
+        handoverCode(a),
+        carol.publicKeyHex,
+        synced: true,
+      ),
+      HandoverOutcome.invalid,
+    );
+    c = await claim(a, liam, 'second', a.maxLamport);
+    expect(c.state.isActiveMember(liam.publicKeyHex), isTrue);
+  });
+
+  test('a guardian who steps down takes their code along', () async {
+    final (a, b) = await family();
+    await a.append(alice, EventType.guardianAdded, {
+      'memberId': kid,
+      'guardian': bob.publicKeyHex,
+    });
+    final (token, _) = await offer(a);
+    await a.append(alice, EventType.guardianRemoved, {
+      'memberId': kid,
+      'guardian': alice.publicKeyHex,
+    });
+    var c = await claim(a, liam, token, a.maxLamport);
+    expect(c.state.isActiveMember(liam.publicKeyHex), isFalse);
+
+    // Bob's own code still works.
+    await syncInMemory(a, b);
+    await b.append(bob, EventType.handoverOffered, {
+      'memberId': kid,
+      'tokenHash': handoverTokenHash('bobs'),
+    });
+    c = await claim(b, carol, 'bobs', b.maxLamport);
+    expect(c.state.isActiveMember(carol.publicKeyHex), isTrue);
+  });
+
+  test('someone who was ever a member cannot take over a place', () async {
+    final (a, _) = await family();
+    final c = await joinFromInvite(carol, 'Carol', inviteFrom(a, alice));
+    await syncInMemory(a, c);
+    await c.append(carol, EventType.memberLeft, {});
+    await syncInMemory(a, c);
+    final (token, lamport) = await offer(a);
+    await syncInMemory(a, c);
+    await c.append(carol, EventType.memberClaimed, {
+      'memberId': kid,
+      'token': token,
+    }, minLamport: lamport + 1);
+    await syncInMemory(a, c);
+    for (final s in [a.state, c.state]) {
+      expect(s.members[kid]!.managed, isTrue);
+      expect(s.isActiveMember(carol.publicKeyHex), isFalse);
+      expect(s.refusedTakeover(carol.publicKeyHex), isNotNull);
+    }
+  });
+
+  test(
+    'two phones scanning the same code end with one winner everywhere',
+    () async {
+      final (a, b) = await family();
+      final (token, lamport) = await offer(a);
+      final l = GroupReplica(groupId: a.groupId, groupKey: a.groupKey);
+      final c = GroupReplica(groupId: a.groupId, groupKey: a.groupKey);
+      for (final (r, who) in [(l, liam), (c, carol)]) {
+        await syncInMemory(a, r);
+        await r.append(who, EventType.memberClaimed, {
+          'memberId': kid,
+          'token': token,
+        }, minLamport: lamport + 1);
+        // Before hearing of the other, each one thinks it worked.
+        expect(r.state.isActiveMember(who.publicKeyHex), isTrue);
+      }
+      await syncInMemory(a, l);
+      await syncInMemory(a, c);
+      await syncInMemory(a, l);
+      await syncInMemory(a, b);
+      final states = [a.state, b.state, l.state, c.state];
+      final winner = a.state.resolve(kid);
+      expect({liam.publicKeyHex, carol.publicKeyHex}, contains(winner));
+      final loser = winner == liam.publicKeyHex
+          ? carol.publicKeyHex
+          : liam.publicKeyHex;
+      for (final s in states) {
+        expect(s.resolve(kid), winner);
+        expect(s.isActiveMember(loser), isFalse);
+        expect(s.refusedTakeover(loser), isNotNull);
+        expect(s.refusedTakeover(winner), isNull);
+      }
+      final code = handoverCode(a);
+      expect(
+        handoverOutcome(a.state, code, loser, synced: true),
+        HandoverOutcome.taken,
+      );
+      expect(
+        handoverOutcome(a.state, code, winner, synced: false),
+        HandoverOutcome.done,
+      );
+    },
+  );
+
+  test('without the history a takeover is only pending', () async {
+    final (a, _) = await family();
+    final empty = GroupReplica(groupId: a.groupId, groupKey: a.groupKey);
+    await empty.append(liam, EventType.memberClaimed, {
+      'memberId': kid,
+      'token': 'whatever',
+    });
+    expect(empty.state.refusedTakeover(liam.publicKeyHex), isNull);
+    expect(
+      handoverOutcome(
+        empty.state,
+        handoverCode(a),
+        liam.publicKeyHex,
+        synced: false,
+      ),
+      HandoverOutcome.pending,
+    );
   });
 }
 

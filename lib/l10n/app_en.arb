@@ -888,7 +888,7 @@
       }
     }
   },
-  "managedHandoverExplanation": "Once {name} has Teili, they tap Join a group and scan this code. That way they join with their own phone and take over their bills and balance. The code works only once, so show it to {name} only.",
+  "managedHandoverExplanation": "Once {name} has Teili, they tap Join a group and scan this code. That way they join with their own phone and take over their bills and balance. The code works only once and stops working when you show a new one, so show it to {name} only.",
   "@managedHandoverExplanation": {
     "placeholders": {
       "name": {
@@ -924,7 +924,10 @@
     }
   },
   "claimConfirm": "Take over",
-  "claimAlreadyMember": "You are already in this group, so you can't take over another place in it.",
+  "claimAlreadyMember": "You are or were in this group already, so you can't take over another place in it.",
+  "claimTaken": "This place was already taken over.",
+  "claimCodeInvalid": "This code no longer works. Ask for a new one.",
+  "claimPending": "The takeover completes at your next sync with a member.",
   "claimDone": "You took over the place of {name}.",
   "@claimDone": {
     "placeholders": {

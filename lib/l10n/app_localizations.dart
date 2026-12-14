@@ -1610,7 +1610,7 @@ abstract class AppLocalizations {
   /// No description provided for @managedHandoverExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Once {name} has Teili, they tap Join a group and scan this code. That way they join with their own phone and take over their bills and balance. The code works only once, so show it to {name} only.'**
+  /// **'Once {name} has Teili, they tap Join a group and scan this code. That way they join with their own phone and take over their bills and balance. The code works only once and stops working when you show a new one, so show it to {name} only.'**
   String managedHandoverExplanation(String name);
 
   /// No description provided for @claimTitle.
@@ -1640,8 +1640,26 @@ abstract class AppLocalizations {
   /// No description provided for @claimAlreadyMember.
   ///
   /// In en, this message translates to:
-  /// **'You are already in this group, so you can\'t take over another place in it.'**
+  /// **'You are or were in this group already, so you can\'t take over another place in it.'**
   String get claimAlreadyMember;
+
+  /// No description provided for @claimTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This place was already taken over.'**
+  String get claimTaken;
+
+  /// No description provided for @claimCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This code no longer works. Ask for a new one.'**
+  String get claimCodeInvalid;
+
+  /// No description provided for @claimPending.
+  ///
+  /// In en, this message translates to:
+  /// **'The takeover completes at your next sync with a member.'**
+  String get claimPending;
 
   /// No description provided for @claimDone.
   ///

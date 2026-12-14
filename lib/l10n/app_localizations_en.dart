@@ -992,7 +992,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String managedHandoverExplanation(String name) {
-    return 'Once $name has Teili, they tap Join a group and scan this code. That way they join with their own phone and take over their bills and balance. The code works only once, so show it to $name only.';
+    return 'Once $name has Teili, they tap Join a group and scan this code. That way they join with their own phone and take over their bills and balance. The code works only once and stops working when you show a new one, so show it to $name only.';
   }
 
   @override
@@ -1015,7 +1015,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get claimAlreadyMember =>
-      'You are already in this group, so you can\'t take over another place in it.';
+      'You are or were in this group already, so you can\'t take over another place in it.';
+
+  @override
+  String get claimTaken => 'This place was already taken over.';
+
+  @override
+  String get claimCodeInvalid =>
+      'This code no longer works. Ask for a new one.';
+
+  @override
+  String get claimPending =>
+      'The takeover completes at your next sync with a member.';
 
   @override
   String claimDone(String name) {

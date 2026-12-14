@@ -112,10 +112,17 @@ class GroupScreen extends StatelessWidget {
               ? Center(
                   child: Padding(
                     padding: const EdgeInsets.all(32),
-                    child: Text(
-                      l.groupNotJoinedYet,
-                      textAlign: TextAlign.center,
-                    ),
+                    child: Text(switch (s.refusedTakeover(
+                      app.me.publicKeyHex,
+                    )) {
+                      null => l.groupNotJoinedYet,
+                      final e
+                          when s.wasTakenOver(
+                            e.body['memberId'] as String? ?? '',
+                          ) =>
+                        l.claimTaken,
+                      _ => l.claimCodeInvalid,
+                    }, textAlign: TextAlign.center),
                   ),
                 )
               : TabBarView(
@@ -674,11 +681,12 @@ class _Members extends StatelessWidget {
                         showEarlierBillsDialog(context, app, groupId, m.id),
                   ),
           ),
-        ListTile(
-          leading: const CircleAvatar(child: Icon(Icons.person_add_alt)),
-          title: Text(l.membersAddManaged),
-          onTap: () => _addManaged(context),
-        ),
+        if (state.isActiveMember(me))
+          ListTile(
+            leading: const CircleAvatar(child: Icon(Icons.person_add_alt)),
+            title: Text(l.membersAddManaged),
+            onTap: () => _addManaged(context),
+          ),
       ],
     );
   }

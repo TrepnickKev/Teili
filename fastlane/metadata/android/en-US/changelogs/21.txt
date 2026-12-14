@@ -1,1 +1,2 @@
 * First release
+* Add people without the app, such as kids or grandparents. Everyone in the group needs this version or a newer one for that.

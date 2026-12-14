@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/group_replica.dart';
 import '../core/invite.dart';
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
+import '../sync/sync_session.dart' show SyncResult;
 import 'avatar.dart';
 import 'format.dart';
 import 'settings_screen.dart';
@@ -200,13 +202,32 @@ class HomeScreen extends StatelessWidget {
       if (choice == null || !context.mounted) return;
       keepName = choice;
     }
-    final (g, result) = await app.joinFromInvite(invite, keepName: keepName);
+    final GroupReplica g;
+    final SyncResult? result;
+    try {
+      (g, result) = await app.joinFromInvite(invite, keepName: keepName);
+    } on HandoverRefused catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e.outcome == HandoverOutcome.taken
+                ? l.claimTaken
+                : l.claimCodeInvalid,
+          ),
+        ),
+      );
+      return;
+    }
     if (!context.mounted) return;
+    final tookOver = g.state.isActiveMember(app.me.publicKeyHex);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           invite.isHandover
-              ? l.claimDone(invite.managedName ?? '')
+              ? tookOver
+                    ? l.claimDone(invite.managedName ?? '')
+                    : l.claimPending
               : result == null
               ? l.homeJoinedWaiting
               : l.homeJoinedSynced(result.received),
@@ -225,7 +246,12 @@ class HomeScreen extends StatelessWidget {
   Future<bool?> _askTakeOver(BuildContext context, Invite inv) async {
     final l = AppLocalizations.of(context)!;
     final name = inv.managedName ?? '';
-    if (app.group(inv.groupId)?.state.isActiveMember(app.me.publicKeyHex) ??
+    // Also someone who left: their old bills must stay their own.
+    if (app
+            .group(inv.groupId)
+            ?.state
+            .members
+            .containsKey(app.me.publicKeyHex) ??
         false) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l.claimAlreadyMember)));

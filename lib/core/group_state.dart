@@ -108,6 +108,20 @@ class Expense {
   );
 }
 
+/// What a payment did to the payer's debt, see [GroupState.paymentKind].
+enum PaymentKind {
+  /// The payer owes the recipient nothing more, or nobody anything.
+  settled,
+
+  /// Less than the payer owed. [PaymentResult.open] is what is left.
+  partial,
+
+  /// More than the payer owed, or paid while owing nothing.
+  other,
+}
+
+typedef PaymentResult = ({PaymentKind kind, int open});
+
 /// One dated entry of the group's history.
 class Activity {
   const Activity({
@@ -280,6 +294,35 @@ class GroupState {
       netBalances(expenses.map((e) => e.splitInput), members: members.keys);
 
   List<Transfer> get suggestedTransfers => settleUp(balances);
+
+  /// Whether payment [p] settled the payer up. Judged on the bills and
+  /// payments added before it, in the order of the log, so every phone
+  /// agrees. A payment settles up when it pays exactly what the payer was
+  /// to pay the recipient, or when the payer owes nobody anything after it.
+  PaymentResult paymentKind(Expense p) {
+    final before = expenses.where(
+      (e) =>
+          e.addedLamport < p.addedLamport ||
+          (e.addedLamport == p.addedLamport && e.id.compareTo(p.id) < 0),
+    );
+    final balance = netBalances(
+      before.map((e) => e.splitInput),
+      members: members.keys,
+    );
+    final to = p.participants.single;
+    final pair = settleUp(balance)
+        .where((t) => t.from == p.payer && t.to == to)
+        .fold(0, (sum, t) => sum + t.amount);
+    final owed = -(balance[p.payer] ?? 0);
+    if (p.amount == pair || owed == p.amount) {
+      return (kind: PaymentKind.settled, open: 0);
+    }
+    final due = pair > 0 ? pair : owed;
+    if (p.amount < due) {
+      return (kind: PaymentKind.partial, open: due - p.amount);
+    }
+    return (kind: PaymentKind.other, open: 0);
+  }
 
   /// Everyone is even and there was something to settle: at least one
   /// bill, so a new, empty group does not count.

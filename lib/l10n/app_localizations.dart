@@ -1511,6 +1511,24 @@ abstract class AppLocalizations {
   /// **'Settled up'**
   String get billSettledUp;
 
+  /// No description provided for @billPartialPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial payment'**
+  String get billPartialPayment;
+
+  /// No description provided for @billPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get billPayment;
+
+  /// No description provided for @billStillOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} still open'**
+  String billStillOpen(String amount);
+
   /// No description provided for @billSettlementLine.
   ///
   /// In en, this message translates to:

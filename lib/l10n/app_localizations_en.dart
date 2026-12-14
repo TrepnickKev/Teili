@@ -916,6 +916,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billSettledUp => 'Settled up';
 
   @override
+  String get billPartialPayment => 'Partial payment';
+
+  @override
+  String get billPayment => 'Payment';
+
+  @override
+  String billStillOpen(String amount) {
+    return '$amount still open';
+  }
+
+  @override
   String billSettlementLine(String from, String to, String title) {
     return '$from → $to · $title';
   }

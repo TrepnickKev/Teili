@@ -793,6 +793,16 @@
   },
   "balancesPay": "Pay",
   "billSettledUp": "Settled up",
+  "billPartialPayment": "Partial payment",
+  "billPayment": "Payment",
+  "billStillOpen": "{amount} still open",
+  "@billStillOpen": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "billSettlementLine": "{from} → {to} · {title}",
   "@billSettlementLine": {
     "placeholders": {

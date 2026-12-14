@@ -329,14 +329,14 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   }
 }
 
-/// Who added and changed bill [id], and when, oldest first.
+/// Who added and changed bill [id], and when, newest first.
 List<Widget> billHistory(
   BuildContext context,
   GroupState s,
   String id,
   AppLocalizations l,
 ) {
-  final entries = s.historyOf(id);
+  final entries = s.historyOf(id).reversed.toList();
   if (entries.isEmpty) return const [];
   String when(int ms) {
     final t = DateTime.fromMillisecondsSinceEpoch(ms);

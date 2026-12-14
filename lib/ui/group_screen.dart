@@ -403,67 +403,85 @@ class _Bills extends StatelessWidget {
     );
   }
 
-  Widget _bill(BuildContext context, Expense e, AppLocalizations l) => ListTile(
-    contentPadding: const EdgeInsets.only(right: 16),
-    leading: e.settlement
-        ? CircleAvatar(
-            backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-            child: Icon(
-              e.title == settledWithLightningTitle
-                  ? Icons.bolt
-                  : Icons.handshake_outlined,
-              color: Theme.of(context).colorScheme.onSecondaryContainer,
-            ),
-          )
-        : MemberAvatar(e.payer),
-    title: Text(e.settlement ? l.billSettledUp : e.title),
-    subtitle: Text(
-      e.settlement
-          ? e.title.isEmpty
-                ? l.billSettlementPair(
-                    state.members[e.payer]?.name ?? '?',
-                    state.members[e.participants.single]?.name ?? '?',
-                  )
-                : l.billSettlementLine(
-                    state.members[e.payer]?.name ?? '?',
-                    state.members[e.participants.single]?.name ?? '?',
-                    expenseTitle(e, state, l),
-                  )
-          : l.billLine(
-              l.billPaidBy(state.members[e.payer]?.name ?? '?'),
-              billSplitText(e, state, l),
-            ),
-    ),
-    trailing: Text(formatMoney(e.amount, state.currency, l)),
-    onTap: () => Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => e.settlement
-            ? PaymentScreen(app: app, groupId: groupId, existing: e)
-            : AddExpenseScreen(app: app, groupId: groupId, existing: e),
+  Widget _bill(BuildContext context, Expense e, AppLocalizations l) {
+    final paid = e.settlement ? state.paymentKind(e) : null;
+    final pair = e.settlement
+        ? e.title.isEmpty
+              ? l.billSettlementPair(
+                  state.members[e.payer]?.name ?? '?',
+                  state.members[e.participants.single]?.name ?? '?',
+                )
+              : l.billSettlementLine(
+                  state.members[e.payer]?.name ?? '?',
+                  state.members[e.participants.single]?.name ?? '?',
+                  expenseTitle(e, state, l),
+                )
+        : '';
+    return ListTile(
+      contentPadding: const EdgeInsets.only(right: 16),
+      leading: e.settlement
+          ? CircleAvatar(
+              backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+              child: Icon(
+                e.title == settledWithLightningTitle
+                    ? Icons.bolt
+                    : Icons.handshake_outlined,
+                color: Theme.of(context).colorScheme.onSecondaryContainer,
+              ),
+            )
+          : MemberAvatar(e.payer),
+      title: Text(switch (paid?.kind) {
+        null => e.title,
+        PaymentKind.settled => l.billSettledUp,
+        PaymentKind.partial => l.billPartialPayment,
+        PaymentKind.other => l.billPayment,
+      }),
+      subtitle: Text(
+        paid != null
+            ? paid.kind == PaymentKind.partial
+                  ? l.billLine(
+                      pair,
+                      l.billStillOpen(
+                        formatMoney(paid.open, state.currency, l),
+                      ),
+                    )
+                  : pair
+            : l.billLine(
+                l.billPaidBy(state.members[e.payer]?.name ?? '?'),
+                billSplitText(e, state, l),
+              ),
       ),
-    ),
-    onLongPress: () async {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l.billDeleteTitle(expenseTitle(e, state, l))),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l.commonCancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l.commonDelete),
-            ),
-          ],
+      trailing: Text(formatMoney(e.amount, state.currency, l)),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => e.settlement
+              ? PaymentScreen(app: app, groupId: groupId, existing: e)
+              : AddExpenseScreen(app: app, groupId: groupId, existing: e),
         ),
-      );
-      if (ok == true) {
-        await app.deleteExpense(app.group(groupId)!, e.id);
-      }
-    },
-  );
+      ),
+      onLongPress: () async {
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(l.billDeleteTitle(expenseTitle(e, state, l))),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(l.commonCancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(l.commonDelete),
+              ),
+            ],
+          ),
+        );
+        if (ok == true) {
+          await app.deleteExpense(app.group(groupId)!, e.id);
+        }
+      },
+    );
+  }
 }
 
 const _gutter = 40.0;

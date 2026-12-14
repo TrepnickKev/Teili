@@ -49,6 +49,23 @@ void main() {
     date: DateTime(2026, 12, 11),
   );
 
+  /// Saving the group runs on after the screen closes. Waits until the
+  /// file on disk has every entry and no write is half done, so the
+  /// tear-down never deletes the folder under a running save.
+  Future<void> savedToDisk(WidgetTester t) => t.runAsync(() async {
+    final tmp = File('${dir.path}/groups/${g.groupId}.json.tmp');
+    for (var i = 0; i < 100; i++) {
+      final stored = await GroupStore(dir).loadAll();
+      if (stored.length == 1 &&
+          stored.single.maxLamport == g.maxLamport &&
+          !await tmp.exists()) {
+        return;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    fail('the group was not saved within 5 seconds');
+  });
+
   Future<void> pump(WidgetTester t, Widget screen, {String locale = 'en'}) =>
       t.pumpWidget(
         MaterialApp(
@@ -107,6 +124,7 @@ void main() {
       g.state.suggestedTransfers.single,
       Transfer(me, bob.publicKeyHex, 2050),
     );
+    await savedToDisk(t);
   });
 
   testWidgets('editing a payment keeps it a payment', (t) async {
@@ -138,6 +156,7 @@ void main() {
     final edited = g.state.expenses.firstWhere((e) => e.id == paid.id);
     expect(edited.settlement, isTrue);
     expect(edited.amount, 4000);
+    await savedToDisk(t);
     // The untouched description stays the stored Lightning one.
     expect(edited.title, settledWithLightningTitle);
   });

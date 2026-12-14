@@ -1631,12 +1631,6 @@ abstract class AppLocalizations {
   /// **'Keep the name {name}'**
   String claimKeepName(String name);
 
-  /// No description provided for @claimKeepAvatar.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep the avatar'**
-  String get claimKeepAvatar;
-
   /// No description provided for @claimConfirm.
   ///
   /// In en, this message translates to:

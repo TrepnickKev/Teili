@@ -40,7 +40,7 @@ enum EventType {
   handoverOffered,
 
   /// The person now has the app and takes over their place with their own
-  /// key. Body: memberId, token, name, keepAvatar, lightningAddress.
+  /// key. Body: memberId, token, name, lightningAddress.
   memberClaimed,
 }
 

@@ -195,17 +195,12 @@ class HomeScreen extends StatelessWidget {
       return;
     }
     var keepName = true;
-    var keepAvatar = true;
     if (invite.isHandover) {
       final choice = await _askTakeOver(context, invite);
       if (choice == null || !context.mounted) return;
-      (keepName, keepAvatar) = choice;
+      keepName = choice;
     }
-    final (g, result) = await app.joinFromInvite(
-      invite,
-      keepName: keepName,
-      keepAvatar: keepAvatar,
-    );
+    final (g, result) = await app.joinFromInvite(invite, keepName: keepName);
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -226,8 +221,8 @@ class HomeScreen extends StatelessWidget {
   }
 
   /// Asks before taking over a managed member from a hand-over code.
-  /// Returns whether to keep their name and avatar, or null to cancel.
-  Future<(bool, bool)?> _askTakeOver(BuildContext context, Invite inv) async {
+  /// Returns whether to keep their name, or null to cancel.
+  Future<bool?> _askTakeOver(BuildContext context, Invite inv) async {
     final l = AppLocalizations.of(context)!;
     final name = inv.managedName ?? '';
     if (app.group(inv.groupId)?.state.isActiveMember(app.me.publicKeyHex) ??
@@ -237,7 +232,6 @@ class HomeScreen extends StatelessWidget {
       return null;
     }
     var keepName = true;
-    var keepAvatar = true;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -254,16 +248,6 @@ class HomeScreen extends StatelessWidget {
                 value: keepName,
                 onChanged: (v) => setState(() => keepName = v),
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l.claimKeepAvatar),
-                secondary: MemberAvatar(
-                  keepAvatar ? inv.managedId! : app.me.publicKeyHex,
-                  size: 32,
-                ),
-                value: keepAvatar,
-                onChanged: (v) => setState(() => keepAvatar = v),
-              ),
             ],
           ),
           actions: [
@@ -279,7 +263,7 @@ class HomeScreen extends StatelessWidget {
         ),
       ),
     );
-    return ok == true ? (keepName, keepAvatar) : null;
+    return ok == true ? keepName : null;
   }
 
   Future<void> _editName(BuildContext context) async {

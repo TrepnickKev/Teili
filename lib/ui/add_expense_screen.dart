@@ -294,7 +294,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                         onChanged: (_) => setState(() {}),
                       ),
                     )
-                  : MemberAvatar.of(s, m.id, size: 32),
+                  : MemberAvatar(m.id, size: 32),
               title: Text(m.name),
               subtitle: preview?[m.id] == null
                   ? null
@@ -350,7 +350,7 @@ List<Widget> billHistory(
       ListTile(
         contentPadding: EdgeInsets.zero,
         dense: true,
-        leading: MemberAvatar.of(s, a.author, size: 28),
+        leading: MemberAvatar(a.author, size: 28),
         title: Text(describeActivity(a, s, l)),
         subtitle: Text(when(a.timestamp)),
       ),

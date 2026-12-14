@@ -408,7 +408,7 @@ class _Bills extends StatelessWidget {
               color: Theme.of(context).colorScheme.onSecondaryContainer,
             ),
           )
-        : MemberAvatar.of(state, e.payer),
+        : MemberAvatar(e.payer),
     title: Text(e.settlement ? l.billSettledUp : e.title),
     subtitle: Text(
       e.settlement
@@ -564,7 +564,7 @@ class _Balances extends StatelessWidget {
       children: [
         for (final e in state.balances.entries)
           ListTile(
-            leading: MemberAvatar.of(state, e.key),
+            leading: MemberAvatar(e.key),
             title: Text(name(e.key)),
             subtitle: state.members[e.key]?.managed ?? false
                 ? Text(managedByText(state, state.members[e.key]!, l))
@@ -590,7 +590,7 @@ class _Balances extends StatelessWidget {
         for (final t in transfers) ...[
           ListTile(
             dense: true,
-            leading: MemberAvatar.of(state, t.from, size: 28),
+            leading: MemberAvatar(t.from, size: 28),
             title: Text(l.balancesPays(name(t.from), name(t.to))),
             trailing: Text(formatMoney(t.amount, state.currency, l)),
           ),
@@ -653,7 +653,7 @@ class _Members extends StatelessWidget {
       children: [
         for (final m in state.members.values)
           ListTile(
-            leading: MemberAvatar(m.avatarSeed),
+            leading: MemberAvatar(m.id),
             title: Text(m.id == me ? l.membersYou(m.name) : m.name),
             subtitle: Text(
               m.managed
@@ -825,7 +825,7 @@ class _Members extends StatelessWidget {
                   onPressed: () => Navigator.pop(context, c.id),
                   child: Row(
                     children: [
-                      MemberAvatar(c.avatarSeed, size: 32),
+                      MemberAvatar(c.id, size: 32),
                       const SizedBox(width: 16),
                       Expanded(child: Text(c.name)),
                     ],

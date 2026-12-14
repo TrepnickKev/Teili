@@ -923,7 +923,6 @@
       }
     }
   },
-  "claimKeepAvatar": "Keep the avatar",
   "claimConfirm": "Take over",
   "claimAlreadyMember": "You are already in this group, so you can't take over another place in it.",
   "claimDone": "You took over the place of {name}.",

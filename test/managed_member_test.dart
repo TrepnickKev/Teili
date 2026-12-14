@@ -215,7 +215,6 @@ void main() {
     String token,
     int lamport, {
     String name = '',
-    bool keepAvatar = true,
   }) async {
     final c = GroupReplica(groupId: from.groupId, groupKey: from.groupKey);
     await syncInMemory(from, c);
@@ -223,7 +222,6 @@ void main() {
       'memberId': kid,
       'token': token,
       'name': name,
-      'keepAvatar': keepAvatar,
     }, minLamport: lamport + 1);
     await syncInMemory(from, c);
     return c;
@@ -251,7 +249,7 @@ void main() {
       'amount': 1200,
     });
     final (token, lamport) = await offer(a);
-    final l = await claim(a, liam, token, lamport, keepAvatar: true);
+    final l = await claim(a, liam, token, lamport);
     await syncInMemory(a, b);
 
     final me = liam.publicKeyHex;
@@ -262,7 +260,6 @@ void main() {
       expect(m.managed, isFalse);
       expect(m.guardians, isEmpty);
       expect(m.claimedFrom, kid);
-      expect(m.avatarSeed, kid);
       expect(s.resolve(kid), me);
       expect(s.member(kid), same(m));
       // 1200 paid, 400 his share, and 40% of the zoo.
@@ -280,20 +277,12 @@ void main() {
     }
   });
 
-  test('a takeover can take a new name and avatar', () async {
+  test('a takeover can take a new name', () async {
     final (a, _) = await family();
     final (token, lamport) = await offer(a);
-    final l = await claim(
-      a,
-      liam,
-      token,
-      lamport,
-      name: 'Liam Jr',
-      keepAvatar: false,
-    );
+    final l = await claim(a, liam, token, lamport, name: 'Liam Jr');
     final m = l.state.members[liam.publicKeyHex]!;
     expect(m.name, 'Liam Jr');
-    expect(m.avatarSeed, liam.publicKeyHex);
   });
 
   test('a claim needs the token and works only once', () async {

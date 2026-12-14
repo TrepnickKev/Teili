@@ -256,7 +256,6 @@
   "claimTitle": "Den Platz von {name} übernehmen?",
   "claimExplanation": "Du trittst {group} mit diesem Handy bei und übernimmst die Rechnungen und den Kontostand von {name}.",
   "claimKeepName": "Den Namen {name} behalten",
-  "claimKeepAvatar": "Den Avatar behalten",
   "claimConfirm": "Übernehmen",
   "claimAlreadyMember": "Du bist schon in dieser Gruppe und kannst darin keinen anderen Platz übernehmen.",
   "claimDone": "Du hast den Platz von {name} übernommen.",

@@ -15,8 +15,7 @@ class Member {
     this.invitedBy,
     this.joinLamport = 0,
     this.managed = false,
-    String? avatarSeed,
-  }) : avatarSeed = avatarSeed ?? id;
+  });
   final String id;
   String name;
   final int joinedAt;
@@ -44,10 +43,6 @@ class Member {
 
   /// The managed member this member took over, if any.
   String? claimedFrom;
-
-  /// Seeds the avatar. The member id, unless they kept the avatar of the
-  /// managed member they took over.
-  String avatarSeed;
 }
 
 /// Ids of managed members: random, and never a 64-digit public key.
@@ -531,7 +526,6 @@ class GroupState {
       ..invitedBy = m.invitedBy
       ..joinLamport = m.joinLamport
       ..claimedFrom = id
-      ..avatarSeed = b['keepAvatar'] == true ? m.avatarSeed : e.author
       ..lightningAddress = _lightningFrom(b, existing?.lightningAddress);
     members.remove(id);
     members[e.author] = claimer;

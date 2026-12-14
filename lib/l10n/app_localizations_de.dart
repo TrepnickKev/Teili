@@ -1027,9 +1027,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get claimKeepAvatar => 'Den Avatar behalten';
-
-  @override
   String get claimConfirm => 'Übernehmen';
 
   @override

@@ -1011,9 +1011,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get claimKeepAvatar => 'Keep the avatar';
-
-  @override
   String get claimConfirm => 'Take over';
 
   @override

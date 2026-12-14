@@ -624,11 +624,11 @@ class AppController extends ChangeNotifier {
   /// new ones must continue after them.
   ///
   /// A hand-over code takes over the managed member instead, keeping their
-  /// name unless [keepName] is false and their avatar if [keepAvatar].
+  /// name unless [keepName] is false. Their avatar becomes this phone's own,
+  /// on every bill too, since the bills move to this member's key.
   Future<(GroupReplica, SyncResult?)> joinFromInvite(
     Invite inv, {
     bool keepName = true,
-    bool keepAvatar = true,
   }) async {
     _deleted.remove(inv.groupId);
     final g =
@@ -674,7 +674,6 @@ class AppController extends ChangeNotifier {
         'memberId': inv.managedId,
         'token': inv.token,
         'name': keepName ? '' : displayName,
-        'keepAvatar': keepAvatar,
         'lightningAddress': lightningAddress ?? '',
       }, minLamport: inv.lamport + 1);
     } else if (!g.state.isActiveMember(me.publicKeyHex)) {

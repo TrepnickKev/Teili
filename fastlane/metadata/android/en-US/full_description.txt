@@ -10,6 +10,7 @@ WHAT IT DOES
 * See balances and the shortest way to settle up.
 * Record a payment with one tap on Pay, also partial payments. Payments show as "Settled up" in the bill list, and a group where everyone is even gets a Settled up badge.
 * Edit and delete bills. Every change is kept in the bill's history.
+* Add people without the app, like kids or grandparents, and enter their bills for them. Once they get Teili, they take over their place with a code.
 * Optional notifications about new bills and members while Teili is closed.
 
 SYNC WITHOUT A SERVER

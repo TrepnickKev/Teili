@@ -955,6 +955,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get managedNameLabel => 'Name';
 
   @override
+  String get managedAdd => 'Add';
+
+  @override
   String get managedRename => 'Change name';
 
   @override
@@ -989,7 +992,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String managedHandoverExplanation(String name) {
-    return 'Once $name has Teili, $name taps Join a group and scans this code. $name then joins with their own phone and takes over their bills and balance. The code works only once, so show it to $name only.';
+    return 'Once $name has Teili, they tap Join a group and scan this code. That way they join with their own phone and take over their bills and balance. The code works only once, so show it to $name only.';
   }
 
   @override

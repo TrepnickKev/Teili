@@ -49,6 +49,12 @@ Requires **Android 7.0** (API 24) or newer.
   deterministic rounding and settle-up suggestions (`lib/core/split.dart`).
 - **Invites** are QR codes carrying the group id and 256-bit group key
   (`lib/core/invite.dart`).
+- **Managed members** are people without the app, such as kids or
+  grandparents. They get a random id instead of a key, and only their
+  guardians, members of the group, may change them. A guardian's hand-over
+  code is an invite with a one-time token, whose hash is in the log. The
+  person scans it, joins with their own key, and every bill of the managed
+  member moves to them.
 - **Sync** exchanges version vectors and missing events, encrypted with the
   group key (`lib/sync/sync_session.dart`), over any `FrameChannel`.
   It runs over TCP on the local network (`lib/sync/lan_sync.dart`).

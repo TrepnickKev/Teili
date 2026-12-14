@@ -971,6 +971,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get managedNameLabel => 'Name';
 
   @override
+  String get managedAdd => 'Hinzufügen';
+
+  @override
   String get managedRename => 'Namen ändern';
 
   @override
@@ -1005,7 +1008,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String managedHandoverExplanation(String name) {
-    return 'Sobald $name Teili hat, tippt $name auf Gruppe beitreten und scannt diesen Code. Dann tritt $name mit dem eigenen Handy bei und übernimmt die eigenen Rechnungen und den Kontostand. Der Code funktioniert nur einmal, also zeig ihn nur $name.';
+    return 'Sobald $name Teili hat, tippt $name auf Gruppe beitreten und scannt diesen Code. So tritt $name mit dem eigenen Handy bei und übernimmt Rechnungen und Kontostand. Der Code funktioniert nur einmal, also zeig ihn nur $name.';
   }
 
   @override

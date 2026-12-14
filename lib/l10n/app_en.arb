@@ -838,6 +838,7 @@
   "membersAddManaged": "Add someone without the app",
   "managedAddExplanation": "For example a child or a grandparent. You enter their bills and payments for them. Once they have Teili, you can hand their place over to them.",
   "managedNameLabel": "Name",
+  "managedAdd": "Add",
   "managedRename": "Change name",
   "managedAddGuardian": "Let someone manage {name} too",
   "@managedAddGuardian": {
@@ -887,7 +888,7 @@
       }
     }
   },
-  "managedHandoverExplanation": "Once {name} has Teili, {name} taps Join a group and scans this code. {name} then joins with their own phone and takes over their bills and balance. The code works only once, so show it to {name} only.",
+  "managedHandoverExplanation": "Once {name} has Teili, they tap Join a group and scan this code. That way they join with their own phone and take over their bills and balance. The code works only once, so show it to {name} only.",
   "@managedHandoverExplanation": {
     "placeholders": {
       "name": {

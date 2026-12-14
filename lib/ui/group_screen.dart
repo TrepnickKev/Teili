@@ -408,7 +408,7 @@ class _Bills extends StatelessWidget {
               color: Theme.of(context).colorScheme.onSecondaryContainer,
             ),
           )
-        : MemberAvatar(e.payer),
+        : MemberAvatar.of(state, e.payer),
     title: Text(e.settlement ? l.billSettledUp : e.title),
     subtitle: Text(
       e.settlement
@@ -564,8 +564,11 @@ class _Balances extends StatelessWidget {
       children: [
         for (final e in state.balances.entries)
           ListTile(
-            leading: MemberAvatar(e.key),
+            leading: MemberAvatar.of(state, e.key),
             title: Text(name(e.key)),
+            subtitle: state.members[e.key]?.managed ?? false
+                ? Text(managedByText(state, state.members[e.key]!, l))
+                : null,
             trailing: Text(
               formatMoney(e.value, state.currency, l),
               style: TextStyle(
@@ -587,7 +590,7 @@ class _Balances extends StatelessWidget {
         for (final t in transfers) ...[
           ListTile(
             dense: true,
-            leading: MemberAvatar(t.from, size: 28),
+            leading: MemberAvatar.of(state, t.from, size: 28),
             title: Text(l.balancesPays(name(t.from), name(t.to))),
             trailing: Text(formatMoney(t.amount, state.currency, l)),
           ),
@@ -650,13 +653,18 @@ class _Members extends StatelessWidget {
       children: [
         for (final m in state.members.values)
           ListTile(
-            leading: MemberAvatar(m.id),
+            leading: MemberAvatar(m.avatarSeed),
             title: Text(m.id == me ? l.membersYou(m.name) : m.name),
             subtitle: Text(
-              '${m.left ? '${l.membersLeft} · ' : ''}ID ${m.id.substring(0, 12)}…'
-              '${m.lightningAddress == null ? '' : '\n⚡ ${shortPayTarget(m.lightningAddress!)}'}',
+              m.managed
+                  ? managedByText(state, m, l)
+                  : '${m.left ? '${l.membersLeft} · ' : ''}ID ${m.id.substring(0, 12)}…'
+                        '${m.lightningAddress == null ? '' : '\n⚡ ${shortPayTarget(m.lightningAddress!)}'}',
             ),
             isThreeLine: m.lightningAddress != null,
+            onTap: state.isGuardian(m.id, me)
+                ? () => _manage(context, m.id)
+                : null,
             trailing: state.earlierBillsWithout(m.id).isEmpty
                 ? null
                 : IconButton(
@@ -666,7 +674,178 @@ class _Members extends StatelessWidget {
                         showEarlierBillsDialog(context, app, groupId, m.id),
                   ),
           ),
+        ListTile(
+          leading: const CircleAvatar(child: Icon(Icons.person_add_alt)),
+          title: Text(l.membersAddManaged),
+          onTap: () => _addManaged(context),
+        ),
       ],
     );
   }
+
+  Future<void> _addManaged(BuildContext context) async {
+    final l = AppLocalizations.of(context)!;
+    final name = await _askName(
+      context,
+      title: l.membersAddManaged,
+      explanation: l.managedAddExplanation,
+      confirm: l.managedAdd,
+    );
+    if (name == null) return;
+    await app.addManagedMember(app.group(groupId)!, name);
+  }
+
+  Future<String?> _askName(
+    BuildContext context, {
+    required String title,
+    String? explanation,
+    String initial = '',
+    String? confirm,
+  }) async {
+    final l = AppLocalizations.of(context)!;
+    final controller = TextEditingController(text: initial);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (explanation != null) ...[
+              Text(explanation),
+              const SizedBox(height: 16),
+            ],
+            TextField(
+              controller: controller,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(labelText: l.managedNameLabel),
+              onSubmitted: (_) => Navigator.pop(context, true),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(confirm ?? l.commonSave),
+          ),
+        ],
+      ),
+    );
+    final text = controller.text.trim();
+    controller.dispose();
+    return ok == true && text.isNotEmpty ? text : null;
+  }
+
+  /// What a guardian can do for the managed member [memberId].
+  Future<void> _manage(BuildContext context, String memberId) async {
+    final l = AppLocalizations.of(context)!;
+    final m = state.members[memberId]!;
+    final lastGuardian = m.guardians.where(state.isActiveMember).length < 2;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.qr_code_2),
+              title: Text(l.managedHandOver(m.name)),
+              onTap: () => Navigator.pop(context, 'handover'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.edit_outlined),
+              title: Text(l.managedRename),
+              onTap: () => Navigator.pop(context, 'rename'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.group_add_outlined),
+              title: Text(l.managedAddGuardian(m.name)),
+              onTap: () => Navigator.pop(context, 'guardian'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.person_remove_outlined),
+              title: Text(l.managedStepDown(m.name)),
+              subtitle: lastGuardian
+                  ? Text(l.managedLastGuardian(m.name))
+                  : null,
+              enabled: !lastGuardian,
+              onTap: () => Navigator.pop(context, 'stepDown'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!context.mounted) return;
+    final g = app.group(groupId)!;
+    switch (choice) {
+      case 'handover':
+        final code = await app.offerHandover(g, memberId);
+        if (!context.mounted) return;
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => QrShowScreen(
+              title: l.managedHandOver(m.name),
+              data: code.encode(),
+              explanation: l.managedHandoverExplanation(m.name),
+            ),
+          ),
+        );
+      case 'rename':
+        final name = await _askName(
+          context,
+          title: l.managedRename,
+          initial: m.name,
+        );
+        if (name != null && name != m.name) {
+          await app.renameManagedMember(g, memberId, name);
+        }
+      case 'guardian':
+        final candidates = [
+          for (final c in state.activeMembers)
+            if (!c.managed && !m.guardians.contains(c.id)) c,
+        ];
+        final picked = await showDialog<String>(
+          context: context,
+          builder: (context) => SimpleDialog(
+            title: Text(l.managedPickGuardian(m.name)),
+            children: [
+              if (candidates.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(l.managedNoOneToAdd(m.name)),
+                ),
+              for (final c in candidates)
+                SimpleDialogOption(
+                  onPressed: () => Navigator.pop(context, c.id),
+                  child: Row(
+                    children: [
+                      MemberAvatar(c.avatarSeed, size: 32),
+                      const SizedBox(width: 16),
+                      Expanded(child: Text(c.name)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
+        if (picked != null) await app.addGuardian(g, memberId, picked);
+      case 'stepDown':
+        await app.stepDownAsGuardian(g, memberId);
+    }
+  }
 }
+
+/// "Managed by Alice, Bob" for a member without the app.
+String managedByText(GroupState s, Member m, AppLocalizations l) =>
+    l.membersManagedBy(
+      [
+        for (final id in m.guardians)
+          if (s.isActiveMember(id)) s.members[id]!.name,
+      ].join(', '),
+    );

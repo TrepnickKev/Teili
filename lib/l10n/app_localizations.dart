@@ -1559,6 +1559,12 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get managedNameLabel;
 
+  /// No description provided for @managedAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get managedAdd;
+
   /// No description provided for @managedRename.
   ///
   /// In en, this message translates to:
@@ -1604,7 +1610,7 @@ abstract class AppLocalizations {
   /// No description provided for @managedHandoverExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Once {name} has Teili, {name} taps Join a group and scans this code. {name} then joins with their own phone and takes over their bills and balance. The code works only once, so show it to {name} only.'**
+  /// **'Once {name} has Teili, they tap Join a group and scan this code. That way they join with their own phone and take over their bills and balance. The code works only once, so show it to {name} only.'**
   String managedHandoverExplanation(String name);
 
   /// No description provided for @claimTitle.

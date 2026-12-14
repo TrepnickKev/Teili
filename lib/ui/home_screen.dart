@@ -194,12 +194,25 @@ class HomeScreen extends StatelessWidget {
           .showSnackBar(SnackBar(content: Text(l.homeNotAnInvite)));
       return;
     }
-    final (g, result) = await app.joinFromInvite(invite);
+    var keepName = true;
+    var keepAvatar = true;
+    if (invite.isHandover) {
+      final choice = await _askTakeOver(context, invite);
+      if (choice == null || !context.mounted) return;
+      (keepName, keepAvatar) = choice;
+    }
+    final (g, result) = await app.joinFromInvite(
+      invite,
+      keepName: keepName,
+      keepAvatar: keepAvatar,
+    );
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          result == null
+          invite.isHandover
+              ? l.claimDone(invite.managedName ?? '')
+              : result == null
               ? l.homeJoinedWaiting
               : l.homeJoinedSynced(result.received),
         ),
@@ -210,6 +223,63 @@ class HomeScreen extends StatelessWidget {
         builder: (_) => GroupScreen(app: app, groupId: g.groupId),
       ),
     );
+  }
+
+  /// Asks before taking over a managed member from a hand-over code.
+  /// Returns whether to keep their name and avatar, or null to cancel.
+  Future<(bool, bool)?> _askTakeOver(BuildContext context, Invite inv) async {
+    final l = AppLocalizations.of(context)!;
+    final name = inv.managedName ?? '';
+    if (app.group(inv.groupId)?.state.isActiveMember(app.me.publicKeyHex) ??
+        false) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.claimAlreadyMember)));
+      return null;
+    }
+    var keepName = true;
+    var keepAvatar = true;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text(l.claimTitle(name)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l.claimExplanation(inv.groupName, name)),
+              const SizedBox(height: 8),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.claimKeepName(name)),
+                value: keepName,
+                onChanged: (v) => setState(() => keepName = v),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.claimKeepAvatar),
+                secondary: MemberAvatar(
+                  keepAvatar ? inv.managedId! : app.me.publicKeyHex,
+                  size: 32,
+                ),
+                value: keepAvatar,
+                onChanged: (v) => setState(() => keepAvatar = v),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l.claimConfirm),
+            ),
+          ],
+        ),
+      ),
+    );
+    return ok == true ? (keepName, keepAvatar) : null;
   }
 
   Future<void> _editName(BuildContext context) async {

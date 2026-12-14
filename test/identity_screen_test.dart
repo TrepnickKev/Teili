@@ -9,7 +9,6 @@ import 'package:teili/state/app_controller.dart';
 import 'package:teili/storage/group_store.dart';
 import 'package:teili/storage/identity_store.dart';
 import 'package:teili/storage/settings_store.dart';
-import 'package:teili/ui/avatar.dart';
 import 'package:teili/ui/home_screen.dart';
 import 'package:teili/ui/settings_screen.dart';
 
@@ -45,7 +44,8 @@ void main() {
     t,
   ) async {
     await pump(t, HomeScreen(app: app));
-    await t.tap(find.byType(MemberAvatar));
+    expect(find.byTooltip('Your identity'), findsOneWidget);
+    await t.tap(find.byTooltip('Your identity'));
     await t.pumpAndSettle();
     expect(find.text('Your identity'), findsOneWidget);
     expect(find.text('Your name'), findsOneWidget);

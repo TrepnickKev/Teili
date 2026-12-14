@@ -30,7 +30,6 @@ Future<void> _editName(BuildContext context, AppController app) async {
       ],
     ),
   );
-  c.dispose();
   if (name != null && name.trim().isNotEmpty) {
     await app.setDisplayName(name);
   }

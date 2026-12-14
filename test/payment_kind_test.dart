@@ -76,6 +76,35 @@ void main() {
     expect(await pay('carol', carol, 5000), (kind: PaymentKind.other, open: 0));
   });
 
+  test(
+    'a full payment to one of two people owed is settled up with them',
+    () async {
+      // Carol also pays 90.00 for all three, so Bob owes Alice 30.00 and
+      // Carol 30.00.
+      await g.append(carol, EventType.expenseAdded, {
+        'expenseId': 'museum',
+        'title': 'Museum',
+        'amount': 9000,
+        'payer': carol.publicKeyHex,
+        'participants': [
+          alice.publicKeyHex,
+          bob.publicKeyHex,
+          carol.publicKeyHex,
+        ],
+        'date': 1,
+      });
+      expect(await pay('bob1', bob, 2000), (
+        kind: PaymentKind.partial,
+        open: 1000,
+      ));
+      expect(await pay('bob2', bob, 1000), (
+        kind: PaymentKind.settled,
+        open: 0,
+      ));
+      expect(g.state.balances[bob.publicKeyHex], -3000);
+    },
+  );
+
   testWidgets('a bill history lists the latest change first', (t) async {
     await t.runAsync(() async {
       for (final amount in [9500, 9900]) {

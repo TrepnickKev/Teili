@@ -42,14 +42,15 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: GestureDetector(
-                onTap: () => Navigator.of(context).push(
+              padding: const EdgeInsets.only(right: 4),
+              child: IconButton(
+                tooltip: l.identityTitle,
+                onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => IdentityScreen(app: app),
                   ),
                 ),
-                child: MemberAvatar(app.me.publicKeyHex, size: 36),
+                icon: MemberAvatar(app.me.publicKeyHex, size: 36),
               ),
             ),
           ],

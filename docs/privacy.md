@@ -15,7 +15,7 @@ Teili is an open-source app for splitting bills within a group of friends, famil
 - A group lives only on its members' phones. Phones exchange it directly on the same Wi-Fi, or through public Nostr relays that only see encrypted data.
 - Teili never holds or moves money. Lightning payments happen in your own wallet app.
 - **No analytics, no ads, no third-party SDKs, no telemetry.**
-- Auto-backup to Google Drive and device-to-device transfer are **disabled**. Moving to a new phone goes through the move code in Settings.
+- Auto-backup to Google Drive and device-to-device transfer are **disabled**. Moving to a new phone goes through the move code under your avatar → Your identity.
 
 ## Controller
 
@@ -73,7 +73,7 @@ The camera is marked optional, so the app still installs on devices without one.
 
 ## Auto-backup and device transfer
 
-Teili opts **out** of Android Auto Backup to Google Drive and of device-to-device transfer (`android:allowBackup="false"` and data-extraction rules that exclude all storage). The identity key cannot be restored on another phone anyway, and a cloud copy of the group keys would leave the members' phones. To move to a new phone, use Settings → Your identity → Move to a new phone.
+Teili opts **out** of Android Auto Backup to Google Drive and of device-to-device transfer (`android:allowBackup="false"` and data-extraction rules that exclude all storage). The identity key cannot be restored on another phone anyway, and a cloud copy of the group keys would leave the members' phones. To move to a new phone, tap your avatar → Your identity → Move to a new phone.
 
 ## App stores
 

@@ -59,7 +59,7 @@ Teili spricht mit **keinem** Server, den wir selbst betreiben.
 
 ## Umzug auf ein neues Handy
 
-Unter Einstellungen → Deine Identität → Auf ein neues Handy umziehen zeigt Teili einen Code mit deinem Schlüssel, deinem Namen und den Schlüsseln deiner Gruppen, auf Wunsch mit einer Passphrase verschlüsselt. Der Code wird nur angezeigt, und was du damit machst, entscheidest du. Wer ihn hat, kann in deinen Gruppen als du auftreten. Zeig ihn deshalb nur deinem neuen Handy.
+Unter deinem Avatar → Deine Identität → Auf ein neues Handy umziehen zeigt Teili einen Code mit deinem Schlüssel, deinem Namen und den Schlüsseln deiner Gruppen, auf Wunsch mit einer Passphrase verschlüsselt. Der Code wird nur angezeigt, und was du damit machst, entscheidest du. Wer ihn hat, kann in deinen Gruppen als du auftreten. Zeig ihn deshalb nur deinem neuen Handy.
 
 ## Rechtsgrundlagen
 

@@ -35,8 +35,8 @@ Requires **Android 7.0** (API 24) or newer.
   public key is the member id and seeds the avatar, drawn with the same
   `animal_avatar` generator as EmberSpark (`lib/ui/avatar.dart`). At first
   setup the key can be rolled again until the avatar fits.
-- **Moving to a new phone** (`lib/core/identity_move.dart`): Settings → Your
-  identity shows a code with the key, the name and the group keys, sealed
+- **Moving to a new phone** (`lib/core/identity_move.dart`): tapping your avatar
+  → Your identity shows a code with the key, the name and the group keys, sealed
   with XChaCha20-Poly1305 under a PBKDF2-SHA256 key from a passphrase. The
   passphrase is optional. Without one, the code alone is enough, and the app
   warns to show it only to the new phone. The new phone restores it at first
@@ -65,8 +65,8 @@ Requires **Android 7.0** (API 24) or newer.
   "Wi-Fi only". Nostr relays (`lib/sync/nostr_sync.dart`) only see ciphertext
   under a key-derived topic, with a 90-day NIP-40 expiry.
 - **Settle up with Lightning** (optional, `lib/core/lightning.dart`): a
-  member can set a Lightning address (name@domain) or an LNURL-pay in
-  Settings, by typing, pasting or scanning it, and it is shared with their
+  member can set a Lightning address (name@domain) or an LNURL-pay under
+  their avatar → Your identity, by typing, pasting or scanning it, and it is shared with their
   groups. An LNURL is checked once when saved and must be a pay request.
   If its wallet names a Lightning address that leads to the same place,
   that address is stored instead because it reads better. Whoever owes them money gets a "Pay with Lightning" button

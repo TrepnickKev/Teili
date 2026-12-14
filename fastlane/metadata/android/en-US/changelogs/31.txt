@@ -1,0 +1,4 @@
+* Add people without the app, such as kids or grandparents. One or more members look after them and can later hand their place over with a QR code. Everyone in the group needs this version or a newer one for that.
+* A payment that doesn't cover the full amount now shows as a partial payment with what is still open.
+* The history of a bill shows the newest change first.
+* Tap your avatar to change your name and Lightning address.

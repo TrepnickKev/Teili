@@ -1,0 +1,4 @@
+* Personen ohne App hinzufügen, etwa Kinder oder Großeltern. Ein oder mehrere Mitglieder kümmern sich um sie und können ihren Platz später per QR-Code übergeben. Dafür brauchen alle in der Gruppe diese oder eine neuere Version.
+* Eine Zahlung, die nicht den ganzen Betrag deckt, heißt jetzt Teilzahlung und zeigt, was noch offen ist.
+* Der Verlauf einer Rechnung zeigt die neueste Änderung zuerst.
+* Tippe auf deinen Avatar, um Namen und Lightning-Adresse zu ändern.

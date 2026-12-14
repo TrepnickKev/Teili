@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 import '../core/bytes.dart';
 import '../core/events.dart';
@@ -82,6 +83,15 @@ class AppController extends ChangeNotifier {
     await _settings.setLanguage(value?.languageCode);
   }
 
+  /// Light, dark, or following the phone (the default).
+  ThemeMode themeMode = ThemeMode.system;
+
+  Future<void> setThemeMode(ThemeMode value) async {
+    themeMode = value;
+    notifyListeners();
+    await _settings.setTheme(value == ThemeMode.system ? null : value.name);
+  }
+
   List<GroupReplica> get groups =>
       _groups.values.toList()
         ..sort((a, b) => b.maxLamport.compareTo(a.maxLamport));
@@ -94,6 +104,11 @@ class AppController extends ChangeNotifier {
     lightningAddress = await _identityStore.lightningAddress();
     final language = await _settings.language();
     locale = language == null ? null : Locale(language);
+    themeMode = switch (await _settings.theme()) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
     for (final g in await _groupStore.loadAll()) {
       _groups[g.groupId] = g;
     }

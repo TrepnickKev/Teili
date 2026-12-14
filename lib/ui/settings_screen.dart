@@ -93,6 +93,51 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) setState(() {});
   }
 
+  String _themeName(AppLocalizations l, ThemeMode mode) => switch (mode) {
+    ThemeMode.light => l.settingsThemeLight,
+    ThemeMode.dark => l.settingsThemeDark,
+    ThemeMode.system => l.settingsThemeSystem,
+  };
+
+  Future<void> _chooseTheme() async {
+    final l = AppLocalizations.of(context)!;
+    final current = widget.app.themeMode;
+    final picked = await showDialog<ThemeMode>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.settingsTheme),
+        contentPadding: const EdgeInsets.symmetric(vertical: 16),
+        content: RadioGroup<ThemeMode>(
+          groupValue: current,
+          onChanged: (v) => Navigator.pop(context, v),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final mode in [
+                ThemeMode.system,
+                ThemeMode.light,
+                ThemeMode.dark,
+              ])
+                RadioListTile<ThemeMode>(
+                  value: mode,
+                  title: Text(_themeName(l, mode)),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l.commonCancel),
+          ),
+        ],
+      ),
+    );
+    if (picked == null || picked == current) return;
+    await widget.app.setThemeMode(picked);
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -122,6 +167,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: Text(l.settingsLanguage),
             subtitle: Text(_languages[language] ?? l.settingsLanguageSystem),
             onTap: _chooseLanguage,
+          ),
+          ListTile(
+            leading: const Icon(Icons.brightness_6_outlined),
+            title: Text(l.settingsTheme),
+            subtitle: Text(_themeName(l, widget.app.themeMode)),
+            onTap: _chooseTheme,
           ),
           ListenableBuilder(
             listenable: widget.app,

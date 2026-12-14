@@ -28,11 +28,12 @@ class TeiliApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: app,
-    // Rebuilt on every change, so a new language applies right away.
+    // Rebuilt on every change, so a new language or theme applies right away.
     builder: (context, _) => MaterialApp(
       title: 'Teili',
       theme: _light,
       darkTheme: _dark,
+      themeMode: app.themeMode,
       locale: app.locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

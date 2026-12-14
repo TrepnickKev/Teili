@@ -62,6 +62,20 @@ class SettingsStore {
     await _write('settings.json', json);
   }
 
+  /// 'light' or 'dark', or null to follow the phone.
+  Future<String?> theme() async =>
+      (await _read('settings.json'))['theme'] as String?;
+
+  Future<void> setTheme(String? mode) async {
+    final json = await _read('settings.json');
+    if (mode == null) {
+      json.remove('theme');
+    } else {
+      json['theme'] = mode;
+    }
+    await _write('settings.json', json);
+  }
+
   Future<Set<String>> notifiedIds() async => {
     ...((await _read('notified.json'))['ids'] as List? ?? const [])
         .whereType<String>(),

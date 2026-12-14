@@ -206,6 +206,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsLanguage => 'Sprache';
 
   @override
+  String get settingsTheme => 'Darstellung';
+
+  @override
+  String get settingsThemeSystem => 'Wie das System';
+
+  @override
+  String get settingsThemeLight => 'Hell';
+
+  @override
+  String get settingsThemeDark => 'Dunkel';
+
+  @override
   String get settingsLanguageSystem => 'Systemsprache';
 
   @override

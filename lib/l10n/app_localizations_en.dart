@@ -938,4 +938,117 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String membersManagedBy(String names) {
+    return 'Managed by $names';
+  }
+
+  @override
+  String get membersAddManaged => 'Add someone without the app';
+
+  @override
+  String get managedAddExplanation =>
+      'For example a child or a grandparent. You enter their bills and payments for them. Once they have Teili, you can hand their place over to them.';
+
+  @override
+  String get managedNameLabel => 'Name';
+
+  @override
+  String get managedRename => 'Change name';
+
+  @override
+  String managedAddGuardian(String name) {
+    return 'Let someone manage $name too';
+  }
+
+  @override
+  String managedPickGuardian(String name) {
+    return 'Who should manage $name too?';
+  }
+
+  @override
+  String managedNoOneToAdd(String name) {
+    return 'Everyone in the group already manages $name.';
+  }
+
+  @override
+  String managedStepDown(String name) {
+    return 'Stop managing $name';
+  }
+
+  @override
+  String managedLastGuardian(String name) {
+    return 'Only you manage $name. Let someone else manage $name too before you stop.';
+  }
+
+  @override
+  String managedHandOver(String name) {
+    return 'Hand over to $name';
+  }
+
+  @override
+  String managedHandoverExplanation(String name) {
+    return 'Once $name has Teili, $name taps Join a group and scans this code. $name then joins with their own phone and takes over their bills and balance. The code works only once, so show it to $name only.';
+  }
+
+  @override
+  String claimTitle(String name) {
+    return 'Take over the place of $name?';
+  }
+
+  @override
+  String claimExplanation(String group, String name) {
+    return 'You join $group with this phone and take over the bills and balance of $name.';
+  }
+
+  @override
+  String claimKeepName(String name) {
+    return 'Keep the name $name';
+  }
+
+  @override
+  String get claimKeepAvatar => 'Keep the avatar';
+
+  @override
+  String get claimConfirm => 'Take over';
+
+  @override
+  String get claimAlreadyMember =>
+      'You are already in this group, so you can\'t take over another place in it.';
+
+  @override
+  String claimDone(String name) {
+    return 'You took over the place of $name.';
+  }
+
+  @override
+  String activityAddedManaged(String who, String name) {
+    return '$who added $name, who has no app';
+  }
+
+  @override
+  String activityRenamedManaged(String who, String name) {
+    return '$who renamed $name';
+  }
+
+  @override
+  String activityGuardianAdded(String who, String guardian, String name) {
+    return '$who let $guardian manage $name too';
+  }
+
+  @override
+  String activityGuardianRemoved(String who, String name) {
+    return '$who stopped managing $name';
+  }
+
+  @override
+  String activityHandover(String who, String name) {
+    return '$who showed $name a hand-over code';
+  }
+
+  @override
+  String activityClaimed(String who) {
+    return '$who now uses Teili on their own phone';
+  }
 }

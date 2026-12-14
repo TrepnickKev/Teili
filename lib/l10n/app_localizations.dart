@@ -1534,6 +1534,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 payment} other{{count} payments}}'**
   String paymentCount(int count);
+
+  /// No description provided for @membersManagedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Managed by {names}'**
+  String membersManagedBy(String names);
+
+  /// No description provided for @membersAddManaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Add someone without the app'**
+  String get membersAddManaged;
+
+  /// No description provided for @managedAddExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'For example a child or a grandparent. You enter their bills and payments for them. Once they have Teili, you can hand their place over to them.'**
+  String get managedAddExplanation;
+
+  /// No description provided for @managedNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get managedNameLabel;
+
+  /// No description provided for @managedRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Change name'**
+  String get managedRename;
+
+  /// No description provided for @managedAddGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Let someone manage {name} too'**
+  String managedAddGuardian(String name);
+
+  /// No description provided for @managedPickGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Who should manage {name} too?'**
+  String managedPickGuardian(String name);
+
+  /// No description provided for @managedNoOneToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the group already manages {name}.'**
+  String managedNoOneToAdd(String name);
+
+  /// No description provided for @managedStepDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop managing {name}'**
+  String managedStepDown(String name);
+
+  /// No description provided for @managedLastGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you manage {name}. Let someone else manage {name} too before you stop.'**
+  String managedLastGuardian(String name);
+
+  /// No description provided for @managedHandOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand over to {name}'**
+  String managedHandOver(String name);
+
+  /// No description provided for @managedHandoverExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Once {name} has Teili, {name} taps Join a group and scans this code. {name} then joins with their own phone and takes over their bills and balance. The code works only once, so show it to {name} only.'**
+  String managedHandoverExplanation(String name);
+
+  /// No description provided for @claimTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take over the place of {name}?'**
+  String claimTitle(String name);
+
+  /// No description provided for @claimExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'You join {group} with this phone and take over the bills and balance of {name}.'**
+  String claimExplanation(String group, String name);
+
+  /// No description provided for @claimKeepName.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the name {name}'**
+  String claimKeepName(String name);
+
+  /// No description provided for @claimKeepAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the avatar'**
+  String get claimKeepAvatar;
+
+  /// No description provided for @claimConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Take over'**
+  String get claimConfirm;
+
+  /// No description provided for @claimAlreadyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already in this group, so you can\'t take over another place in it.'**
+  String get claimAlreadyMember;
+
+  /// No description provided for @claimDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You took over the place of {name}.'**
+  String claimDone(String name);
+
+  /// No description provided for @activityAddedManaged.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} added {name}, who has no app'**
+  String activityAddedManaged(String who, String name);
+
+  /// No description provided for @activityRenamedManaged.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} renamed {name}'**
+  String activityRenamedManaged(String who, String name);
+
+  /// No description provided for @activityGuardianAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} let {guardian} manage {name} too'**
+  String activityGuardianAdded(String who, String guardian, String name);
+
+  /// No description provided for @activityGuardianRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} stopped managing {name}'**
+  String activityGuardianRemoved(String who, String name);
+
+  /// No description provided for @activityHandover.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} showed {name} a hand-over code'**
+  String activityHandover(String who, String name);
+
+  /// No description provided for @activityClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} now uses Teili on their own phone'**
+  String activityClaimed(String who);
 }
 
 class _AppLocalizationsDelegate

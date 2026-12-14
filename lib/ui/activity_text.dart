@@ -31,6 +31,7 @@ String billSplitText(Expense e, GroupState s, AppLocalizations l) {
 /// Words a history entry, e.g. "Bob added Dinner (45.00 EUR)".
 String describeActivity(Activity a, GroupState s, AppLocalizations l) {
   final who = s.members[a.author]?.name ?? l.commonSomeone;
+  final subject = s.member(a.subject ?? '')?.name ?? l.commonSomeone;
   final cur = s.currency;
   switch (a.type) {
     case EventType.groupCreated:
@@ -69,6 +70,22 @@ String describeActivity(Activity a, GroupState s, AppLocalizations l) {
         expenseTitle(e, s, l),
         formatMoney(e.amount, cur, l),
       );
+    case EventType.memberManaged:
+      return l.activityAddedManaged(who, subject);
+    case EventType.managedRenamed:
+      return l.activityRenamedManaged(who, subject);
+    case EventType.guardianAdded:
+      return l.activityGuardianAdded(
+        who,
+        s.member(a.guardian ?? '')?.name ?? l.commonSomeone,
+        subject,
+      );
+    case EventType.guardianRemoved:
+      return l.activityGuardianRemoved(who, subject);
+    case EventType.handoverOffered:
+      return l.activityHandover(who, subject);
+    case EventType.memberClaimed:
+      return l.activityClaimed(who);
     case EventType.expenseEdited:
       final changes = billChanges(a.before!, a.after!, s, l);
       final title = expenseTitle(a.after!, s, l);

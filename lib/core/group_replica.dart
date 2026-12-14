@@ -196,7 +196,8 @@ class GroupReplica {
     displaced.sort(GroupEvent.compare);
     for (final e in displaced) {
       // A join is only needed if the older events do not make us a member.
-      if (e.type == EventType.memberJoined &&
+      if ((e.type == EventType.memberJoined ||
+              e.type == EventType.memberClaimed) &&
           state.isActiveMember(me.publicKeyHex)) {
         continue;
       }

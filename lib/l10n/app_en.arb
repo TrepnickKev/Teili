@@ -826,5 +826,177 @@
         "type": "int"
       }
     }
+  },
+  "membersManagedBy": "Managed by {names}",
+  "@membersManagedBy": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "membersAddManaged": "Add someone without the app",
+  "managedAddExplanation": "For example a child or a grandparent. You enter their bills and payments for them. Once they have Teili, you can hand their place over to them.",
+  "managedNameLabel": "Name",
+  "managedRename": "Change name",
+  "managedAddGuardian": "Let someone manage {name} too",
+  "@managedAddGuardian": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "managedPickGuardian": "Who should manage {name} too?",
+  "@managedPickGuardian": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "managedNoOneToAdd": "Everyone in the group already manages {name}.",
+  "@managedNoOneToAdd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "managedStepDown": "Stop managing {name}",
+  "@managedStepDown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "managedLastGuardian": "Only you manage {name}. Let someone else manage {name} too before you stop.",
+  "@managedLastGuardian": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "managedHandOver": "Hand over to {name}",
+  "@managedHandOver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "managedHandoverExplanation": "Once {name} has Teili, {name} taps Join a group and scans this code. {name} then joins with their own phone and takes over their bills and balance. The code works only once, so show it to {name} only.",
+  "@managedHandoverExplanation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "claimTitle": "Take over the place of {name}?",
+  "@claimTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "claimExplanation": "You join {group} with this phone and take over the bills and balance of {name}.",
+  "@claimExplanation": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "claimKeepName": "Keep the name {name}",
+  "@claimKeepName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "claimKeepAvatar": "Keep the avatar",
+  "claimConfirm": "Take over",
+  "claimAlreadyMember": "You are already in this group, so you can't take over another place in it.",
+  "claimDone": "You took over the place of {name}.",
+  "@claimDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityAddedManaged": "{who} added {name}, who has no app",
+  "@activityAddedManaged": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityRenamedManaged": "{who} renamed {name}",
+  "@activityRenamedManaged": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityGuardianAdded": "{who} let {guardian} manage {name} too",
+  "@activityGuardianAdded": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "guardian": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityGuardianRemoved": "{who} stopped managing {name}",
+  "@activityGuardianRemoved": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityHandover": "{who} showed {name} a hand-over code",
+  "@activityHandover": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityClaimed": "{who} now uses Teili on their own phone",
+  "@activityClaimed": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
   }
 }

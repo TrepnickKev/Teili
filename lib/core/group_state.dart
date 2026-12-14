@@ -1,3 +1,8 @@
+import 'dart:convert';
+
+import 'package:cryptography/dart.dart';
+
+import 'bytes.dart';
 import 'events.dart';
 import 'lightning.dart';
 import 'split.dart';
@@ -9,7 +14,9 @@ class Member {
     required this.joinedAt,
     this.invitedBy,
     this.joinLamport = 0,
-  });
+    this.managed = false,
+    String? avatarSeed,
+  }) : avatarSeed = avatarSeed ?? id;
   final String id;
   String name;
   final int joinedAt;
@@ -23,7 +30,35 @@ class Member {
 
   /// Where others can pay this member back, if they set one.
   String? lightningAddress;
+
+  /// A person without the app, for example a child, whom [guardians] look
+  /// after. Their id is random, not a key, so they never sign anything.
+  final bool managed;
+
+  /// Members who may change a managed member. Never empty for one.
+  final Set<String> guardians = {};
+
+  /// SHA-256 of every hand-over token a guardian has shown for this
+  /// managed member. Any of them lets the person take over once.
+  final Set<String> handoverHashes = {};
+
+  /// The managed member this member took over, if any.
+  String? claimedFrom;
+
+  /// Seeds the avatar. The member id, unless they kept the avatar of the
+  /// managed member they took over.
+  String avatarSeed;
 }
+
+/// Ids of managed members: random, and never a 64-digit public key.
+final _managedId = RegExp(r'^managed-[0-9a-f]{32}$');
+
+bool isManagedMemberId(String id) => _managedId.hasMatch(id);
+
+/// What a hand-over token is checked against. Synchronous, so every phone
+/// can check it while folding the log.
+String handoverTokenHash(String token) =>
+    toHex(const DartSha256().hashSync(utf8.encode(token)).bytes);
 
 /// A Lightning address from an event body: absent keeps [current], an empty
 /// or invalid one clears it.
@@ -89,6 +124,8 @@ class Activity {
     this.relays,
     this.invitedBy,
     this.lightningAddress,
+    this.subject,
+    this.guardian,
   });
 
   final String eventId;
@@ -114,6 +151,12 @@ class Activity {
   /// when it was removed. Null for name changes.
   final String? lightningAddress;
 
+  /// For changes to a managed member: whom it was about.
+  final String? subject;
+
+  /// For guardian changes: the guardian added or stepping down.
+  final String? guardian;
+
   String? get expenseId => after?.id ?? before?.id;
 }
 
@@ -136,6 +179,29 @@ class GroupState {
   bool relaysKnown = false;
   final Map<String, Member> members = {};
   final Map<String, Expense> _expenses = {};
+
+  /// Every version of every bill, also older ones kept in [history], so a
+  /// takeover can move all of them to the new member.
+  final List<Expense> _versions = [];
+
+  /// Managed members who were taken over, and by whom.
+  final Map<String, String> _claimedBy = {};
+
+  /// [id], or the member who took it over.
+  String resolve(String id) => _claimedBy[id] ?? id;
+
+  /// The member [id] stands for now, also after a takeover.
+  Member? member(String id) => members[resolve(id)];
+
+  /// Whether [who] may change the managed member [memberId].
+  bool isGuardian(String memberId, String who) {
+    final m = members[memberId];
+    return m != null &&
+        m.managed &&
+        !m.left &&
+        m.guardians.contains(who) &&
+        isActiveMember(who);
+  }
 
   /// Events that were skipped as invalid (useful for debugging).
   final List<GroupEvent> ignored = [];
@@ -244,15 +310,32 @@ class GroupState {
                 e.body.containsKey('lightningAddress')
             ? members[e.author]?.lightningAddress ?? ''
             : null,
+        subject: _managedEvents.contains(e.type)
+            ? e.body['memberId'] as String?
+            : null,
+        guardian: e.body['guardian'] is String
+            ? e.body['guardian'] as String
+            : null,
       ),
     );
     _before = null;
     _after = null;
   }
 
+  static const _managedEvents = {
+    EventType.memberManaged,
+    EventType.managedRenamed,
+    EventType.guardianAdded,
+    EventType.guardianRemoved,
+    EventType.handoverOffered,
+    EventType.memberClaimed,
+  };
+
   bool _apply(GroupEvent e) {
     final b = e.body;
     switch (e.type) {
+      case EventType.memberClaimed:
+        return _claim(e);
       case EventType.groupCreated:
         if (creator != null) return false;
         creator = e.author;
@@ -267,6 +350,7 @@ class GroupState {
       case EventType.memberJoined:
         final inviter = b['invitedBy'] as String?;
         if (inviter == null || !isActiveMember(inviter)) return false;
+        if (members[inviter]!.managed) return false;
         if (isActiveMember(e.author)) return false;
         final existing = members[e.author];
         if (existing != null) {
@@ -316,6 +400,64 @@ class GroupState {
       case EventType.memberLeft:
         members[e.author]!.left = true;
         return true;
+      case EventType.memberManaged:
+        final id = b['memberId'];
+        final name = (b['name'] as String? ?? '').trim();
+        if (id is! String || !isManagedMemberId(id) || name.isEmpty) {
+          return false;
+        }
+        if (members.containsKey(id) || _claimedBy.containsKey(id)) {
+          return false;
+        }
+        if (members[e.author]!.managed) return false;
+        members[id] = Member(
+          id: id,
+          name: name,
+          joinedAt: e.timestamp,
+          invitedBy: e.author,
+          joinLamport: e.lamport,
+          managed: true,
+        )..guardians.add(e.author);
+        return true;
+      case EventType.managedRenamed:
+        final id = b['memberId'];
+        final name = (b['name'] as String? ?? '').trim();
+        if (id is! String || name.isEmpty || !isGuardian(id, e.author)) {
+          return false;
+        }
+        members[id]!.name = name;
+        return true;
+      case EventType.guardianAdded:
+        final id = b['memberId'];
+        final guardian = b['guardian'];
+        if (id is! String || guardian is! String) return false;
+        if (!isGuardian(id, e.author) || !isActiveMember(guardian)) {
+          return false;
+        }
+        final m = members[id]!;
+        if (members[guardian]!.managed || m.guardians.contains(guardian)) {
+          return false;
+        }
+        m.guardians.add(guardian);
+        return true;
+      case EventType.guardianRemoved:
+        // Guardians step down themselves, and the last one cannot.
+        final id = b['memberId'];
+        if (id is! String || b['guardian'] != e.author) return false;
+        if (!isGuardian(id, e.author)) return false;
+        final m = members[id]!;
+        if (m.guardians.where(isActiveMember).length < 2) return false;
+        m.guardians.remove(e.author);
+        return true;
+      case EventType.handoverOffered:
+        final id = b['memberId'];
+        final hash = b['tokenHash'];
+        if (id is! String || hash is! String || hash.length != 64) {
+          return false;
+        }
+        if (!isGuardian(id, e.author)) return false;
+        members[id]!.handoverHashes.add(hash);
+        return true;
       case EventType.expenseAdded:
         final id = b['expenseId'] as String?;
         if (id == null || _expenses.containsKey(id)) return false;
@@ -361,7 +503,54 @@ class GroupState {
         return true;
       case EventType.groupCreated:
       case EventType.memberJoined:
+      case EventType.memberClaimed:
         return false;
+    }
+  }
+
+  /// A person takes over their managed member with their own key. Their
+  /// bills, balance and place in the group become the author's, and the
+  /// managed member is gone. Needs a token a guardian showed, so nobody
+  /// else can claim them, and works once.
+  bool _claim(GroupEvent e) {
+    final b = e.body;
+    final id = b['memberId'];
+    final token = b['token'];
+    if (id is! String || token is! String) return false;
+    final m = members[id];
+    if (m == null || !m.managed || m.left) return false;
+    if (!m.handoverHashes.contains(handoverTokenHash(token))) return false;
+    if (isActiveMember(e.author)) return false;
+    final name = (b['name'] as String? ?? '').trim();
+    final existing = members[e.author];
+    final claimer =
+        existing ?? Member(id: e.author, name: '', joinedAt: e.timestamp);
+    claimer
+      ..left = false
+      ..name = name.isEmpty ? m.name : name
+      ..invitedBy = m.invitedBy
+      ..joinLamport = m.joinLamport
+      ..claimedFrom = id
+      ..avatarSeed = b['keepAvatar'] == true ? m.avatarSeed : e.author
+      ..lightningAddress = _lightningFrom(b, existing?.lightningAddress);
+    members.remove(id);
+    members[e.author] = claimer;
+    _claimedBy[id] = e.author;
+    for (final x in _versions) {
+      _moveTo(x);
+    }
+    return true;
+  }
+
+  /// Points every member id in [x] at whoever stands for it now.
+  void _moveTo(Expense x) {
+    x.payer = resolve(x.payer);
+    x.participants = x.participants.map(resolve).toSet().toList()..sort();
+    final p = x.percentages;
+    if (p != null) {
+      final moved = <String, int>{};
+      p.forEach((k, v) => moved[resolve(k)] = (moved[resolve(k)] ?? 0) + v);
+      x.percentages = moved;
     }
   }
 
@@ -372,10 +561,13 @@ class GroupState {
     int addedLamport,
   ) {
     final amount = b['amount'];
-    final payer = b['payer'];
-    final participants = (b['participants'] as List?)?.whereType<String>();
+    final rawPayer = b['payer'];
+    final payer = rawPayer is String ? resolve(rawPayer) : null;
+    final participants = (b['participants'] as List?)?.whereType<String>().map(
+      resolve,
+    );
     if (amount is! int || amount <= 0) return null;
-    if (payer is! String || !members.containsKey(payer)) return null;
+    if (payer == null || !members.containsKey(payer)) return null;
     if (participants == null || participants.isEmpty) return null;
     if (!participants.every(members.containsKey)) return null;
     final people = participants.toSet();
@@ -387,7 +579,8 @@ class GroupState {
       for (final entry in raw.entries) {
         final v = entry.value;
         if (entry.key is! String || v is! int || v <= 0) return null;
-        percentages[entry.key as String] = v;
+        final who = resolve(entry.key as String);
+        percentages[who] = (percentages[who] ?? 0) + v;
       }
       if (percentages.length != people.length ||
           !people.every(percentages.containsKey) ||
@@ -395,7 +588,7 @@ class GroupState {
         return null;
       }
     }
-    return Expense(
+    final exp = Expense(
       id: id,
       title: b['title'] as String? ?? '',
       amount: amount,
@@ -408,5 +601,7 @@ class GroupState {
       settlement:
           b['settlement'] == true && people.length == 1 && percentages == null,
     );
+    _versions.add(exp);
+    return exp;
   }
 }

@@ -954,4 +954,117 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String membersManagedBy(String names) {
+    return 'Verwaltet von $names';
+  }
+
+  @override
+  String get membersAddManaged => 'Jemanden ohne App hinzufügen';
+
+  @override
+  String get managedAddExplanation =>
+      'Zum Beispiel ein Kind oder Großeltern. Du trägst ihre Rechnungen und Zahlungen für sie ein. Sobald sie Teili haben, kannst du ihnen ihren Platz übergeben.';
+
+  @override
+  String get managedNameLabel => 'Name';
+
+  @override
+  String get managedRename => 'Namen ändern';
+
+  @override
+  String managedAddGuardian(String name) {
+    return 'Jemanden $name mitverwalten lassen';
+  }
+
+  @override
+  String managedPickGuardian(String name) {
+    return 'Wer soll $name mitverwalten?';
+  }
+
+  @override
+  String managedNoOneToAdd(String name) {
+    return 'Alle in der Gruppe verwalten $name schon.';
+  }
+
+  @override
+  String managedStepDown(String name) {
+    return '$name nicht mehr verwalten';
+  }
+
+  @override
+  String managedLastGuardian(String name) {
+    return 'Nur du verwaltest $name. Lass erst jemand anderen $name mitverwalten, bevor du aufhörst.';
+  }
+
+  @override
+  String managedHandOver(String name) {
+    return 'An $name übergeben';
+  }
+
+  @override
+  String managedHandoverExplanation(String name) {
+    return 'Sobald $name Teili hat, tippt $name auf Gruppe beitreten und scannt diesen Code. Dann tritt $name mit dem eigenen Handy bei und übernimmt die eigenen Rechnungen und den Kontostand. Der Code funktioniert nur einmal, also zeig ihn nur $name.';
+  }
+
+  @override
+  String claimTitle(String name) {
+    return 'Den Platz von $name übernehmen?';
+  }
+
+  @override
+  String claimExplanation(String group, String name) {
+    return 'Du trittst $group mit diesem Handy bei und übernimmst die Rechnungen und den Kontostand von $name.';
+  }
+
+  @override
+  String claimKeepName(String name) {
+    return 'Den Namen $name behalten';
+  }
+
+  @override
+  String get claimKeepAvatar => 'Den Avatar behalten';
+
+  @override
+  String get claimConfirm => 'Übernehmen';
+
+  @override
+  String get claimAlreadyMember =>
+      'Du bist schon in dieser Gruppe und kannst darin keinen anderen Platz übernehmen.';
+
+  @override
+  String claimDone(String name) {
+    return 'Du hast den Platz von $name übernommen.';
+  }
+
+  @override
+  String activityAddedManaged(String who, String name) {
+    return '$who hat $name ohne App hinzugefügt';
+  }
+
+  @override
+  String activityRenamedManaged(String who, String name) {
+    return '$who hat $name umbenannt';
+  }
+
+  @override
+  String activityGuardianAdded(String who, String guardian, String name) {
+    return '$who lässt $guardian $name mitverwalten';
+  }
+
+  @override
+  String activityGuardianRemoved(String who, String name) {
+    return '$who verwaltet $name nicht mehr';
+  }
+
+  @override
+  String activityHandover(String who, String name) {
+    return '$who hat $name einen Übergabe-Code gezeigt';
+  }
+
+  @override
+  String activityClaimed(String who) {
+    return '$who nutzt Teili jetzt auf dem eigenen Handy';
+  }
 }

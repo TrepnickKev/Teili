@@ -443,6 +443,10 @@ class AppController extends ChangeNotifier {
       for (final m in s.activeMembers)
         if (m.invitedBy == me.publicKeyHex &&
             !g.handledJoinPrompts.contains('${m.id}@${m.joinLamport}') &&
+            // Asked already while they were a managed member.
+            !g.handledJoinPrompts.contains(
+              '${m.claimedFrom}@${m.joinLamport}',
+            ) &&
             s.earlierBillsWithout(m.id).isNotEmpty)
           m,
     ];
@@ -474,6 +478,79 @@ class AppController extends ChangeNotifier {
     if (m == null) return;
     g.handledJoinPrompts.add('${m.id}@${m.joinLamport}');
     await _commit(g);
+  }
+
+  /// Adds a person without the app, for example a child, with me as their
+  /// guardian. Returns their member id.
+  Future<String> addManagedMember(GroupReplica g, String name) async {
+    final id = 'managed-${toHex(SecretKeyData.random(length: 16).bytes)}';
+    await g.append(me, EventType.memberManaged, {
+      'memberId': id,
+      'name': name.trim(),
+    });
+    await _commit(g);
+    _pushChanges(g);
+    return id;
+  }
+
+  Future<void> renameManagedMember(
+    GroupReplica g,
+    String memberId,
+    String name,
+  ) async {
+    await g.append(me, EventType.managedRenamed, {
+      'memberId': memberId,
+      'name': name.trim(),
+    });
+    await _commit(g);
+    _pushChanges(g);
+  }
+
+  Future<void> addGuardian(
+    GroupReplica g,
+    String memberId,
+    String guardian,
+  ) async {
+    await g.append(me, EventType.guardianAdded, {
+      'memberId': memberId,
+      'guardian': guardian,
+    });
+    await _commit(g);
+    _pushChanges(g);
+  }
+
+  Future<void> stepDownAsGuardian(GroupReplica g, String memberId) async {
+    await g.append(me, EventType.guardianRemoved, {
+      'memberId': memberId,
+      'guardian': me.publicKeyHex,
+    });
+    await _commit(g);
+    _pushChanges(g);
+  }
+
+  /// A hand-over code for [memberId]: an invite that lets the person join
+  /// with their own phone and take over their place. The token is new each
+  /// time and only its hash goes into the group's log.
+  Future<Invite> offerHandover(GroupReplica g, String memberId) async {
+    final token = toB64Url(SecretKeyData.random(length: 24).bytes);
+    await g.append(me, EventType.handoverOffered, {
+      'memberId': memberId,
+      'tokenHash': handoverTokenHash(token),
+    });
+    await _commit(g);
+    _pushChanges(g);
+    return Invite(
+      groupId: g.groupId,
+      groupName: g.state.name,
+      groupKey: g.groupKey,
+      inviter: me.publicKeyHex,
+      lamport: g.maxLamport,
+      address: await ensureListening(),
+      relays: g.state.nostrRelays,
+      managedId: memberId,
+      managedName: g.state.members[memberId]?.name,
+      token: token,
+    );
   }
 
   /// Removes the group from this phone only. Other members keep their copies;
@@ -545,7 +622,14 @@ class AppController extends ChangeNotifier {
   /// The history is fetched before the join is written: if this phone
   /// deleted the group earlier, the others still hold its old events and
   /// new ones must continue after them.
-  Future<(GroupReplica, SyncResult?)> joinFromInvite(Invite inv) async {
+  ///
+  /// A hand-over code takes over the managed member instead, keeping their
+  /// name unless [keepName] is false and their avatar if [keepAvatar].
+  Future<(GroupReplica, SyncResult?)> joinFromInvite(
+    Invite inv, {
+    bool keepName = true,
+    bool keepAvatar = true,
+  }) async {
     _deleted.remove(inv.groupId);
     final g =
         _groups[inv.groupId] ??
@@ -585,7 +669,15 @@ class AppController extends ChangeNotifier {
         // Offline; the next sync will bring the history.
       }
     }
-    if (!g.state.isActiveMember(me.publicKeyHex)) {
+    if (inv.isHandover && !g.state.isActiveMember(me.publicKeyHex)) {
+      await g.append(me, EventType.memberClaimed, {
+        'memberId': inv.managedId,
+        'token': inv.token,
+        'name': keepName ? '' : displayName,
+        'keepAvatar': keepAvatar,
+        'lightningAddress': lightningAddress ?? '',
+      }, minLamport: inv.lamport + 1);
+    } else if (!g.state.isActiveMember(me.publicKeyHex)) {
       await g.append(me, EventType.memberJoined, {
         'name': displayName,
         'invitedBy': inv.inviter,

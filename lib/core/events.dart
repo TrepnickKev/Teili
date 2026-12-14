@@ -20,6 +20,28 @@ enum EventType {
 
   /// Group-wide settings, e.g. the Nostr relays used for remote sync.
   groupSettings,
+
+  /// A member adds a person without the app, for example a child, and
+  /// becomes their first guardian. Body: memberId, name.
+  memberManaged,
+
+  /// A guardian renames the person they look after. Body: memberId, name.
+  managedRenamed,
+
+  /// A guardian makes another member a guardian too. Body: memberId,
+  /// guardian.
+  guardianAdded,
+
+  /// A guardian steps down. Body: memberId, guardian (the author).
+  guardianRemoved,
+
+  /// A guardian shows a hand-over code. Body: memberId and the SHA-256 of
+  /// the code's one-time token.
+  handoverOffered,
+
+  /// The person now has the app and takes over their place with their own
+  /// key. Body: memberId, token, name, keepAvatar, lightningAddress.
+  memberClaimed,
 }
 
 /// One signed entry in a group's log.

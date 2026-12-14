@@ -2,9 +2,13 @@ import 'dart:convert';
 
 import 'bytes.dart';
 
-/// Everything a new member needs to join, carried in a QR code or link:
-/// `teili://invite?d=<base64url json>`. Whoever holds it can join, so it
-/// should only be shown to the people being invited.
+/// Everything a new member needs to join, carried in a QR code or link
+/// such as `teili://invite?d=<base64url json>`. Whoever holds it can join,
+/// so it should only be shown to the people being invited.
+///
+/// A hand-over code (`teili://handover?d=...`) is an invite that also
+/// carries a managed member and a one-time token. Whoever scans it joins as
+/// that person and takes over their bills.
 class Invite {
   const Invite({
     required this.groupId,
@@ -14,6 +18,9 @@ class Invite {
     required this.lamport,
     this.address,
     this.relays = const [],
+    this.managedId,
+    this.managedName,
+    this.token,
   });
 
   final String groupId;
@@ -34,6 +41,14 @@ class Invite {
   /// invitee fetch the history without meeting anyone.
   final List<String> relays;
 
+  /// For a hand-over: the managed member to take over, their name, and the
+  /// token a guardian put in the group's log as a hash.
+  final String? managedId;
+  final String? managedName;
+  final String? token;
+
+  bool get isHandover => managedId != null && token != null;
+
   static const scheme = 'teili';
 
   String encode() {
@@ -46,18 +61,24 @@ class Invite {
       'l': lamport,
       'a': ?address,
       if (relays.isNotEmpty) 'r': relays,
+      'm': ?managedId,
+      'mn': ?managedName,
+      't': ?token,
     };
-    return '$scheme://invite?d=${toB64Url(utf8.encode(jsonEncode(payload)))}';
+    final host = isHandover ? 'handover' : 'invite';
+    return '$scheme://$host?d=${toB64Url(utf8.encode(jsonEncode(payload)))}';
   }
 
   static Invite? tryDecode(String text) {
     try {
       final uri = Uri.parse(text.trim());
-      if (uri.scheme != scheme || uri.host != 'invite') return null;
+      if (uri.scheme != scheme) return null;
+      if (uri.host != 'invite' && uri.host != 'handover') return null;
       final m = jsonDecode(
         utf8.decode(fromB64Url(uri.queryParameters['d']!)),
       ) as Map<String, Object?>;
       if (m['v'] != 1) return null;
+      final handover = uri.host == 'handover';
       final key = fromB64Url(m['k'] as String);
       if (key.length != 32) return null;
       return Invite(
@@ -72,6 +93,9 @@ class Invite {
             (r) => r.startsWith('wss://'),
           ),
         ],
+        managedId: handover ? m['m'] as String : null,
+        managedName: handover ? m['mn'] as String? : null,
+        token: handover ? m['t'] as String : null,
       );
     } catch (_) {
       return null;

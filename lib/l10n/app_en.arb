@@ -223,6 +223,15 @@
       }
     }
   },
+  "billForOne": "for {name}",
+  "@billForOne": {
+    "description": "A bill shared by one person only, e.g. for Liam",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "billSplitByPercentage": "split by percentage",
   "billLine": "{paidBy} · {split}",
   "@billLine": {

@@ -106,6 +106,7 @@
   "billSettlement": "{from} hat {to} bezahlt",
   "billPaidBy": "Bezahlt von {name}",
   "billSplitWays": "{count, plural, =1{für 1 Person} other{auf {count} Personen aufgeteilt}}",
+  "billForOne": "für {name}",
   "billSplitByPercentage": "nach Prozent aufgeteilt",
   "billLine": "{paidBy} · {split}",
   "billSettledWithLightning": "Mit Lightning ausgeglichen",

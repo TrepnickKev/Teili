@@ -6,6 +6,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart' show Locale;
 import 'package:teili/core/events.dart';
 import 'package:teili/core/group_replica.dart';
+import 'package:teili/core/group_state.dart';
 import 'package:teili/core/identity.dart';
 import 'package:teili/l10n/app_localizations.dart';
 import 'package:teili/storage/settings_store.dart';
@@ -70,6 +71,40 @@ void main() {
       describeActivity(s.history.last, s, de),
       'Alice hat Essen hinzugefügt (45,00 EUR)',
     );
+  });
+
+  test('a bill for one person names them, more are counted', () async {
+    final alice = await Identity.generate();
+    final bob = await Identity.generate();
+    final g = await GroupReplica.found(
+      creator: alice,
+      name: 'Trip',
+      creatorName: 'Alice',
+    );
+    await g.append(bob, EventType.memberJoined, {
+      'name': 'Bob',
+      'invitedBy': alice.publicKeyHex,
+    }, minLamport: g.maxLamport + 1);
+    Future<void> bill(String id, List<String> who, {Map? percent}) =>
+        g.append(alice, EventType.expenseAdded, {
+          'expenseId': id,
+          'title': id,
+          'amount': 1000,
+          'payer': alice.publicKeyHex,
+          'participants': who..sort(),
+          'percentages': ?percent,
+          'date': DateTime(2026, 12, 9).millisecondsSinceEpoch,
+        });
+    await bill('one', [bob.publicKeyHex]);
+    await bill('two', [alice.publicKeyHex, bob.publicKeyHex]);
+    await bill('pct', [bob.publicKeyHex], percent: {bob.publicKeyHex: 10000});
+    final s = g.state;
+    Expense e(String id) => s.expenses.firstWhere((e) => e.id == id);
+    expect(billSplitText(e('one'), s, en), 'for Bob');
+    expect(billSplitText(e('one'), s, de), 'für Bob');
+    expect(billSplitText(e('two'), s, en), 'split 2 ways');
+    expect(billSplitText(e('two'), s, de), 'auf 2 Personen aufgeteilt');
+    expect(billSplitText(e('pct'), s, en), 'for Bob');
   });
 
   test('the language setting round-trips', () async {

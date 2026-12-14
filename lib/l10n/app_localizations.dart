@@ -731,6 +731,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{split 1 way} other{split {count} ways}}'**
   String billSplitWays(int count);
 
+  /// A bill shared by one person only, e.g. for Liam
+  ///
+  /// In en, this message translates to:
+  /// **'for {name}'**
+  String billForOne(String name);
+
   /// No description provided for @billSplitByPercentage.
   ///
   /// In en, this message translates to:

@@ -7,7 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import '../sync/lan_sync.dart';
 import '../sync/nostr_sync.dart';
-import 'activity_text.dart' show expenseTitle;
+import 'activity_text.dart' show billSplitText, expenseTitle;
 import 'add_expense_screen.dart';
 import 'avatar.dart';
 import 'earlier_bills_dialog.dart';
@@ -424,9 +424,7 @@ class _Bills extends StatelessWidget {
                   )
           : l.billLine(
               l.billPaidBy(state.members[e.payer]?.name ?? '?'),
-              e.percentages == null
-                  ? l.billSplitWays(e.participants.length)
-                  : l.billSplitByPercentage,
+              billSplitText(e, state, l),
             ),
     ),
     trailing: Text(formatMoney(e.amount, state.currency, l)),

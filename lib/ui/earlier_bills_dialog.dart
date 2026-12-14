@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
+import 'activity_text.dart' show billSplitText;
 import 'format.dart';
 
 /// Asks whether [memberId] should share bills added before they joined.
@@ -44,7 +45,7 @@ Future<void> showEarlierBillsDialog(
                   subtitle: Text(
                     l.earlierBillLine(
                       formatMoney(b.amount, s.currency, l),
-                      l.billSplitWays(b.participants.length),
+                      billSplitText(b, s, l),
                     ),
                   ),
                   value: selected.contains(b.id),

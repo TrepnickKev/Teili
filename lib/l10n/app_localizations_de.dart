@@ -402,6 +402,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String billForOne(String name) {
+    return 'für $name';
+  }
+
+  @override
   String get billSplitByPercentage => 'nach Prozent aufgeteilt';
 
   @override

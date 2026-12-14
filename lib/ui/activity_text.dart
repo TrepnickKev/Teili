@@ -7,6 +7,17 @@ import 'format.dart';
 
 /// How a bill or payment is named on screen. A payment stored without a
 /// title was left as suggested, so each phone says it in its own language.
+/// Who shares a bill. One person is named, more are counted, and a split by
+/// percentage says so.
+String billSplitText(Expense e, GroupState s, AppLocalizations l) {
+  if (e.participants.length == 1) {
+    return l.billForOne(s.members[e.participants.single]?.name ?? '?');
+  }
+  return e.percentages == null
+      ? l.billSplitWays(e.participants.length)
+      : l.billSplitByPercentage;
+}
+
 String expenseTitle(Expense e, GroupState s, AppLocalizations l) {
   if (!e.settlement) return e.title;
   if (e.title == settledWithLightningTitle) return l.billSettledWithLightning;

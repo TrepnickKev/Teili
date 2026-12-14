@@ -389,18 +389,6 @@ abstract class AppLocalizations {
   /// **'Optional. Lets others pay you back with Lightning'**
   String get settingsLightningAddressEmpty;
 
-  /// No description provided for @settingsIdentity.
-  ///
-  /// In en, this message translates to:
-  /// **'Your identity'**
-  String get settingsIdentity;
-
-  /// No description provided for @settingsIdentityInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Move your avatar and groups to a new phone'**
-  String get settingsIdentityInfo;
-
   /// No description provided for @settingsAbout.
   ///
   /// In en, this message translates to:

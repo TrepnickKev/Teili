@@ -192,13 +192,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Optional. Lets others pay you back with Lightning';
 
   @override
-  String get settingsIdentity => 'Your identity';
-
-  @override
-  String get settingsIdentityInfo =>
-      'Move your avatar and groups to a new phone';
-
-  @override
   String get settingsAbout => 'About';
 
   @override

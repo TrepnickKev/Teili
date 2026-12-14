@@ -49,8 +49,6 @@
   "settingsNotificationsAndroidOnly": "Vorerst nur unter Android verfügbar.",
   "settingsLightningAddress": "Lightning-Adresse",
   "settingsLightningAddressEmpty": "Optional. Damit können andere dir per Lightning Geld zurückzahlen",
-  "settingsIdentity": "Deine Identität",
-  "settingsIdentityInfo": "Avatar und Gruppen auf ein neues Handy umziehen",
   "settingsAbout": "Über Teili",
   "settingsLanguage": "Sprache",
   "settingsTheme": "Darstellung",

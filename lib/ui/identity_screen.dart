@@ -1,14 +1,44 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/identity_move.dart';
+import '../core/lightning.dart';
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import 'avatar.dart';
 import 'paste_code_dialog.dart';
 import 'qr_scan_screen.dart';
 import 'qr_show_screen.dart';
+import 'settle_lightning.dart' show editLightningAddress;
 
-/// Who you are on this phone, and moving that to a new phone.
+Future<void> _editName(BuildContext context, AppController app) async {
+  final l = AppLocalizations.of(context)!;
+  final c = TextEditingController(text: app.displayName);
+  final name = await showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l.homeYourName),
+      content: TextField(controller: c, autofocus: true),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.commonCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, c.text),
+          child: Text(l.commonSave),
+        ),
+      ],
+    ),
+  );
+  c.dispose();
+  if (name != null && name.trim().isNotEmpty) {
+    await app.setDisplayName(name);
+  }
+}
+
+/// Who you are on this phone: avatar, name and Lightning address, and
+/// moving all that to a new phone. Opened from the avatar on the home
+/// screen.
 class IdentityScreen extends StatelessWidget {
   const IdentityScreen({super.key, required this.app});
   final AppController app;
@@ -34,6 +64,23 @@ class IdentityScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Text(l.identityIntro),
             const SizedBox(height: 16),
+            ListTile(
+              leading: const Icon(Icons.person_outline),
+              title: Text(l.homeYourName),
+              subtitle: Text(app.displayName),
+              onTap: () => _editName(context, app),
+            ),
+            ListTile(
+              leading: const Icon(Icons.bolt),
+              title: Text(l.settingsLightningAddress),
+              subtitle: Text(
+                app.lightningAddress == null
+                    ? l.settingsLightningAddressEmpty
+                    : shortPayTarget(app.lightningAddress!),
+              ),
+              onTap: () => editLightningAddress(context, app),
+            ),
+            const Divider(),
             ListTile(
               leading: const Icon(Icons.phonelink_setup),
               title: Text(l.identityMove),

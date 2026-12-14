@@ -9,6 +9,7 @@ import 'avatar.dart';
 import 'format.dart';
 import 'settings_screen.dart';
 import 'group_screen.dart';
+import 'identity_screen.dart';
 import 'paste_code_dialog.dart';
 import 'qr_scan_screen.dart';
 
@@ -43,7 +44,11 @@ class HomeScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 12),
               child: GestureDetector(
-                onTap: () => _editName(context),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => IdentityScreen(app: app),
+                  ),
+                ),
                 child: MemberAvatar(app.me.publicKeyHex, size: 36),
               ),
             ),
@@ -290,26 +295,5 @@ class HomeScreen extends StatelessWidget {
       ),
     );
     return ok == true ? keepName : null;
-  }
-
-  Future<void> _editName(BuildContext context) async {
-    final l = AppLocalizations.of(context)!;
-    final c = TextEditingController(text: app.displayName);
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.homeYourName),
-        content: TextField(controller: c, autofocus: true),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(context, c.text),
-            child: Text(l.commonSave),
-          ),
-        ],
-      ),
-    );
-    if (name != null && name.trim().isNotEmpty) {
-      await app.setDisplayName(name);
-    }
   }
 }

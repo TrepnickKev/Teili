@@ -1,13 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/lightning.dart';
 import '../background/background_check.dart';
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import '../storage/settings_store.dart';
 import 'about_screen.dart';
-import 'identity_screen.dart';
-import 'settle_lightning.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.app, this.store});
@@ -173,29 +170,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: Text(l.settingsTheme),
             subtitle: Text(_themeName(l, widget.app.themeMode)),
             onTap: _chooseTheme,
-          ),
-          ListenableBuilder(
-            listenable: widget.app,
-            builder: (context, _) => ListTile(
-              leading: const Icon(Icons.bolt),
-              title: Text(l.settingsLightningAddress),
-              subtitle: Text(
-                widget.app.lightningAddress == null
-                    ? l.settingsLightningAddressEmpty
-                    : shortPayTarget(widget.app.lightningAddress!),
-              ),
-              onTap: () => editLightningAddress(context, widget.app),
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.badge_outlined),
-            title: Text(l.settingsIdentity),
-            subtitle: Text(l.settingsIdentityInfo),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => IdentityScreen(app: widget.app),
-              ),
-            ),
           ),
           ListTile(
             leading: const Icon(Icons.info_outline),

@@ -104,8 +104,6 @@
   "settingsNotificationsAndroidOnly": "Only available on Android for now.",
   "settingsLightningAddress": "Lightning address",
   "settingsLightningAddressEmpty": "Optional. Lets others pay you back with Lightning",
-  "settingsIdentity": "Your identity",
-  "settingsIdentityInfo": "Move your avatar and groups to a new phone",
   "settingsAbout": "About",
   "settingsLanguage": "Language",
   "settingsTheme": "Appearance",

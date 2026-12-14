@@ -193,13 +193,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Optional. Damit können andere dir per Lightning Geld zurückzahlen';
 
   @override
-  String get settingsIdentity => 'Deine Identität';
-
-  @override
-  String get settingsIdentityInfo =>
-      'Avatar und Gruppen auf ein neues Handy umziehen';
-
-  @override
   String get settingsAbout => 'Über Teili';
 
   @override

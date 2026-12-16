@@ -286,5 +286,11 @@
   "billsSearchHint": "Beschreibung, Person, Kategorie oder Betrag",
   "billsAllCategories": "Alle Kategorien",
   "billsNoMatch": "Keine Rechnung passt zu deiner Suche.",
-  "billsSearchClose": "Suche schließen"
+  "billsSearchClose": "Suche schließen",
+  "managedRemoveGuardian": "Jemanden {name} nicht mehr verwalten lassen",
+  "managedPickRemove": "Wer soll {name} nicht mehr verwalten?",
+  "managedRemoveTitle": "{guardian} soll {name} nicht mehr verwalten?",
+  "managedRemoveText": "{guardian} bleibt in der Gruppe, und alle Rechnungen bleiben, wie sie sind. Nur kann {guardian} {name} dann nicht mehr ändern oder übergeben.",
+  "managedRemoveConfirm": "Entfernen",
+  "activityGuardianRemovedBy": "{who} lässt {guardian} {name} nicht mehr verwalten"
 }

@@ -587,10 +587,19 @@ class AppController extends ChangeNotifier {
     _pushChanges(g);
   }
 
-  Future<void> stepDownAsGuardian(GroupReplica g, String memberId) async {
+  Future<void> stepDownAsGuardian(GroupReplica g, String memberId) =>
+      removeGuardian(g, memberId, me.publicKeyHex);
+
+  /// Takes away [guardian]'s right to act for [memberId]. They stay in the
+  /// group, and their bills and earlier changes stay as they are.
+  Future<void> removeGuardian(
+    GroupReplica g,
+    String memberId,
+    String guardian,
+  ) async {
     await g.append(me, EventType.guardianRemoved, {
       'memberId': memberId,
-      'guardian': me.publicKeyHex,
+      'guardian': guardian,
     });
     await _commit(g);
     _pushChanges(g);

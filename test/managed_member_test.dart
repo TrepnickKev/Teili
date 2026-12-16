@@ -151,6 +151,85 @@ void main() {
     expect(a.state.members[kid]!.guardians, b.state.members[kid]!.guardians);
   });
 
+  group('removing another guardian', () {
+    /// Alice and Bob both manage Liam, and Liam has a 30.00 bill paid by
+    /// Bob for Bob and Liam.
+    Future<(GroupReplica, GroupReplica)> twoGuardians() async {
+      final (a, b) = await family();
+      await a.append(alice, EventType.guardianAdded, {
+        'memberId': kid,
+        'guardian': bob.publicKeyHex,
+      });
+      await syncInMemory(a, b);
+      await bill(b, bob, 'zoo', 3000, bob.publicKeyHex, [
+        bob.publicKeyHex,
+        kid,
+      ]);
+      await syncInMemory(a, b);
+      return (a, b);
+    }
+
+    Future<void> remove(GroupReplica g, Identity by, Identity who) => g.append(
+      by,
+      EventType.guardianRemoved,
+      {'memberId': kid, 'guardian': who.publicKeyHex},
+    );
+
+    test('takes only the rights, and later changes are ignored', () async {
+      final (a, b) = await twoGuardians();
+      final before = Map.of(a.state.balances);
+      await b.append(bob, EventType.handoverOffered, {
+        'memberId': kid,
+        'tokenHash': handoverTokenHash('bob-token'),
+      });
+      await syncInMemory(a, b);
+      await remove(a, alice, bob);
+      await syncInMemory(a, b);
+      await b.append(bob, EventType.managedRenamed, {
+        'memberId': kid,
+        'name': 'Not Liam',
+      });
+      // Like any member, Bob can still add a bill with Liam in it.
+      await bill(b, bob, 'ice', 600, bob.publicKeyHex, [bob.publicKeyHex, kid]);
+      await syncInMemory(a, b);
+      for (final s in [a.state, b.state]) {
+        final liam = s.members[kid]!;
+        expect(liam.guardians, {alice.publicKeyHex});
+        expect(liam.name, 'Liam');
+        expect(liam.handoverHashes, isEmpty, reason: "Bob's code is gone");
+        expect(s.isActiveMember(bob.publicKeyHex), isTrue);
+        expect(s.expense('zoo'), isNotNull);
+        expect(s.balances[kid], before[kid]! - 300);
+      }
+    });
+
+    test('a member who is no guardian cannot remove one', () async {
+      final (a, b) = await family();
+      await remove(b, bob, alice);
+      await syncInMemory(a, b);
+      expect(a.state.members[kid]!.guardians, {alice.publicKeyHex});
+      expect(a.state.ignored.last.type, EventType.guardianRemoved);
+    });
+
+    test('the last guardian cannot be removed', () async {
+      final (a, b) = await twoGuardians();
+      await remove(a, alice, bob);
+      await syncInMemory(a, b);
+      await remove(a, alice, alice);
+      expect(a.state.members[kid]!.guardians, {alice.publicKeyHex});
+    });
+
+    test('two guardians removing each other at once leave one', () async {
+      final (a, b) = await twoGuardians();
+      await remove(a, alice, bob);
+      await remove(b, bob, alice);
+      await syncInMemory(a, b);
+      final left = a.state.members[kid]!.guardians;
+      expect(left, hasLength(1));
+      expect(b.state.members[kid]!.guardians, left);
+    });
+  });
+
   test('only guardians can change a managed member', () async {
     final (a, b) = await family();
     await b.append(bob, EventType.managedRenamed, {

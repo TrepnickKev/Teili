@@ -1816,6 +1816,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close search'**
   String get billsSearchClose;
+
+  /// No description provided for @managedRemoveGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop someone managing {name}'**
+  String managedRemoveGuardian(String name);
+
+  /// No description provided for @managedPickRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Who should no longer manage {name}?'**
+  String managedPickRemove(String name);
+
+  /// No description provided for @managedRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop {guardian} managing {name}?'**
+  String managedRemoveTitle(String guardian, String name);
+
+  /// No description provided for @managedRemoveText.
+  ///
+  /// In en, this message translates to:
+  /// **'{guardian} stays in the group, and all bills stay as they are. Only {guardian} can no longer change {name} or hand {name} over.'**
+  String managedRemoveText(String guardian, String name);
+
+  /// No description provided for @managedRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get managedRemoveConfirm;
+
+  /// No description provided for @activityGuardianRemovedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} no longer lets {guardian} manage {name}'**
+  String activityGuardianRemovedBy(String who, String guardian, String name);
 }
 
 class _AppLocalizationsDelegate

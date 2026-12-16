@@ -608,14 +608,21 @@ class GroupState {
         m.guardians.add(guardian);
         return true;
       case EventType.guardianRemoved:
-        // Guardians step down themselves, and the last one cannot.
+        // A guardian steps down or removes another guardian. Only the
+        // right to act for the person goes, and at least one active
+        // guardian always stays.
         final id = b['memberId'];
-        if (id is! String || b['guardian'] != e.author) return false;
+        final guardian = b['guardian'];
+        if (id is! String || guardian is! String) return false;
         if (!isGuardian(id, e.author)) return false;
         final m = members[id]!;
-        if (m.guardians.where(isActiveMember).length < 2) return false;
-        m.guardians.remove(e.author);
-        m.handoverHashes.removeWhere((_, by) => by == e.author);
+        if (!m.guardians.contains(guardian)) return false;
+        if (isActiveMember(guardian) &&
+            m.guardians.where(isActiveMember).length < 2) {
+          return false;
+        }
+        m.guardians.remove(guardian);
+        m.handoverHashes.removeWhere((_, by) => by == guardian);
         return true;
       case EventType.handoverOffered:
         final id = b['memberId'];

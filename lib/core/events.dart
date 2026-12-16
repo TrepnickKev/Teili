@@ -32,7 +32,8 @@ enum EventType {
   /// guardian.
   guardianAdded,
 
-  /// A guardian steps down. Body: memberId, guardian (the author).
+  /// A guardian steps down (guardian is the author) or removes another
+  /// guardian. Body: memberId, guardian.
   guardianRemoved,
 
   /// A guardian shows a hand-over code. Body: memberId and the SHA-256 of

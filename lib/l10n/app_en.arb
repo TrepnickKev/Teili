@@ -1071,5 +1071,58 @@
   "billsSearchHint": "Description, person, category or amount",
   "billsAllCategories": "All categories",
   "billsNoMatch": "No bill matches your search.",
-  "billsSearchClose": "Close search"
+  "billsSearchClose": "Close search",
+  "managedRemoveGuardian": "Stop someone managing {name}",
+  "@managedRemoveGuardian": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "managedPickRemove": "Who should no longer manage {name}?",
+  "@managedPickRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "managedRemoveTitle": "Stop {guardian} managing {name}?",
+  "@managedRemoveTitle": {
+    "placeholders": {
+      "guardian": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "managedRemoveText": "{guardian} stays in the group, and all bills stay as they are. Only {guardian} can no longer change {name} or hand {name} over.",
+  "@managedRemoveText": {
+    "placeholders": {
+      "guardian": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "managedRemoveConfirm": "Remove",
+  "activityGuardianRemovedBy": "{who} no longer lets {guardian} manage {name}",
+  "@activityGuardianRemovedBy": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "guardian": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

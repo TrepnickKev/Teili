@@ -1131,4 +1131,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billsSearchClose => 'Close search';
+
+  @override
+  String managedRemoveGuardian(String name) {
+    return 'Stop someone managing $name';
+  }
+
+  @override
+  String managedPickRemove(String name) {
+    return 'Who should no longer manage $name?';
+  }
+
+  @override
+  String managedRemoveTitle(String guardian, String name) {
+    return 'Stop $guardian managing $name?';
+  }
+
+  @override
+  String managedRemoveText(String guardian, String name) {
+    return '$guardian stays in the group, and all bills stay as they are. Only $guardian can no longer change $name or hand $name over.';
+  }
+
+  @override
+  String get managedRemoveConfirm => 'Remove';
+
+  @override
+  String activityGuardianRemovedBy(String who, String guardian, String name) {
+    return '$who no longer lets $guardian manage $name';
+  }
 }

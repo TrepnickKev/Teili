@@ -81,7 +81,15 @@ String describeActivity(Activity a, GroupState s, AppLocalizations l) {
         subject,
       );
     case EventType.guardianRemoved:
-      return l.activityGuardianRemoved(who, subject);
+      final guardian = a.guardian;
+      if (guardian == null || guardian == a.author) {
+        return l.activityGuardianRemoved(who, subject);
+      }
+      return l.activityGuardianRemovedBy(
+        who,
+        s.member(guardian)?.name ?? l.commonSomeone,
+        subject,
+      );
     case EventType.handoverOffered:
       return l.activityHandover(who, subject);
     case EventType.memberClaimed:

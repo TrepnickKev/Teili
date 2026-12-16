@@ -890,6 +890,11 @@ class _Members extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final m = state.members[memberId]!;
     final lastGuardian = m.guardians.where(state.isActiveMember).length < 2;
+    final others = [
+      for (final id in m.guardians)
+        if (id != app.me.publicKeyHex && state.isActiveMember(id))
+          state.members[id]!,
+    ];
     final choice = await showModalBottomSheet<String>(
       context: context,
       builder: (context) => SafeArea(
@@ -911,6 +916,12 @@ class _Members extends StatelessWidget {
               title: Text(l.managedAddGuardian(m.name)),
               onTap: () => Navigator.pop(context, 'guardian'),
             ),
+            if (others.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.group_remove_outlined),
+                title: Text(l.managedRemoveGuardian(m.name)),
+                onTap: () => Navigator.pop(context, 'removeGuardian'),
+              ),
             ListTile(
               leading: const Icon(Icons.person_remove_outlined),
               title: Text(l.managedStepDown(m.name)),
@@ -980,6 +991,47 @@ class _Members extends StatelessWidget {
         if (picked != null) await app.addGuardian(g, memberId, picked);
       case 'stepDown':
         await app.stepDownAsGuardian(g, memberId);
+      case 'removeGuardian':
+        final picked = others.length == 1
+            ? others.single
+            : await showDialog<Member>(
+                context: context,
+                builder: (context) => SimpleDialog(
+                  title: Text(l.managedPickRemove(m.name)),
+                  children: [
+                    for (final c in others)
+                      SimpleDialogOption(
+                        onPressed: () => Navigator.pop(context, c),
+                        child: Row(
+                          children: [
+                            MemberAvatar(c.id, size: 32),
+                            const SizedBox(width: 16),
+                            Expanded(child: Text(c.name)),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              );
+        if (picked == null || !context.mounted) return;
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(l.managedRemoveTitle(picked.name, m.name)),
+            content: Text(l.managedRemoveText(picked.name, m.name)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(l.commonCancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(l.managedRemoveConfirm),
+              ),
+            ],
+          ),
+        );
+        if (ok == true) await app.removeGuardian(g, memberId, picked.id);
     }
   }
 }

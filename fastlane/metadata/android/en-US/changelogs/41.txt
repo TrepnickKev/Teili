@@ -1,0 +1,4 @@
+* Sort bills into categories. While you type, Teili suggests the group's categories or adds a new one. Renaming a category changes it on every bill.
+* Search bills by description, person, category or amount, and filter by category.
+* Guardians can stop someone else from managing a person without the app. Everyone in the group needs this version for that.
+* You get a notification when someone lets you manage a person, or no longer does.

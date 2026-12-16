@@ -1,0 +1,4 @@
+* Rechnungen in Kategorien sortieren. Beim Tippen schlägt Teili die Kategorien der Gruppe vor oder legt eine neue an. Umbenennen ändert sie auf jeder Rechnung.
+* Rechnungen nach Beschreibung, Person, Kategorie oder Betrag durchsuchen und nach Kategorie filtern.
+* Wer eine Person ohne App verwaltet, kann anderen das Mitverwalten entziehen. Dafür brauchen alle in der Gruppe diese Version.
+* Du bekommst eine Benachrichtigung, wenn dich jemand eine Person mitverwalten lässt oder nicht mehr.

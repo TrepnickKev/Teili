@@ -1099,7 +1099,7 @@
       }
     }
   },
-  "managedRemoveText": "{guardian} stays in the group, and all bills stay as they are. Only {guardian} can no longer change {name} or hand {name} over.",
+  "managedRemoveText": "{guardian} stays in the group, and all bills stay as they are. {guardian} just can't change {name} or hand {name} over any more.",
   "@managedRemoveText": {
     "placeholders": {
       "guardian": {
@@ -1118,6 +1118,28 @@
         "type": "String"
       },
       "guardian": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newsGuardianAdded": "{who} lets you manage {name} too",
+  "@newsGuardianAdded": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newsGuardianRemoved": "{who} no longer lets you manage {name}",
+  "@newsGuardianRemoved": {
+    "placeholders": {
+      "who": {
         "type": "String"
       },
       "name": {

@@ -290,7 +290,9 @@
   "managedRemoveGuardian": "Jemanden {name} nicht mehr verwalten lassen",
   "managedPickRemove": "Wer soll {name} nicht mehr verwalten?",
   "managedRemoveTitle": "{guardian} soll {name} nicht mehr verwalten?",
-  "managedRemoveText": "{guardian} bleibt in der Gruppe, und alle Rechnungen bleiben, wie sie sind. Nur kann {guardian} {name} dann nicht mehr ändern oder übergeben.",
+  "managedRemoveText": "{guardian} bleibt in der Gruppe, und alle Rechnungen bleiben, wie sie sind. {guardian} kann {name} dann nur nicht mehr ändern oder übergeben.",
   "managedRemoveConfirm": "Entfernen",
-  "activityGuardianRemovedBy": "{who} lässt {guardian} {name} nicht mehr verwalten"
+  "activityGuardianRemovedBy": "{who} lässt {guardian} {name} nicht mehr verwalten",
+  "newsGuardianAdded": "{who} lässt dich {name} mitverwalten",
+  "newsGuardianRemoved": "{who} lässt dich {name} nicht mehr verwalten"
 }

@@ -1,15 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:teili/background/news.dart';
 import 'package:teili/core/events.dart';
 import 'package:teili/core/group_replica.dart';
 import 'package:teili/core/group_state.dart';
 import 'package:teili/core/identity.dart';
 import 'package:teili/core/invite.dart';
+import 'package:teili/l10n/app_localizations_en.dart';
 import 'package:teili/state/app_controller.dart'
     show HandoverOutcome, handoverOutcome;
 
 import 'replica_test.dart' show inviteFrom, joinFromInvite, syncInMemory;
 
 const kid = 'managed-0123456789abcdef0123456789abcdef';
+
+final en = AppLocalizationsEn();
 
 void main() {
   late Identity alice, bob, carol, liam;
@@ -217,6 +221,97 @@ void main() {
       await syncInMemory(a, b);
       await remove(a, alice, alice);
       expect(a.state.members[kid]!.guardians, {alice.publicKeyHex});
+    });
+
+    test('three guardians removing each other in a ring leave one', () async {
+      final (a, b) = await twoGuardians();
+      final c = await joinFromInvite(carol, 'Carol', inviteFrom(a, alice));
+      await syncInMemory(a, c);
+      await a.append(alice, EventType.guardianAdded, {
+        'memberId': kid,
+        'guardian': carol.publicKeyHex,
+      });
+      await syncInMemory(a, b);
+      await syncInMemory(a, c);
+      // Alice removes Bob, Bob removes Carol and Carol removes Alice, all
+      // before anyone syncs.
+      await remove(a, alice, bob);
+      await remove(b, bob, carol);
+      await remove(c, carol, alice);
+      await syncInMemory(a, b);
+      await syncInMemory(a, c);
+      await syncInMemory(a, b);
+      final left = a.state.members[kid]!.guardians;
+      expect(left, isNotEmpty);
+      expect(left.where(a.state.isActiveMember), isNotEmpty);
+      expect(b.state.members[kid]!.guardians, left);
+      expect(c.state.members[kid]!.guardians, left);
+    });
+
+    test('leaving the group ends managing, also after coming back', () async {
+      final (a, b) = await twoGuardians();
+      await b.append(bob, EventType.memberLeft, {});
+      await syncInMemory(a, b);
+      expect(a.state.members[kid]!.guardians, {alice.publicKeyHex});
+      await b.append(bob, EventType.memberJoined, {
+        'name': 'Bob',
+        'invitedBy': alice.publicKeyHex,
+      });
+      await syncInMemory(a, b);
+      for (final s in [a.state, b.state]) {
+        expect(s.isActiveMember(bob.publicKeyHex), isTrue);
+        expect(s.isGuardian(kid, bob.publicKeyHex), isFalse);
+      }
+    });
+
+    test('a last guardian who leaves keeps the right', () async {
+      final (a, _) = await family();
+      await a.append(alice, EventType.memberLeft, {});
+      expect(a.state.members[kid]!.guardians, {alice.publicKeyHex});
+    });
+
+    test('only the guardian added or removed is notified', () async {
+      final (a, b) = await family();
+      final before = GroupReplica.fromJson(b.toJson());
+      await a.append(alice, EventType.guardianAdded, {
+        'memberId': kid,
+        'guardian': bob.publicKeyHex,
+      });
+      final added = await newsFor(
+        before,
+        a.events.toList(),
+        bob.publicKeyHex,
+        {},
+        en,
+      );
+      expect(added!.lines, ['Alice lets you manage Liam too']);
+      final other = await newsFor(
+        before,
+        a.events.toList(),
+        carol.publicKeyHex,
+        {},
+        en,
+      );
+      expect(other!.lines, isEmpty);
+      await syncInMemory(a, b);
+      final later = GroupReplica.fromJson(b.toJson());
+      await remove(a, alice, bob);
+      final removed = await newsFor(
+        later,
+        a.events.toList(),
+        bob.publicKeyHex,
+        {},
+        en,
+      );
+      expect(removed!.lines, ['Alice no longer lets you manage Liam']);
+      final own = await newsFor(
+        later,
+        a.events.toList(),
+        alice.publicKeyHex,
+        {},
+        en,
+      );
+      expect(own, isNull);
     });
 
     test('two guardians removing each other at once leave one', () async {

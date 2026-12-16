@@ -566,6 +566,15 @@ class GroupState {
         return true;
       case EventType.memberLeft:
         members[e.author]!.left = true;
+        // Whoever leaves stops managing, so coming back does not bring the
+        // right back. Only a last guardian keeps it, or nobody could act
+        // for the person any more.
+        for (final m in members.values) {
+          if (!m.managed || !m.guardians.contains(e.author)) continue;
+          if (!m.guardians.any(isActiveMember)) continue;
+          m.guardians.remove(e.author);
+          m.handoverHashes.removeWhere((_, by) => by == e.author);
+        }
         return true;
       case EventType.memberManaged:
         final id = b['memberId'];

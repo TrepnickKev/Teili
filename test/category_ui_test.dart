@@ -102,9 +102,13 @@ void main() {
     await t.runAsync(() => app.renameCategory(g, food, 'Groceries'));
     await t.enterText(find.widgetWithText(TextField, 'Description'), 'Pasta');
     await t.tap(find.text('Save'));
-    await t.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
+    // Wait for the save itself, however long the disk takes.
+    await t.runAsync(() async {
+      for (var i = 0; i < 200; i++) {
+        if (g.state.expense(bill.id)!.title == 'Pasta') return;
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    });
     await t.pumpAndSettle();
     final s = g.state;
     expect(s.expense(bill.id)!.title, 'Pasta');

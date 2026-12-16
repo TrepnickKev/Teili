@@ -1838,7 +1838,7 @@ abstract class AppLocalizations {
   /// No description provided for @managedRemoveText.
   ///
   /// In en, this message translates to:
-  /// **'{guardian} stays in the group, and all bills stay as they are. Only {guardian} can no longer change {name} or hand {name} over.'**
+  /// **'{guardian} stays in the group, and all bills stay as they are. {guardian} just can\'t change {name} or hand {name} over any more.'**
   String managedRemoveText(String guardian, String name);
 
   /// No description provided for @managedRemoveConfirm.
@@ -1852,6 +1852,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{who} no longer lets {guardian} manage {name}'**
   String activityGuardianRemovedBy(String who, String guardian, String name);
+
+  /// No description provided for @newsGuardianAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} lets you manage {name} too'**
+  String newsGuardianAdded(String who, String name);
+
+  /// No description provided for @newsGuardianRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} no longer lets you manage {name}'**
+  String newsGuardianRemoved(String who, String name);
 }
 
 class _AppLocalizationsDelegate

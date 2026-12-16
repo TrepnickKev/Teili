@@ -57,4 +57,58 @@ void main() {
     await openMembers(t);
     expect(find.text('Add someone without the app'), findsNothing);
   });
+
+  testWidgets('a guardian picks whom of several to stop managing', (t) async {
+    const kid = 'managed-0123456789abcdef0123456789abcdef';
+    final others = <Identity>[];
+    await t.runAsync(() async {
+      for (final name in ['Bob', 'Carol']) {
+        final who = await Identity.generate();
+        others.add(who);
+        await g.append(who, EventType.memberJoined, {
+          'name': name,
+          'invitedBy': app.me.publicKeyHex,
+        });
+      }
+      await g.append(app.me, EventType.memberManaged, {
+        'memberId': kid,
+        'name': 'Oma',
+      });
+      for (final who in others) {
+        await g.append(app.me, EventType.guardianAdded, {
+          'memberId': kid,
+          'guardian': who.publicKeyHex,
+        });
+      }
+    });
+    await openMembers(t);
+    await t.tap(find.text('Oma'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Stop someone managing Oma'));
+    await t.pumpAndSettle();
+    expect(find.text('Who should no longer manage Oma?'), findsOneWidget);
+    await t.tap(
+      find.descendant(
+        of: find.byType(SimpleDialog),
+        matching: find.text('Carol'),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Stop Carol managing Oma?'), findsOneWidget);
+    await t.tap(find.text('Remove'));
+    await t.pump();
+    await t.runAsync(() async {
+      for (var i = 0; i < 200; i++) {
+        if (!g.state.members[kid]!.guardians.contains(others[1].publicKeyHex)) {
+          break;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    });
+    await t.pumpAndSettle();
+    expect(g.state.members[kid]!.guardians, {
+      app.me.publicKeyHex,
+      others[0].publicKeyHex,
+    });
+  });
 }

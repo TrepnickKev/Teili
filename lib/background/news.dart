@@ -92,6 +92,21 @@ Future<GroupNews?> newsFor(
         lines.add(l.activityLeft(who));
       case EventType.memberClaimed:
         lines.add(l.activityClaimed(who));
+      // Only the guardian added or removed is told.
+      case EventType.guardianAdded when b['guardian'] == me:
+        lines.add(
+          l.newsGuardianAdded(
+            who,
+            s.member(b['memberId'] as String? ?? '')?.name ?? l.commonSomeone,
+          ),
+        );
+      case EventType.guardianRemoved when b['guardian'] == me:
+        lines.add(
+          l.newsGuardianRemoved(
+            who,
+            s.member(b['memberId'] as String? ?? '')?.name ?? l.commonSomeone,
+          ),
+        );
       default:
         break;
     }

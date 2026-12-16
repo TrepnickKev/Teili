@@ -1149,7 +1149,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String managedRemoveText(String guardian, String name) {
-    return '$guardian stays in the group, and all bills stay as they are. Only $guardian can no longer change $name or hand $name over.';
+    return '$guardian stays in the group, and all bills stay as they are. $guardian just can\'t change $name or hand $name over any more.';
   }
 
   @override
@@ -1158,5 +1158,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String activityGuardianRemovedBy(String who, String guardian, String name) {
     return '$who no longer lets $guardian manage $name';
+  }
+
+  @override
+  String newsGuardianAdded(String who, String name) {
+    return '$who lets you manage $name too';
+  }
+
+  @override
+  String newsGuardianRemoved(String who, String name) {
+    return '$who no longer lets you manage $name';
   }
 }

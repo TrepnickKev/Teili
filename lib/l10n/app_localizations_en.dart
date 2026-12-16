@@ -1066,4 +1066,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String activityClaimed(String who) {
     return '$who now uses Teili on their own phone';
   }
+
+  @override
+  String activityCategoryAdded(String who, String name) {
+    return '$who added the category $name';
+  }
+
+  @override
+  String activityCategoryRenamed(String who, String from, String to) {
+    return '$who renamed the category $from to $to';
+  }
+
+  @override
+  String get changeNoCategory => 'no category';
+
+  @override
+  String changeCategory(String name) {
+    return 'category $name';
+  }
+
+  @override
+  String get expenseCategory => 'Category (optional)';
+
+  @override
+  String categoryAdd(String name) {
+    return 'Add category “$name”';
+  }
+
+  @override
+  String get categoryClear => 'Remove category';
+
+  @override
+  String get groupCategories => 'Categories';
+
+  @override
+  String get categoriesEmpty =>
+      'No categories yet. You can add one when you add or change a bill.';
+
+  @override
+  String get categoryRename => 'Rename category';
+
+  @override
+  String get categoryMergeTitle => 'Merge categories?';
+
+  @override
+  String categoryMergeText(String name) {
+    return 'There is already a category $name. The bills of both will then be in $name.';
+  }
+
+  @override
+  String get categoryMerge => 'Merge';
+
+  @override
+  String get billsSearch => 'Search bills';
+
+  @override
+  String get billsSearchHint => 'Description, person, category or amount';
+
+  @override
+  String get billsAllCategories => 'All categories';
+
+  @override
+  String get billsNoMatch => 'No bill matches your search.';
+
+  @override
+  String get billsSearchClose => 'Close search';
 }

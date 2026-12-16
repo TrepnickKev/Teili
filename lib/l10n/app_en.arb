@@ -1009,5 +1009,67 @@
         "type": "String"
       }
     }
-  }
+  },
+  "activityCategoryAdded": "{who} added the category {name}",
+  "@activityCategoryAdded": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityCategoryRenamed": "{who} renamed the category {from} to {to}",
+  "@activityCategoryRenamed": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "changeNoCategory": "no category",
+  "changeCategory": "category {name}",
+  "@changeCategory": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCategory": "Category (optional)",
+  "categoryAdd": "Add category “{name}”",
+  "@categoryAdd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryClear": "Remove category",
+  "groupCategories": "Categories",
+  "categoriesEmpty": "No categories yet. You can add one when you add or change a bill.",
+  "categoryRename": "Rename category",
+  "categoryMergeTitle": "Merge categories?",
+  "categoryMergeText": "There is already a category {name}. The bills of both will then be in {name}.",
+  "@categoryMergeText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryMerge": "Merge",
+  "billsSearch": "Search bills",
+  "billsSearchHint": "Description, person, category or amount",
+  "billsAllCategories": "All categories",
+  "billsNoMatch": "No bill matches your search.",
+  "billsSearchClose": "Close search"
 }

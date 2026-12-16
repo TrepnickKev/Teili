@@ -1708,6 +1708,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{who} now uses Teili on their own phone'**
   String activityClaimed(String who);
+
+  /// No description provided for @activityCategoryAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} added the category {name}'**
+  String activityCategoryAdded(String who, String name);
+
+  /// No description provided for @activityCategoryRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} renamed the category {from} to {to}'**
+  String activityCategoryRenamed(String who, String from, String to);
+
+  /// No description provided for @changeNoCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'no category'**
+  String get changeNoCategory;
+
+  /// No description provided for @changeCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'category {name}'**
+  String changeCategory(String name);
+
+  /// No description provided for @expenseCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category (optional)'**
+  String get expenseCategory;
+
+  /// No description provided for @categoryAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category “{name}”'**
+  String categoryAdd(String name);
+
+  /// No description provided for @categoryClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove category'**
+  String get categoryClear;
+
+  /// No description provided for @groupCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get groupCategories;
+
+  /// No description provided for @categoriesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories yet. You can add one when you add or change a bill.'**
+  String get categoriesEmpty;
+
+  /// No description provided for @categoryRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename category'**
+  String get categoryRename;
+
+  /// No description provided for @categoryMergeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge categories?'**
+  String get categoryMergeTitle;
+
+  /// No description provided for @categoryMergeText.
+  ///
+  /// In en, this message translates to:
+  /// **'There is already a category {name}. The bills of both will then be in {name}.'**
+  String categoryMergeText(String name);
+
+  /// No description provided for @categoryMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get categoryMerge;
+
+  /// No description provided for @billsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search bills'**
+  String get billsSearch;
+
+  /// No description provided for @billsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Description, person, category or amount'**
+  String get billsSearchHint;
+
+  /// No description provided for @billsAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get billsAllCategories;
+
+  /// No description provided for @billsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No bill matches your search.'**
+  String get billsNoMatch;
+
+  /// No description provided for @billsSearchClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get billsSearchClose;
 }
 
 class _AppLocalizationsDelegate

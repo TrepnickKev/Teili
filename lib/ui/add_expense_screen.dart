@@ -30,6 +30,12 @@ class AddExpenseScreen extends StatefulWidget {
 class _AddExpenseScreenState extends State<AddExpenseScreen> {
   late final _title = TextEditingController(text: widget.existing?.title);
   late final _amount = TextEditingController();
+  late final _category = TextEditingController(
+    text: widget.existing == null
+        ? null
+        : _state.categoryOf(widget.existing!)?.name,
+  );
+  final _categoryFocus = FocusNode();
   late String _payer;
 
   /// True while a save is under way, so a second tap does nothing.
@@ -83,6 +89,8 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   void dispose() {
     _title.dispose();
     _amount.dispose();
+    _category.dispose();
+    _categoryFocus.dispose();
     for (final c in _percent.values) {
       c.dispose();
     }
@@ -158,6 +166,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     List<String> participants,
     Map<String, int>? percentages,
   ) async {
+    final category = await widget.app.categoryFor(g, _category.text);
     if (e == null) {
       await widget.app.addExpense(
         g,
@@ -167,6 +176,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         participants: participants,
         percentages: percentages,
         date: _date,
+        categoryId: category,
       );
     } else {
       await widget.app.editExpense(g, e.id, {
@@ -176,6 +186,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         'participants': participants,
         'percentages': percentages,
         'date': _date.millisecondsSinceEpoch,
+        'category': category,
       });
     }
   }
@@ -213,6 +224,87 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     if (percentages == null || _enteredTotal != fullShare) return null;
     return percentageShares(amount, percentages);
   }
+
+  /// The optional category, typed with suggestions from the group's
+  /// categories. A name that is not one of them yet is offered as new.
+  Widget _categoryField(GroupState s, AppLocalizations l) =>
+      RawAutocomplete<_CategoryPick>(
+        textEditingController: _category,
+        focusNode: _categoryFocus,
+        displayStringForOption: (p) => p.name,
+        optionsBuilder: (value) {
+          final typed = categoryKey(value.text);
+          final known =
+              s.categories
+                  .where((c) => categoryKey(c.name).contains(typed))
+                  .toList()
+                ..sort((a, b) {
+                  final uses = s
+                      .categoryUses(b.id)
+                      .compareTo(s.categoryUses(a.id));
+                  return uses != 0
+                      ? uses
+                      : categoryKey(a.name).compareTo(categoryKey(b.name));
+                });
+          return [
+            for (final c in known)
+              _CategoryPick(c.name, uses: s.categoryUses(c.id)),
+            if (typed.isNotEmpty && s.categoryNamed(value.text) == null)
+              _CategoryPick(
+                value.text.trim().replaceAll(RegExp(r'\s+'), ' '),
+                isNew: true,
+              ),
+          ];
+        },
+        onSelected: (_) {
+          _categoryFocus.unfocus();
+          setState(() {});
+        },
+        fieldViewBuilder: (context, controller, focus, onSubmitted) =>
+            TextField(
+              controller: controller,
+              focusNode: focus,
+              maxLength: maxCategoryLength,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: l.expenseCategory,
+                counterText: '',
+                suffixIcon: controller.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: l.categoryClear,
+                        icon: const Icon(Icons.clear),
+                        onPressed: () => setState(controller.clear),
+                      ),
+              ),
+              onChanged: (_) => setState(() {}),
+              onSubmitted: (_) => onSubmitted(),
+            ),
+        optionsViewBuilder: (context, onSelected, options) => Align(
+          alignment: Alignment.topLeft,
+          child: Material(
+            elevation: 4,
+            borderRadius: BorderRadius.circular(8),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 240, maxWidth: 360),
+              child: ListView(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                children: [
+                  for (final p in options)
+                    ListTile(
+                      dense: true,
+                      leading: Icon(p.isNew ? Icons.add : Icons.label_outline),
+                      title: Text(p.isNew ? l.categoryAdd(p.name) : p.name),
+                      subtitle: p.isNew ? null : Text(l.billCount(p.uses)),
+                      onTap: () => onSelected(p),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -252,6 +344,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
             ),
             onChanged: (_) => setState(() {}),
           ),
+          _categoryField(s, l),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.event_outlined),
@@ -327,6 +420,14 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
       ),
     );
   }
+}
+
+/// A suggestion of the category field.
+class _CategoryPick {
+  const _CategoryPick(this.name, {this.uses = 0, this.isNew = false});
+  final String name;
+  final int uses;
+  final bool isNew;
 }
 
 /// Who added and changed bill [id], and when, newest first.

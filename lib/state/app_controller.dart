@@ -434,6 +434,7 @@ class AppController extends ChangeNotifier {
     required DateTime date,
     Map<String, int>? percentages,
     bool settlement = false,
+    String? categoryId,
   }) async {
     final id = toHex(SecretKeyData.random(length: 12).bytes);
     await g.append(me, EventType.expenseAdded, {
@@ -445,6 +446,7 @@ class AppController extends ChangeNotifier {
       'percentages': ?percentages,
       'date': date.millisecondsSinceEpoch,
       if (settlement) 'settlement': true,
+      'category': ?categoryId,
     });
     await _commit(g);
     _pushChanges(g);
@@ -458,6 +460,38 @@ class AppController extends ChangeNotifier {
     await g.append(me, EventType.expenseEdited, {
       'expenseId': expenseId,
       ...changes,
+    });
+    await _commit(g);
+    _pushChanges(g);
+  }
+
+  /// The id of the category called [name], added to the group first when
+  /// there is none by that name yet. Null for an empty name.
+  Future<String?> categoryFor(GroupReplica g, String name) async {
+    final existing = g.state.categoryNamed(name);
+    if (existing != null) return existing.id;
+    final clean = name.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (clean.isEmpty) return null;
+    final id = toHex(SecretKeyData.random(length: 12).bytes);
+    await g.append(me, EventType.categoryCreated, {
+      'categoryId': id,
+      'name': clean.length > maxCategoryLength
+          ? clean.substring(0, maxCategoryLength).trim()
+          : clean,
+    });
+    return id;
+  }
+
+  /// Renames category [categoryId] on every bill. A name another category
+  /// already has merges the two.
+  Future<void> renameCategory(
+    GroupReplica g,
+    String categoryId,
+    String name,
+  ) async {
+    await g.append(me, EventType.categoryRenamed, {
+      'categoryId': categoryId,
+      'name': name.trim(),
     });
     await _commit(g);
     _pushChanges(g);

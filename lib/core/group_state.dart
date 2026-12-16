@@ -76,8 +76,13 @@ class Expense {
     this.addedLamport = 0,
     this.percentages,
     this.settlement = false,
+    this.categoryId,
   });
   final String id;
+
+  /// The category the bill is filed under, if any, see
+  /// [GroupState.categoryOf]. Payments have none.
+  String? categoryId;
 
   /// A payment from [payer] to the one participant, made to settle up.
   final bool settlement;
@@ -108,6 +113,25 @@ class Expense {
   );
 }
 
+/// A bill category of a group. Categories whose names only differ in case
+/// or spaces count as one, see [GroupState.categories].
+class Category {
+  Category({required this.id, required this.name, required this.lamport});
+  final String id;
+  String name;
+
+  /// Lamport time of its creation. The oldest of several same-named
+  /// categories stands for all of them.
+  final int lamport;
+}
+
+/// Longest category name.
+const maxCategoryLength = 40;
+
+/// How a category name is compared: case and extra spaces do not matter.
+String categoryKey(String name) =>
+    name.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+
 /// What a payment did to the payer's debt, see [GroupState.paymentKind].
 enum PaymentKind {
   /// The payer owes the recipient nothing more, or nobody anything.
@@ -136,6 +160,8 @@ class Activity {
     this.lightningAddress,
     this.subject,
     this.guardian,
+    this.categoryName,
+    this.categoryBefore,
   });
 
   final String eventId;
@@ -167,6 +193,12 @@ class Activity {
   /// For guardian changes: the guardian added or stepping down.
   final String? guardian;
 
+  /// For category changes: the category's name afterwards.
+  final String? categoryName;
+
+  /// For category renames: the name before.
+  final String? categoryBefore;
+
   String? get expenseId => after?.id ?? before?.id;
 }
 
@@ -189,6 +221,9 @@ class GroupState {
   bool relaysKnown = false;
   final Map<String, Member> members = {};
   final Map<String, Expense> _expenses = {};
+
+  /// Every category ever created, also those that share a name.
+  final Map<String, Category> _categories = {};
 
   /// Every version of every bill, also older ones kept in [history], so a
   /// takeover can move all of them to the new member.
@@ -242,6 +277,53 @@ class GroupState {
       history.where((a) => a.expenseId == expenseId).toList();
 
   Expense? expense(String id) => _expenses[id];
+
+  /// The category standing for [id]: the oldest one with the same name, so
+  /// two phones that both added "Food" show one category.
+  Category? category(String? id) {
+    final c = _categories[id];
+    if (c == null) return null;
+    final key = categoryKey(c.name);
+    Category best = c;
+    for (final o in _categories.values) {
+      if (categoryKey(o.name) != key) continue;
+      if (o.lamport < best.lamport ||
+          (o.lamport == best.lamport && o.id.compareTo(best.id) < 0)) {
+        best = o;
+      }
+    }
+    return best;
+  }
+
+  /// The category of bill [e], if it has one.
+  Category? categoryOf(Expense e) => category(e.categoryId);
+
+  /// The group's categories, one per name, sorted by name.
+  List<Category> get categories {
+    final seen = <String, Category>{};
+    for (final c in _categories.values) {
+      final best = category(c.id)!;
+      seen[best.id] = best;
+    }
+    return seen.values.toList()
+      ..sort((a, b) => categoryKey(a.name).compareTo(categoryKey(b.name)));
+  }
+
+  /// The category called [name], ignoring case and extra spaces.
+  Category? categoryNamed(String name) {
+    final key = categoryKey(name);
+    if (key.isEmpty) return null;
+    for (final c in _categories.values) {
+      if (categoryKey(c.name) == key) return category(c.id);
+    }
+    return null;
+  }
+
+  /// How many bills are filed under category [id].
+  int categoryUses(String id) {
+    final target = category(id)?.id;
+    return expenses.where((e) => categoryOf(e)?.id == target).length;
+  }
 
   /// Bills only, without payments between members.
   List<Expense> get bills => expenses.where((e) => !e.settlement).toList();
@@ -343,9 +425,18 @@ class GroupState {
     return s;
   }
 
-  // Set by _apply for the bill events, read by _record.
+  // Set by _apply for the bill and category events, read by _record.
   Expense? _before;
   Expense? _after;
+  String? _categoryName0;
+  String? _categoryBefore;
+
+  static String? _categoryName(Object? raw) {
+    if (raw is! String) return null;
+    final name = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (name.isEmpty || name.length > maxCategoryLength) return null;
+    return name;
+  }
 
   void _record(GroupEvent e) {
     history.add(
@@ -373,10 +464,14 @@ class GroupState {
         guardian: e.body['guardian'] is String
             ? e.body['guardian'] as String
             : null,
+        categoryName: _categoryName0,
+        categoryBefore: _categoryBefore,
       ),
     );
     _before = null;
     _after = null;
+    _categoryName0 = null;
+    _categoryBefore = null;
   }
 
   static const _managedEvents = {
@@ -518,6 +613,29 @@ class GroupState {
           ..clear()
           ..[hash] = e.author;
         return true;
+      case EventType.categoryCreated:
+        final id = b['categoryId'];
+        final name = _categoryName(b['name']);
+        if (id is! String || id.isEmpty || id.length > 64 || name == null) {
+          return false;
+        }
+        if (_categories.containsKey(id)) return false;
+        _categories[id] = Category(id: id, name: name, lamport: e.lamport);
+        _categoryName0 = name;
+        return true;
+      case EventType.categoryRenamed:
+        final c = _categories[b['categoryId']];
+        final name = _categoryName(b['name']);
+        if (c == null || name == null) return false;
+        _categoryBefore = category(c.id)!.name;
+        // Every category sharing the old name is renamed, so same-named
+        // ones stay one. Renaming to another category's name merges them.
+        final key = categoryKey(c.name);
+        for (final o in _categories.values) {
+          if (categoryKey(o.name) == key) o.name = name;
+        }
+        _categoryName0 = name;
+        return true;
       case EventType.expenseAdded:
         final id = b['expenseId'] as String?;
         if (id == null || _expenses.containsKey(id)) return false;
@@ -537,6 +655,7 @@ class GroupState {
             'payer': exp.payer,
             'participants': exp.participants,
             'date': exp.date,
+            'category': exp.categoryId,
             // Keep the percentages unless the participants change; new
             // participants without new percentages are split equally.
             if (!b.containsKey('participants')) 'percentages': exp.percentages,
@@ -645,6 +764,9 @@ class GroupState {
         return null;
       }
     }
+    final settlement =
+        b['settlement'] == true && people.length == 1 && percentages == null;
+    final category = b['category'];
     final exp = Expense(
       id: id,
       title: b['title'] as String? ?? '',
@@ -655,8 +777,10 @@ class GroupState {
       createdBy: createdBy,
       addedLamport: addedLamport,
       percentages: percentages,
-      settlement:
-          b['settlement'] == true && people.length == 1 && percentages == null,
+      settlement: settlement,
+      categoryId: !settlement && category is String && category.isNotEmpty
+          ? category
+          : null,
     );
     _versions.add(exp);
     return exp;

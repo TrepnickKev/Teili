@@ -42,6 +42,14 @@ enum EventType {
   /// The person now has the app and takes over their place with their own
   /// key. Body: memberId, token, name, lightningAddress.
   memberClaimed,
+
+  /// A member adds a bill category to the group. Body: categoryId, name.
+  /// Bills point at it with their "category" field.
+  categoryCreated,
+
+  /// A member renames a category, which renames it on every bill. Body:
+  /// categoryId, name.
+  categoryRenamed,
 }
 
 /// One signed entry in a group's log.

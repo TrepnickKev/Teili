@@ -10,6 +10,8 @@ import '../sync/nostr_sync.dart';
 import 'activity_text.dart' show billSplitText, expenseTitle;
 import 'add_expense_screen.dart';
 import 'avatar.dart';
+import 'bill_search.dart';
+import 'categories_screen.dart';
 import 'earlier_bills_dialog.dart';
 import 'format.dart';
 import 'paste_code_dialog.dart';
@@ -77,6 +79,12 @@ class GroupScreen extends StatelessWidget {
                     ),
                   ),
                   'remote' => _remoteSync(context),
+                  'categories' => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          CategoriesScreen(app: app, groupId: groupId),
+                    ),
+                  ),
                   'delete' => _delete(context),
                   _ => null,
                 },
@@ -87,6 +95,11 @@ class GroupScreen extends StatelessWidget {
                     PopupMenuItem(
                       value: 'payment',
                       child: Text(l.paymentTitle),
+                    ),
+                  if (joined)
+                    PopupMenuItem(
+                      value: 'categories',
+                      child: Text(l.groupCategories),
                     ),
                   if (joined)
                     PopupMenuItem(
@@ -353,19 +366,103 @@ class GroupScreen extends StatelessWidget {
   }
 }
 
-class _Bills extends StatelessWidget {
+class _Bills extends StatefulWidget {
   const _Bills({required this.app, required this.groupId, required this.state});
   final AppController app;
   final String groupId;
   final GroupState state;
 
   @override
+  State<_Bills> createState() => _BillsState();
+}
+
+class _BillsState extends State<_Bills> {
+  AppController get app => widget.app;
+  String get groupId => widget.groupId;
+  GroupState get state => widget.state;
+
+  /// Whether the search bar is open, and what it filters by.
+  bool _searching = false;
+  final _query = TextEditingController();
+  String? _categoryFilter;
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  Widget _searchBar(AppLocalizations l) {
+    final categories = state.categories;
+    if (_categoryFilter != null && state.category(_categoryFilter) == null) {
+      _categoryFilter = null;
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+      child: Column(
+        children: [
+          TextField(
+            controller: _query,
+            autofocus: true,
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.search),
+              hintText: l.billsSearchHint,
+              suffixIcon: IconButton(
+                tooltip: l.billsSearchClose,
+                icon: const Icon(Icons.close),
+                onPressed: () => setState(() {
+                  _searching = false;
+                  _query.clear();
+                  _categoryFilter = null;
+                }),
+              ),
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+          if (categories.isNotEmpty)
+            SizedBox(
+              height: 48,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (final c in [null, ...categories])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(c?.name ?? l.billsAllCategories),
+                        selected: _categoryFilter == c?.id,
+                        onSelected: (_) =>
+                            setState(() => _categoryFilter = c?.id),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final bills = state.expenses;
-    if (bills.isEmpty) {
+    final all = state.expenses;
+    if (all.isEmpty) {
       return Center(child: Text(l.billsEmpty));
     }
+    final bills = _searching
+        ? all
+              .where(
+                (e) => billMatches(
+                  e,
+                  state,
+                  l,
+                  _query.text,
+                  categoryId: _categoryFilter,
+                ),
+              )
+              .toList()
+        : all;
     // Bills are sorted newest first, so each day's bills are adjacent.
     final byDay = <DateTime, List<Expense>>{};
     for (final e in bills) {
@@ -380,17 +477,36 @@ class _Bills extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 88),
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: Text(
-            [
-              l.billCount(state.bills.length),
-              if (payments > 0) l.paymentCount(payments),
-              if (range != null) formatDateRange(range.$1, range.$2, l),
-            ].join(' · '),
-            style: Theme.of(context).textTheme.bodySmall,
+        if (_searching)
+          _searchBar(l)
+        else
+          Padding(
+            padding: const EdgeInsets.only(left: 16, right: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    [
+                      l.billCount(state.bills.length),
+                      if (payments > 0) l.paymentCount(payments),
+                      if (range != null) formatDateRange(range.$1, range.$2, l),
+                    ].join(' · '),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                IconButton(
+                  tooltip: l.billsSearch,
+                  icon: const Icon(Icons.search),
+                  onPressed: () => setState(() => _searching = true),
+                ),
+              ],
+            ),
           ),
-        ),
+        if (bills.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(32),
+            child: Text(l.billsNoMatch, textAlign: TextAlign.center),
+          ),
         for (var i = 0; i < days.length; i++) ...[
           _DayHeader(days[i].key, first: i == 0),
           for (final e in days[i].value)
@@ -446,10 +562,11 @@ class _Bills extends StatelessWidget {
                       ),
                     )
                   : pair
-            : l.billLine(
+            : [
                 l.billPaidBy(state.members[e.payer]?.name ?? '?'),
                 billSplitText(e, state, l),
-              ),
+                ?state.categoryOf(e)?.name,
+              ].join(' · '),
       ),
       trailing: Text(formatMoney(e.amount, state.currency, l)),
       onTap: () => Navigator.of(context).push(

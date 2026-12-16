@@ -1082,4 +1082,69 @@ class AppLocalizationsDe extends AppLocalizations {
   String activityClaimed(String who) {
     return '$who nutzt Teili jetzt auf dem eigenen Handy';
   }
+
+  @override
+  String activityCategoryAdded(String who, String name) {
+    return '$who hat die Kategorie $name angelegt';
+  }
+
+  @override
+  String activityCategoryRenamed(String who, String from, String to) {
+    return '$who hat die Kategorie $from in $to umbenannt';
+  }
+
+  @override
+  String get changeNoCategory => 'keine Kategorie';
+
+  @override
+  String changeCategory(String name) {
+    return 'Kategorie $name';
+  }
+
+  @override
+  String get expenseCategory => 'Kategorie (optional)';
+
+  @override
+  String categoryAdd(String name) {
+    return 'Kategorie „$name“ hinzufügen';
+  }
+
+  @override
+  String get categoryClear => 'Kategorie entfernen';
+
+  @override
+  String get groupCategories => 'Kategorien';
+
+  @override
+  String get categoriesEmpty =>
+      'Noch keine Kategorien. Du kannst eine anlegen, wenn du eine Rechnung hinzufügst oder änderst.';
+
+  @override
+  String get categoryRename => 'Kategorie umbenennen';
+
+  @override
+  String get categoryMergeTitle => 'Kategorien zusammenführen?';
+
+  @override
+  String categoryMergeText(String name) {
+    return 'Es gibt schon die Kategorie $name. Die Rechnungen beider Kategorien stehen dann unter $name.';
+  }
+
+  @override
+  String get categoryMerge => 'Zusammenführen';
+
+  @override
+  String get billsSearch => 'Rechnungen durchsuchen';
+
+  @override
+  String get billsSearchHint => 'Beschreibung, Person, Kategorie oder Betrag';
+
+  @override
+  String get billsAllCategories => 'Alle Kategorien';
+
+  @override
+  String get billsNoMatch => 'Keine Rechnung passt zu deiner Suche.';
+
+  @override
+  String get billsSearchClose => 'Suche schließen';
 }

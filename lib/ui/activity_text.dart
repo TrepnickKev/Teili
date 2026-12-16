@@ -86,6 +86,14 @@ String describeActivity(Activity a, GroupState s, AppLocalizations l) {
       return l.activityHandover(who, subject);
     case EventType.memberClaimed:
       return l.activityClaimed(who);
+    case EventType.categoryCreated:
+      return l.activityCategoryAdded(who, a.categoryName ?? '');
+    case EventType.categoryRenamed:
+      return l.activityCategoryRenamed(
+        who,
+        a.categoryBefore ?? '',
+        a.categoryName ?? '',
+      );
     case EventType.expenseEdited:
       final changes = billChanges(a.before!, a.after!, s, l);
       final title = expenseTitle(a.after!, s, l);
@@ -112,6 +120,13 @@ List<String> billChanges(
         formatMoney(before.amount, '', l).trim(),
         formatMoney(after.amount, s.currency, l),
       ),
+    );
+  }
+  final catBefore = s.categoryOf(before)?.id;
+  final catAfter = s.categoryOf(after);
+  if (catBefore != catAfter?.id) {
+    out.add(
+      catAfter == null ? l.changeNoCategory : l.changeCategory(catAfter.name),
     );
   }
   if (before.payer != after.payer) {

@@ -8,8 +8,9 @@ WAS TEILI KANN
 * Rechnungen eintragen und gleichmäßig oder nach Prozent aufteilen, in jeder Währung.
 * Alle Rechnungen auf einer Zeitleiste sehen, nach Tagen sortiert.
 * Salden sehen und den kürzesten Weg, um quitt zu werden.
-* Eine Zahlung mit einem Tipp auf Bezahlen eintragen, auch Teilzahlungen. Zahlungen stehen als „Quitt“ in der Rechnungsliste, und eine Gruppe, in der alle quitt sind, bekommt ein Quitt-Abzeichen.
+* Eine Zahlung mit einem Tipp auf Bezahlen eintragen, auch Teilzahlungen. Eine Zahlung, die deine Schulden begleicht, steht als „Quitt“ in der Rechnungsliste, eine kleinere als Teilzahlung mit dem, was noch offen ist, und eine Gruppe, in der alle quitt sind, bekommt ein Quitt-Abzeichen.
 * Rechnungen bearbeiten und löschen. Jede Änderung bleibt im Verlauf der Rechnung sichtbar.
+* Rechnungen in Kategorien sortieren, die die ganze Gruppe teilt, und jede Rechnung nach Beschreibung, Person, Kategorie oder Betrag finden.
 * Personen ohne App hinzufügen, etwa Kinder oder Großeltern, und ihre Rechnungen für sie eintragen. Sobald sie Teili haben, übernehmen sie ihren Platz mit einem Code.
 * Auf Wunsch Benachrichtigungen über neue Rechnungen und Mitglieder, während Teili geschlossen ist.
 

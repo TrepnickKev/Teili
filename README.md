@@ -55,6 +55,11 @@ Requires **Android 7.0** (API 24) or newer.
   code is an invite with a one-time token, whose hash is in the log. The
   person scans it, joins with their own key, and every bill of the managed
   member moves to them.
+- **Categories** are per group (`categoryCreated`, `categoryRenamed`), and
+  bills point at one by id, so a rename reaches every bill. Categories whose
+  names differ only in case or spaces count as one, the oldest standing for
+  all, so two phones adding "Food" at once end up with one. Renaming to an
+  existing name merges the two.
 - **Sync** exchanges version vectors and missing events, encrypted with the
   group key (`lib/sync/sync_session.dart`), over any `FrameChannel`.
   It runs over TCP on the local network (`lib/sync/lan_sync.dart`).

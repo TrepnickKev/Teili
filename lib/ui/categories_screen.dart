@@ -30,13 +30,14 @@ class CategoriesScreen extends StatelessWidget {
             );
           }
           final joined = s.isActiveMember(app.me.publicKeyHex);
+          final usage = s.categoryUsage;
           return ListView(
             children: [
               for (final c in categories)
                 ListTile(
                   leading: const Icon(Icons.label_outline),
                   title: Text(c.name),
-                  subtitle: Text(l.billCount(s.categoryUses(c.id))),
+                  subtitle: Text(l.billCount(usage[c.id] ?? 0)),
                   trailing: joined ? const Icon(Icons.edit_outlined) : null,
                   onTap: joined ? () => rename(context, c) : null,
                 ),

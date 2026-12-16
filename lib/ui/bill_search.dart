@@ -31,5 +31,24 @@ bool billMatches(
     amount.replaceAll(',', '.'),
     amount.replaceAll('.', ','),
   ].join('\n').toLowerCase();
-  return words.every(text.contains);
+  final plainAmount = amount.replaceAll(',', '.');
+  return words.every((w) {
+    if (text.contains(w)) return true;
+    final number = _plainNumber(w);
+    return number != null && plainAmount.contains(number);
+  });
+}
+
+/// A typed amount without thousands separators and with a point, so
+/// "1.234,56" and "1,234.56" both become "1234.56" and "24,6" becomes
+/// "24.6". Null when [word] is not a number.
+String? _plainNumber(String word) {
+  if (!RegExp(r'^\d[\d.,]*$').hasMatch(word)) return null;
+  final last = word.lastIndexOf(RegExp('[.,]'));
+  final decimals = last < 0 ? '' : word.substring(last + 1);
+  if (last < 0 || decimals.length > 2) {
+    return word.replaceAll(RegExp('[.,]'), '');
+  }
+  final whole = word.substring(0, last).replaceAll(RegExp('[.,]'), '');
+  return '$whole.$decimals';
 }

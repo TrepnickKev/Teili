@@ -136,6 +136,18 @@ void main() {
     );
   });
 
+  test('only categories with bills are in use', () async {
+    await category(a, alice, 'food', 'Food');
+    await category(a, alice, 'fun', 'Fun');
+    await bill(a, alice, 'pizza', 'Pizza', 3000, cat: 'food');
+    await bill(a, alice, 'kino', 'Cinema', 2000, cat: 'fun');
+    await a.append(alice, EventType.expenseDeleted, {'expenseId': 'kino'});
+    final s = a.state;
+    expect(s.categoriesInUse.map((c) => c.name), ['Food']);
+    expect(s.categories.map((c) => c.name), ['Food', 'Fun']);
+    expect(s.categoryUsage, {'food': 1});
+  });
+
   test('an edit can change or clear the category', () async {
     await category(a, alice, 'food', 'Food');
     await category(a, alice, 'fun', 'Fun');
@@ -180,6 +192,15 @@ void main() {
       expect(find('30,5'), ['pizza']);
       expect(find('cinema bob'), ['kino']);
       expect(find('nothing'), isEmpty);
+    });
+
+    test('amounts match with thousands separators in both styles', () async {
+      await bill(a, alice, 'tv', 'TV', 123456, cat: 'fun');
+      expect(find('1.234,56'), ['tv']);
+      expect(find('1,234.56'), ['tv']);
+      expect(find('1234'), ['tv']);
+      expect(find('1.234'), ['tv']);
+      expect(find('24,6'), isEmpty);
     });
 
     test('a payment is found by its names', () {

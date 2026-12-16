@@ -36,6 +36,10 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         : _state.categoryOf(widget.existing!)?.name,
   );
   final _categoryFocus = FocusNode();
+
+  /// Whether the category field was changed. Until then an edit keeps the
+  /// bill's category, also when someone renames it meanwhile.
+  bool _categoryTouched = false;
   late String _payer;
 
   /// True while a save is under way, so a second tap does nothing.
@@ -166,7 +170,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     List<String> participants,
     Map<String, int>? percentages,
   ) async {
-    final category = await widget.app.categoryFor(g, _category.text);
+    final category = e != null && !_categoryTouched
+        ? e.categoryId
+        : await widget.app.categoryFor(g, _category.text);
     if (e == null) {
       await widget.app.addExpense(
         g,
@@ -234,22 +240,25 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         displayStringForOption: (p) => p.name,
         optionsBuilder: (value) {
           final typed = categoryKey(value.text);
+          final usage = s.categoryUsage;
           final known =
-              s.categories
+              s.categoriesInUse
                   .where((c) => categoryKey(c.name).contains(typed))
                   .toList()
                 ..sort((a, b) {
-                  final uses = s
-                      .categoryUses(b.id)
-                      .compareTo(s.categoryUses(a.id));
+                  final uses = usage[b.id]!.compareTo(usage[a.id]!);
                   return uses != 0
                       ? uses
                       : categoryKey(a.name).compareTo(categoryKey(b.name));
                 });
+          // A category without bills is not suggested, only found by its
+          // full name.
+          final exact = s.categoryNamed(value.text);
           return [
-            for (final c in known)
-              _CategoryPick(c.name, uses: s.categoryUses(c.id)),
-            if (typed.isNotEmpty && s.categoryNamed(value.text) == null)
+            for (final c in known) _CategoryPick(c.name, uses: usage[c.id]!),
+            if (exact != null && !usage.containsKey(exact.id))
+              _CategoryPick(exact.name),
+            if (typed.isNotEmpty && exact == null)
               _CategoryPick(
                 value.text.trim().replaceAll(RegExp(r'\s+'), ' '),
                 isNew: true,
@@ -258,7 +267,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         },
         onSelected: (_) {
           _categoryFocus.unfocus();
-          setState(() {});
+          setState(() => _categoryTouched = true);
         },
         fieldViewBuilder: (context, controller, focus, onSubmitted) =>
             TextField(
@@ -274,10 +283,13 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                     : IconButton(
                         tooltip: l.categoryClear,
                         icon: const Icon(Icons.clear),
-                        onPressed: () => setState(controller.clear),
+                        onPressed: () => setState(() {
+                          controller.clear();
+                          _categoryTouched = true;
+                        }),
                       ),
               ),
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => setState(() => _categoryTouched = true),
               onSubmitted: (_) => onSubmitted(),
             ),
         optionsViewBuilder: (context, onSelected, options) => Align(

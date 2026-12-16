@@ -393,7 +393,7 @@ class _BillsState extends State<_Bills> {
   }
 
   Widget _searchBar(AppLocalizations l) {
-    final categories = state.categories;
+    final categories = state.categoriesInUse;
     if (_categoryFilter != null && state.category(_categoryFilter) == null) {
       _categoryFilter = null;
     }

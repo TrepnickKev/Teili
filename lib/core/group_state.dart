@@ -320,9 +320,24 @@ class GroupState {
   }
 
   /// How many bills are filed under category [id].
-  int categoryUses(String id) {
-    final target = category(id)?.id;
-    return expenses.where((e) => categoryOf(e)?.id == target).length;
+  int categoryUses(String id) => categoryUsage[category(id)?.id] ?? 0;
+
+  /// Bills per category, keyed by the id of the category standing for it.
+  /// Counted in one pass, for lists that need the number of every category.
+  Map<String, int> get categoryUsage {
+    final out = <String, int>{};
+    for (final e in expenses) {
+      final id = categoryOf(e)?.id;
+      if (id != null) out[id] = (out[id] ?? 0) + 1;
+    }
+    return out;
+  }
+
+  /// The categories that have at least one bill, sorted by name. Unused
+  /// ones only show in the list of all categories.
+  List<Category> get categoriesInUse {
+    final usage = categoryUsage;
+    return categories.where((c) => usage.containsKey(c.id)).toList();
   }
 
   /// Bills only, without payments between members.

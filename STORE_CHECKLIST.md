@@ -193,6 +193,44 @@ CurrentVersionCode: 43
   When Flutter is updated, change `FLUTTER_VERSION` in the workflow and the
   `flutter@` srclib in the recipe together, or the APKs differ.
 
+## Android App Links
+
+Invite links (`https://trepnickkev.github.io/Teili/join/#…`) open Teili
+directly once Android has verified that the domain belongs to the app. Until
+then they open the join page in the browser, which hands them on to Teili.
+Android looks for the proof at the root of the domain, which only the user
+site repository TrepnickKev/trepnickkev.github.io can serve. Its files are
+ready in `tool/user-site`.
+
+- [ ] **Add the Play signing key.** In Play Console, open Test and release,
+  then App integrity, then App signing. Copy the SHA-256 of the "App signing
+  key certificate" and put it in `tool/user-site/.well-known/assetlinks.json`
+  in place of `PLAY_APP_SIGNING_KEY_SHA256_FROM_PLAY_CONSOLE`, uppercase with
+  colons. Never publish the file with the placeholder still in it. The other
+  entry is the release key that signs the GitHub APKs. Check it with
+  `apksigner verify --print-certs` on a GitHub release APK.
+- [ ] **Create the public repository** TrepnickKev/trepnickkev.github.io on
+  GitHub and push the contents of `tool/user-site` to its `main` branch,
+  including the `.well-known` folder. In its settings, under Pages, deploy
+  from the branch `main` and the folder `/`.
+- [ ] **Check the file.** <https://trepnickkev.github.io/.well-known/assetlinks.json>
+  must show the JSON, and <https://trepnickkev.github.io/Teili/> must still
+  show Teili's pages. Then test the domain with Google's Statement List Tester
+  at <https://developers.google.com/digital-asset-links/tools/generator>, for
+  the host `trepnickkev.github.io` and the package `com.teili.split`.
+- [ ] **Check a phone.** Android verifies when the app is installed or
+  updated, so install a new build first. Then run
+  `adb shell pm get-app-links com.teili.split`. The domain should show as
+  `verified`. To ask again without reinstalling, run
+  `adb shell pm verify-app-links --re-verify com.teili.split`.
+- [ ] **F-Droid.** The recipe above plans a reproducible build, so F-Droid
+  ships the APK with the same signature as GitHub and nothing needs adding.
+  Should F-Droid ever sign Teili with its own key, add that key's SHA-256 as a
+  third entry, or links on F-Droid installs fall back to the join page.
+
+A debug build is signed with the debug key and is never verified. Its links
+always take the way through the join page.
+
 ## Per-release smoke check (release build, R8)
 
 - [ ] Create a group, scan an invite QR on a second phone (zxing + CameraX under R8)

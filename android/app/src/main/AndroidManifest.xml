@@ -48,9 +48,11 @@
             </intent-filter>
             <!-- Invite and hand-over links. teili:// comes from QR codes and
                  the join page, the https link from messengers. The https one
-                 is not verified (no autoVerify), so Android asks whether to
-                 open it in Teili or the browser, and the page then hands it
-                 on via teili:// anyway. -->
+                 opens Teili directly once Android has verified it against
+                 https://trepnickkev.github.io/.well-known/assetlinks.json
+                 (see tool/user-site). Until then, and where verification
+                 fails, it opens the join page in the browser, which hands it
+                 on via teili://. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -58,7 +60,7 @@
                 <data android:scheme="teili" android:host="invite"/>
                 <data android:scheme="teili" android:host="handover"/>
             </intent-filter>
-            <intent-filter>
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>

@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.teili.split",
+      "sha256_cert_fingerprints": [
+        "B1:C2:6D:DC:8C:51:6D:E6:5D:5C:D1:6B:39:97:0D:48:2D:23:0B:2A:1D:C3:C7:00:B0:CB:5C:34:A1:50:1E:19",
+        "PLAY_APP_SIGNING_KEY_SHA256_FROM_PLAY_CONSOLE"
+      ]
+    }
+  }
+]

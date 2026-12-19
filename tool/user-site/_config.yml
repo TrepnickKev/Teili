@@ -1,0 +1,4 @@
+# GitHub Pages config for https://trepnickkev.github.io, the user site.
+# Jekyll leaves out folders starting with a dot unless they are included,
+# and Android looks for /.well-known/assetlinks.json.
+include: [".well-known"]

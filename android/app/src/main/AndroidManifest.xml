@@ -46,6 +46,24 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Invite and hand-over links. teili:// comes from QR codes and
+                 the join page, the https link from messengers. The https one
+                 is not verified (no autoVerify), so Android asks whether to
+                 open it in Teili or the browser, and the page then hands it
+                 on via teili:// anyway. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="teili" android:host="invite"/>
+                <data android:scheme="teili" android:host="handover"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="trepnickkev.github.io" android:pathPrefix="/Teili/join"/>
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

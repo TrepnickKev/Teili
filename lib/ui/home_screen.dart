@@ -10,6 +10,8 @@ import 'format.dart';
 import 'settings_screen.dart';
 import 'group_screen.dart';
 import 'identity_screen.dart';
+import 'incoming_links.dart';
+import 'join_progress.dart';
 import 'paste_code_dialog.dart';
 import 'qr_scan_screen.dart';
 
@@ -18,98 +20,103 @@ class HomeScreen extends StatelessWidget {
   final AppController app;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: app,
-    builder: (context, _) {
-      final l = AppLocalizations.of(context)!;
-      final groups = app.groups;
-      return Scaffold(
-        appBar: AppBar(
-          title: const Text('Teili'),
-          actions: [
-            IconButton(
-              tooltip: l.homeJoinGroup,
-              icon: const Icon(Icons.qr_code_scanner),
-              onPressed: () => _join(context),
-            ),
-            IconButton(
-              tooltip: l.homeSettings,
-              icon: const Icon(Icons.settings_outlined),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => SettingsScreen(app: app),
-                ),
+  Widget build(BuildContext context) => IncomingLinks(
+    onLink: (link) => joinWithLink(context, link),
+    child: ListenableBuilder(
+      listenable: app,
+      builder: (context, _) {
+        final l = AppLocalizations.of(context)!;
+        final groups = app.groups;
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Teili'),
+            actions: [
+              IconButton(
+                tooltip: l.homeJoinGroup,
+                icon: const Icon(Icons.qr_code_scanner),
+                onPressed: () => _join(context),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 4),
-              child: IconButton(
-                tooltip: l.identityTitle,
+              IconButton(
+                tooltip: l.homeSettings,
+                icon: const Icon(Icons.settings_outlined),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => IdentityScreen(app: app),
+                    builder: (_) => SettingsScreen(app: app),
                   ),
                 ),
-                icon: MemberAvatar(app.me.publicKeyHex, size: 36),
               ),
-            ),
-          ],
-        ),
-        body: groups.isEmpty
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Text(l.homeEmpty, textAlign: TextAlign.center),
-                ),
-              )
-            : ListView(
-                children: [
-                  for (final g in groups)
-                    Builder(
-                      builder: (context) {
-                        final s = g.state;
-                        final joined = s.isActiveMember(app.me.publicKeyHex);
-                        final range = s.billDateRange;
-                        return ListTile(
-                          leading: const Icon(Icons.group),
-                          trailing: joined && s.settledUp
-                              ? Chip(
-                                  avatar: const Icon(Icons.check, size: 16),
-                                  label: Text(l.homeSettledUp),
-                                  visualDensity: VisualDensity.compact,
-                                )
-                              : null,
-                          title: Text(s.name.isEmpty ? l.groupJoining : s.name),
-                          isThreeLine: joined && range != null,
-                          subtitle: Text(
-                            !joined
-                                ? l.homeWaitingForSync
-                                : '${l.memberCount(s.activeMembers.length)} · '
-                                      '${l.billCount(s.bills.length)}'
-                                      '${range == null ? '' : '\n${formatDateRange(range.$1, range.$2, l)}'}',
-                          ),
-                          onTap: () {
-                            // Fetch the latest changes while the group opens.
-                            app.syncGroupInBackground(g).ignore();
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    GroupScreen(app: app, groupId: g.groupId),
-                              ),
-                            );
-                          },
-                        );
-                      },
+              Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: IconButton(
+                  tooltip: l.identityTitle,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => IdentityScreen(app: app),
                     ),
-                ],
+                  ),
+                  icon: MemberAvatar(app.me.publicKeyHex, size: 36),
+                ),
               ),
-        floatingActionButton: FloatingActionButton.extended(
-          icon: const Icon(Icons.add),
-          label: Text(l.homeNewGroup),
-          onPressed: () => _create(context),
-        ),
-      );
-    },
+            ],
+          ),
+          body: groups.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Text(l.homeEmpty, textAlign: TextAlign.center),
+                  ),
+                )
+              : ListView(
+                  children: [
+                    for (final g in groups)
+                      Builder(
+                        builder: (context) {
+                          final s = g.state;
+                          final joined = s.isActiveMember(app.me.publicKeyHex);
+                          final range = s.billDateRange;
+                          return ListTile(
+                            leading: const Icon(Icons.group),
+                            trailing: joined && s.settledUp
+                                ? Chip(
+                                    avatar: const Icon(Icons.check, size: 16),
+                                    label: Text(l.homeSettledUp),
+                                    visualDensity: VisualDensity.compact,
+                                  )
+                                : null,
+                            title: Text(
+                              s.name.isEmpty ? l.groupJoining : s.name,
+                            ),
+                            isThreeLine: joined && range != null,
+                            subtitle: Text(
+                              !joined
+                                  ? l.homeWaitingForSync
+                                  : '${l.memberCount(s.activeMembers.length)} · '
+                                        '${l.billCount(s.bills.length)}'
+                                        '${range == null ? '' : '\n${formatDateRange(range.$1, range.$2, l)}'}',
+                            ),
+                            onTap: () {
+                              // Fetch the latest changes while the group opens.
+                              app.syncGroupInBackground(g).ignore();
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      GroupScreen(app: app, groupId: g.groupId),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
+                  ],
+                ),
+          floatingActionButton: FloatingActionButton.extended(
+            icon: const Icon(Icons.add),
+            label: Text(l.homeNewGroup),
+            onPressed: () => _create(context),
+          ),
+        );
+      },
+    ),
   );
 
   Future<void> _create(BuildContext context) async {
@@ -187,7 +194,7 @@ class HomeScreen extends StatelessWidget {
         ? await showPasteCodeDialog(
             context,
             title: l.homePasteInviteLink,
-            hint: 'teili://invite?d=…',
+            hint: '${Invite.webBase}#…',
             isValid: (t) => Invite.tryDecode(t) != null,
           )
         : await Navigator.of(context).push<String>(
@@ -196,10 +203,28 @@ class HomeScreen extends StatelessWidget {
             ),
           );
     if (text == null || !context.mounted) return;
+    await joinWithLink(context, text);
+  }
+
+  /// Joins from an invite or hand-over link, whether scanned, pasted or
+  /// tapped in another app, showing the progress meanwhile.
+  Future<void> joinWithLink(BuildContext context, String text) async {
+    final l = AppLocalizations.of(context)!;
     final invite = Invite.tryDecode(text);
     if (invite == null) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l.homeNotAnInvite)));
+      return;
+    }
+    // A link tapped again opens the group instead of joining once more.
+    final known = app.group(invite.groupId);
+    if (!invite.isHandover &&
+        (known?.state.isActiveMember(app.me.publicKeyHex) ?? false)) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => GroupScreen(app: app, groupId: invite.groupId),
+        ),
+      );
       return;
     }
     var keepName = true;
@@ -210,8 +235,14 @@ class HomeScreen extends StatelessWidget {
     }
     final GroupReplica g;
     final SyncResult? result;
+    final bool waited;
     try {
-      (g, result) = await app.joinFromInvite(invite, keepName: keepName);
+      ((g, result), waited) = await runWithJoinProgress(
+        context,
+        invite.groupName,
+        (onStep) =>
+            app.joinFromInvite(invite, keepName: keepName, onStep: onStep),
+      );
     } on HandoverRefused catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -240,6 +271,8 @@ class HomeScreen extends StatelessWidget {
         ),
       ),
     );
+    // Whoever went on meanwhile finds the group in the list.
+    if (!waited) return;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => GroupScreen(app: app, groupId: g.groupId),

@@ -5,7 +5,7 @@ permalink: /datenschutz
 
 # Teili — Datenschutzerklärung
 
-*Stand: 13. Dezember 2026*
+*Stand: 19. Dezember 2026*
 
 Teili ist eine Open-Source-App, mit der du Rechnungen in einer Gruppe aufteilst, mit Freunden, Familie oder der WG. Hier steht genau, welche Daten Teili verarbeitet, wohin sie gehen und was Teili **nicht** tut. Diese deutsche Fassung ist die maßgebliche. Eine englische Fassung gibt es unter [Privacy Policy](privacy).
 
@@ -52,6 +52,8 @@ Teili spricht nur mit den folgenden Stellen.
 4. **Der Wallet-Server des Empfängers**, nur wenn du auf „Mit Lightning bezahlen“ tippst. Teili fragt den Server hinter dessen Lightning-Adresse oder LNURL-pay nach einer Rechnung über den Betrag, den du schuldest. Der Server sieht den Betrag und deine IP-Adresse.
 
 Wenn du Benachrichtigungen einschaltest, fragt Teili im Hintergrund etwa alle 15 Minuten die Relays deiner Gruppen nach Neuem. Die Benachrichtigung entsteht auf deinem Handy, einen Push-Dienst gibt es nicht.
+
+Einladungslinks beginnen mit `https://trepnickkev.github.io/Teili/join/#`, damit Messenger sie anklickbar machen. Öffnet Android so einen Link im Browser statt in Teili, lädt der Browser eine kleine Seite von GitHub Pages, die wie jeder Server deine IP-Adresse sieht. Die Einladung selbst steht hinter dem `#`, und diesen Teil schicken Browser nie an einen Server. Die Seite liest ihn auf deinem Handy, gibt ihn an Teili weiter und lädt sonst nichts.
 
 Die Kamera nutzt Teili nur zum Scannen von QR-Codes (Einladungen, Sync- und Umzugscodes, Lightning-Adressen). Die Erkennung läuft auf dem Handy, Bilder werden weder gespeichert noch hochgeladen.
 

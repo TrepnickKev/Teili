@@ -173,6 +173,7 @@ class GroupScreen extends StatelessWidget {
           title: l.groupInviteTitle(g.state.name),
           data: invite.encode(),
           explanation: l.groupInviteExplanation,
+          shareable: true,
         ),
       ),
     );
@@ -947,6 +948,7 @@ class _Members extends StatelessWidget {
               title: l.managedHandOver(m.name),
               data: code.encode(),
               explanation: l.managedHandoverExplanation(m.name),
+              shareable: true,
             ),
           ),
         );

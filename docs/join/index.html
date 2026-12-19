@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Nothing leaves this page: no requests besides the page itself, and the
+     invite after the # is never sent to any server. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Teili</title>
+<style>
+  :root { color-scheme: light dark; --accent: #00897b; }
+  body {
+    margin: 0; padding: 32px 20px; line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: Canvas; color: CanvasText;
+  }
+  main { max-width: 32rem; margin: 0 auto; text-align: center; }
+  h1 { font-size: 1.6rem; margin: 0 0 8px; }
+  p { margin: 12px 0; }
+  .group { font-weight: 600; }
+  .button {
+    display: inline-block; margin: 20px 0 8px; padding: 12px 28px;
+    border-radius: 24px; background: var(--accent); color: #fff;
+    font-weight: 600; text-decoration: none;
+  }
+  .hint { font-size: 0.9rem; opacity: 0.75; }
+  .stores a { color: var(--accent); margin: 0 8px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Teili</h1>
+  <p id="invited" hidden></p>
+  <p id="missing" hidden></p>
+  <p id="broken" hidden></p>
+  <a id="open" class="button" href="#" hidden></a>
+  <p id="hint" class="hint" hidden></p>
+  <p id="get" hidden></p>
+  <p class="stores" id="stores" hidden>
+    <a href="https://play.google.com/store/apps/details?id=com.teili.split" rel="noreferrer">Google Play</a>
+    <a href="https://github.com/TrepnickKev/Teili/releases/latest" rel="noreferrer">GitHub</a>
+  </p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var de = (navigator.language || '').toLowerCase().indexOf('de') === 0;
+  var t = de ? {
+    lang: 'de',
+    invited: 'Du bist eingeladen, der Gruppe {g} beizutreten.',
+    handover: 'Du kannst in der Gruppe {g} den Platz von {m} übernehmen.',
+    open: 'In Teili öffnen',
+    hint: 'Teili öffnet sich nicht? Dann installiere die App und tippe danach noch einmal auf den Link.',
+    missing: 'Teili ist auf diesem Gerät noch nicht installiert.',
+    broken: 'Dieser Link ist unvollständig. Bitte lass dir die Einladung noch einmal schicken.',
+    get: 'Teili gibt es hier.'
+  } : {
+    lang: 'en',
+    invited: 'You are invited to join the group {g}.',
+    handover: 'You can take over the place of {m} in the group {g}.',
+    open: 'Open in Teili',
+    hint: "Teili doesn't open? Then install the app and tap the link again.",
+    missing: "Teili isn't installed on this device yet.",
+    broken: 'This link is incomplete. Please ask for the invite again.',
+    get: 'Get Teili here.'
+  };
+  document.documentElement.lang = t.lang;
+  // Chrome's way back after a failed intent: only changes the part after #,
+  // which does not load the page again by itself.
+  window.addEventListener('hashchange', function () { location.reload(); });
+
+  function show(id, text) {
+    var el = document.getElementById(id);
+    if (text !== undefined) el.textContent = text;
+    el.hidden = false;
+    return el;
+  }
+
+  // The invite is only ever read from the part after #, which browsers
+  // never send to a server. It is then removed from the address bar.
+  var frag = location.hash.slice(1);
+  var missing = frag.indexOf('missing:') === 0;
+  if (missing) frag = frag.slice(8);
+  history.replaceState(null, '', location.pathname);
+
+  var m = /^(invite|handover)\?d=([A-Za-z0-9_-]+)$/.exec(frag);
+  show('get', t.get);
+  show('stores');
+  if (!m) { show('broken', t.broken); return; }
+
+  try {
+    var b64 = m[2].replace(/-/g, '+').replace(/_/g, '/');
+    var bytes = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
+    var data = JSON.parse(new TextDecoder().decode(bytes));
+    var line = m[1] === 'handover' ? t.handover : t.invited;
+    var p = show('invited');
+    line.split(/(\{g\}|\{m\})/).forEach(function (part) {
+      if (part === '{g}' || part === '{m}') {
+        var s = document.createElement('span');
+        s.className = 'group';
+        s.textContent = String((part === '{g}' ? data.n : data.mn) || '');
+        p.appendChild(s);
+      } else {
+        p.appendChild(document.createTextNode(part));
+      }
+    });
+  } catch (e) {
+    show('broken', t.broken);
+    return;
+  }
+
+  // Chrome on Android opens the app through an intent: URL. When Teili is
+  // not installed, it comes back here with #missing: in front.
+  var back = location.href.split('#')[0] + '#missing:' + frag;
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  var target = isAndroid
+    ? 'intent://' + frag + '#Intent;scheme=teili;package=com.teili.split;S.browser_fallback_url=' + encodeURIComponent(back) + ';end'
+    : 'teili://' + frag;
+  var open = show('open', t.open);
+  open.href = target;
+  show('hint', t.hint);
+  if (missing) {
+    show('missing', t.missing);
+  } else if (isAndroid) {
+    location.href = target;
+  }
+})();
+</script>
+</body>
+</html>

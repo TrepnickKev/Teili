@@ -3,8 +3,13 @@ import 'dart:convert';
 import 'bytes.dart';
 
 /// Everything a new member needs to join, carried in a QR code or link
-/// such as `teili://invite?d=<base64url json>`. Whoever holds it can join,
-/// so it should only be shown to the people being invited.
+/// such as `https://trepnickkev.github.io/Teili/join/#invite?d=<base64url
+/// json>`. Whoever holds it can join, so it should only be shown to the
+/// people being invited.
+///
+/// The invite sits after the `#`, which browsers never send to a server, so
+/// the web page only hands it on to the app. Messengers make such a link
+/// clickable, unlike the older `teili://invite?d=...`, which still works.
 ///
 /// A hand-over code (`teili://handover?d=...`) is an invite that also
 /// carries a managed member and a one-time token. Whoever scans it joins as
@@ -51,6 +56,10 @@ class Invite {
 
   static const scheme = 'teili';
 
+  /// The page an invite link opens. It passes the part after `#` on to the
+  /// app, see docs/join/index.html.
+  static const webBase = 'https://trepnickkev.github.io/Teili/join/';
+
   String encode() {
     final payload = {
       'v': 1,
@@ -66,13 +75,31 @@ class Invite {
       't': ?token,
     };
     final host = isHandover ? 'handover' : 'invite';
-    return '$scheme://$host?d=${toB64Url(utf8.encode(jsonEncode(payload)))}';
+    return '$webBase#$host?d=${toB64Url(utf8.encode(jsonEncode(payload)))}';
+  }
+
+  /// The `teili://` form of an invite link, or null for anything else. The
+  /// web form must carry the invite only after the `#`, never in the path
+  /// or query, which would reach the web server.
+  static Uri? appUri(String text) {
+    final uri = Uri.tryParse(text.trim());
+    if (uri == null) return null;
+    if (uri.scheme == scheme) return uri;
+    final base = Uri.parse(webBase);
+    if (uri.scheme != 'https' ||
+        uri.host != base.host ||
+        (uri.path != base.path && '${uri.path}/' != base.path) ||
+        uri.hasQuery ||
+        !uri.hasFragment) {
+      return null;
+    }
+    return Uri.tryParse('$scheme://${uri.fragment}');
   }
 
   static Invite? tryDecode(String text) {
     try {
-      final uri = Uri.parse(text.trim());
-      if (uri.scheme != scheme) return null;
+      final uri = appUri(text);
+      if (uri == null || uri.scheme != scheme) return null;
       if (uri.host != 'invite' && uri.host != 'handover') return null;
       final m = jsonDecode(
         utf8.decode(fromB64Url(uri.queryParameters['d']!)),

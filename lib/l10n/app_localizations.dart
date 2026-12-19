@@ -566,7 +566,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupInviteExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Let the new member scan this in Teili, or copy the link and send it to them to paste. Anyone with this code can join, so only share it with people you invite.\n\nOn the same Wi-Fi, their phone fetches all bills right away.'**
+  /// **'Let the new member scan this in Teili, or share the link with them. Tapping it opens Teili. Anyone with this code can join, so only share it with people you invite.\n\nOn the same Wi-Fi, their phone fetches all bills right away.'**
   String get groupInviteExplanation;
 
   /// No description provided for @groupShowSyncCode.
@@ -1127,6 +1127,48 @@ abstract class AppLocalizations {
   /// **'Copy as link'**
   String get qrCopyAsLink;
 
+  /// No description provided for @qrShareLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Share link'**
+  String get qrShareLink;
+
+  /// No description provided for @joinProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining {name}'**
+  String joinProgressTitle(String name);
+
+  /// No description provided for @joinStepStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting ready to join.'**
+  String get joinStepStart;
+
+  /// No description provided for @joinStepNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for the inviting phone nearby.'**
+  String get joinStepNearby;
+
+  /// No description provided for @joinStepRelays.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetching the bills from the relays.'**
+  String get joinStepRelays;
+
+  /// No description provided for @joinSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'This is taking a while. The group is already added and fills in as soon as another member is online.'**
+  String get joinSlow;
+
+  /// No description provided for @joinInBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get joinInBackground;
+
   /// No description provided for @qrTooLong.
   ///
   /// In en, this message translates to:
@@ -1616,7 +1658,7 @@ abstract class AppLocalizations {
   /// No description provided for @managedHandoverExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Once {name} has Teili, they tap Join a group and scan this code. That way they join with their own phone and take over their bills and balance. The code works only once and stops working when you show a new one, so show it to {name} only.'**
+  /// **'Once {name} has Teili, they tap Join a group and scan this code, or tap the link you share with them. That way they join with their own phone and take over their bills and balance. The code works only once and stops working when you show a new one, so show it to {name} only.'**
   String managedHandoverExplanation(String name);
 
   /// No description provided for @claimTitle.

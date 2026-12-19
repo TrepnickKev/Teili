@@ -5,7 +5,7 @@ permalink: /privacy
 
 # Teili — Privacy Policy
 
-*Last updated: 2026-12-13*
+*Last updated: 2026-12-19*
 
 Teili is an open-source app for splitting bills within a group of friends, family or flatmates. It is published by the Teili project on GitHub. This policy describes exactly what data Teili handles, where it goes, and what it does **not** do. The German version, [Datenschutzerklärung](datenschutz), is the binding one.
 
@@ -48,6 +48,8 @@ Teili contacts only the following.
 4. **The recipient's Lightning wallet server**, only when you tap "Pay with Lightning". Teili asks the server behind their Lightning address or LNURL-pay for an invoice of the amount you owe. Like any server, it sees your IP address.
 
 If you turn on notifications, Teili checks the Nostr relays of your groups in the background about every 15 minutes. It contacts nothing else for this.
+
+Invite links start with `https://trepnickkev.github.io/Teili/join/#`, so messengers make them clickable. If Android opens such a link in the browser instead of Teili, the browser loads a small page from GitHub Pages, which like any server sees your IP address. The invite itself is the part after `#`, which browsers never send to a server. The page reads it on your phone, hands it to Teili and loads nothing else.
 
 Scanning a QR code happens on your device only. Nothing is uploaded. Teili does **not** contact any server operated by the Teili project itself.
 

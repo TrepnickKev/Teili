@@ -364,7 +364,7 @@ void main() {
       token: 'secret',
     );
     final text = inv.encode();
-    expect(text, startsWith('teili://handover?d='));
+    expect(text, startsWith('${Invite.webBase}#handover?d='));
     final back = Invite.tryDecode(text)!;
     expect(back.isHandover, isTrue);
     expect(back.managedId, kid);

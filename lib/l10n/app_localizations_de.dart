@@ -290,7 +290,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get groupInviteExplanation =>
-      'Lass das neue Mitglied diesen Code in Teili scannen, oder kopiere den Link und schick ihn zum Einfügen. Mit diesem Code kann jeder beitreten, teile ihn also nur mit Leuten, die du einlädst.\n\nIm selben WLAN holt sich das andere Handy sofort alle Rechnungen.';
+      'Lass das neue Mitglied diesen Code in Teili scannen, oder teile den Link. Ein Tipp darauf öffnet Teili. Mit diesem Code kann jeder beitreten, teile ihn also nur mit Leuten, die du einlädst.\n\nIm selben WLAN holt sich das andere Handy sofort alle Rechnungen.';
 
   @override
   String get groupShowSyncCode => 'Meinen Sync-Code zeigen';
@@ -658,6 +658,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get qrCopyAsLink => 'Als Link kopieren';
 
   @override
+  String get qrShareLink => 'Link teilen';
+
+  @override
+  String joinProgressTitle(String name) {
+    return '$name beitreten';
+  }
+
+  @override
+  String get joinStepStart => 'Beitritt wird vorbereitet.';
+
+  @override
+  String get joinStepNearby => 'Suche das einladende Handy in der Nähe.';
+
+  @override
+  String get joinStepRelays => 'Hole die Rechnungen von den Relays.';
+
+  @override
+  String get joinSlow =>
+      'Das dauert etwas. Die Gruppe ist schon hinzugefügt und füllt sich, sobald ein anderes Mitglied online ist.';
+
+  @override
+  String get joinInBackground => 'Weiter';
+
+  @override
   String qrTooLong(String label) {
     return 'Zu lang für einen QR-Code. Nutze stattdessen unten „$label“.';
   }
@@ -1012,7 +1036,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String managedHandoverExplanation(String name) {
-    return 'Sobald $name Teili hat, tippt $name auf Gruppe beitreten und scannt diesen Code. So tritt $name mit dem eigenen Handy bei und übernimmt Rechnungen und Kontostand. Der Code funktioniert nur einmal und gilt nicht mehr, sobald du einen neuen zeigst. Zeig ihn also nur $name.';
+    return 'Sobald $name Teili hat, tippt $name auf Gruppe beitreten und scannt diesen Code oder tippt auf den Link, den du teilst. So tritt $name mit dem eigenen Handy bei und übernimmt Rechnungen und Kontostand. Der Code funktioniert nur einmal und gilt nicht mehr, sobald du einen neuen zeigst. Zeig ihn also nur $name.';
   }
 
   @override

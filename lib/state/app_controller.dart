@@ -26,6 +26,15 @@ import 'package:cryptography/cryptography.dart';
 /// It travels to other members as is; screens show it translated.
 const settledWithLightningTitle = 'Settled up with Lightning';
 
+/// What joining from an invite is doing, for the progress shown meanwhile.
+enum JoinStep {
+  /// Syncing with the inviter's phone on the same network.
+  nearby,
+
+  /// Fetching the group's history from its Nostr relays.
+  relays,
+}
+
 /// What became of a scanned hand-over code.
 enum HandoverOutcome {
   /// This phone took over the place.
@@ -706,6 +715,7 @@ class AppController extends ChangeNotifier {
   Future<(GroupReplica, SyncResult?)> joinFromInvite(
     Invite inv, {
     bool keepName = true,
+    void Function(JoinStep step)? onStep,
   }) async {
     _deleted.remove(inv.groupId);
     final g =
@@ -728,6 +738,7 @@ class AppController extends ChangeNotifier {
       } catch (_) {}
       try {
         if (inv.address != _localAddress) {
+          onStep?.call(JoinStep.nearby);
           result = await lanSync(
             addr.$1,
             addr.$2,
@@ -740,6 +751,7 @@ class AppController extends ChangeNotifier {
       }
     }
     if (result == null && inv.relays.isNotEmpty) {
+      onStep?.call(JoinStep.relays);
       try {
         result = await _nostr.sync(g, inv.relays);
       } catch (_) {

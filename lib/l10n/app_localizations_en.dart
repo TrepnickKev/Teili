@@ -287,7 +287,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupInviteExplanation =>
-      'Let the new member scan this in Teili, or copy the link and send it to them to paste. Anyone with this code can join, so only share it with people you invite.\n\nOn the same Wi-Fi, their phone fetches all bills right away.';
+      'Let the new member scan this in Teili, or share the link with them. Tapping it opens Teili. Anyone with this code can join, so only share it with people you invite.\n\nOn the same Wi-Fi, their phone fetches all bills right away.';
 
   @override
   String get groupShowSyncCode => 'Show my sync code';
@@ -644,6 +644,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qrCopyAsLink => 'Copy as link';
 
   @override
+  String get qrShareLink => 'Share link';
+
+  @override
+  String joinProgressTitle(String name) {
+    return 'Joining $name';
+  }
+
+  @override
+  String get joinStepStart => 'Getting ready to join.';
+
+  @override
+  String get joinStepNearby => 'Looking for the inviting phone nearby.';
+
+  @override
+  String get joinStepRelays => 'Fetching the bills from the relays.';
+
+  @override
+  String get joinSlow =>
+      'This is taking a while. The group is already added and fills in as soon as another member is online.';
+
+  @override
+  String get joinInBackground => 'Continue';
+
+  @override
   String qrTooLong(String label) {
     return 'Too long for a QR code. Use \"$label\" below instead.';
   }
@@ -996,7 +1020,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String managedHandoverExplanation(String name) {
-    return 'Once $name has Teili, they tap Join a group and scan this code. That way they join with their own phone and take over their bills and balance. The code works only once and stops working when you show a new one, so show it to $name only.';
+    return 'Once $name has Teili, they tap Join a group and scan this code, or tap the link you share with them. That way they join with their own phone and take over their bills and balance. The code works only once and stops working when you show a new one, so show it to $name only.';
   }
 
   @override

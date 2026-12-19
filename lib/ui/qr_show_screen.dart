@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../l10n/app_localizations.dart';
+import 'incoming_links.dart';
 
 /// Whether [data] fits a QR code. QrImageView throws while building when it
 /// does not, and only laying out the code finds that out.
@@ -31,7 +32,12 @@ class QrShowScreen extends StatelessWidget {
     this.copyLabel,
     this.warning,
     this.showText = false,
+    this.shareable = false,
   });
+
+  /// Also offers to share [data] through the system share sheet, for a link
+  /// that can be tapped in a messenger.
+  final bool shareable;
 
   /// Also prints [data] under the QR code, for typing it over by hand.
   final bool showText;
@@ -109,18 +115,29 @@ class QrShowScreen extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 16),
-          Center(
-            child: OutlinedButton.icon(
-              icon: const Icon(Icons.copy),
-              label: Text(copyLabel),
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: data));
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(SnackBar(content: Text(l.commonCopied)));
-                }
-              },
-            ),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              if (shareable)
+                FilledButton.icon(
+                  icon: const Icon(Icons.share),
+                  label: Text(l.qrShareLink),
+                  onPressed: () => shareText(data),
+                ),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.copy),
+                label: Text(copyLabel),
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: data));
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(l.commonCopied)));
+                  }
+                },
+              ),
+            ],
           ),
         ],
       ),

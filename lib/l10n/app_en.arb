@@ -147,7 +147,7 @@
       }
     }
   },
-  "groupInviteExplanation": "Let the new member scan this in Teili, or copy the link and send it to them to paste. Anyone with this code can join, so only share it with people you invite.\n\nOn the same Wi-Fi, their phone fetches all bills right away.",
+  "groupInviteExplanation": "Let the new member scan this in Teili, or share the link with them. Tapping it opens Teili. Anyone with this code can join, so only share it with people you invite.\n\nOn the same Wi-Fi, their phone fetches all bills right away.",
   "groupShowSyncCode": "Show my sync code",
   "groupScanSyncCode": "Scan a member's sync code",
   "groupPasteSyncLink": "Paste a member's sync link",
@@ -418,6 +418,14 @@
     }
   },
   "qrCopyAsLink": "Copy as link",
+  "qrShareLink": "Share link",
+  "joinProgressTitle": "Joining {name}",
+  "@joinProgressTitle": {"placeholders": {"name": {"type": "String"}}},
+  "joinStepStart": "Getting ready to join.",
+  "joinStepNearby": "Looking for the inviting phone nearby.",
+  "joinStepRelays": "Fetching the bills from the relays.",
+  "joinSlow": "This is taking a while. The group is already added and fills in as soon as another member is online.",
+  "joinInBackground": "Continue",
   "qrTooLong": "Too long for a QR code. Use \"{label}\" below instead.",
   "@qrTooLong": {
     "placeholders": {
@@ -896,7 +904,7 @@
       }
     }
   },
-  "managedHandoverExplanation": "Once {name} has Teili, they tap Join a group and scan this code. That way they join with their own phone and take over their bills and balance. The code works only once and stops working when you show a new one, so show it to {name} only.",
+  "managedHandoverExplanation": "Once {name} has Teili, they tap Join a group and scan this code, or tap the link you share with them. That way they join with their own phone and take over their bills and balance. The code works only once and stops working when you show a new one, so show it to {name} only.",
   "@managedHandoverExplanation": {
     "placeholders": {
       "name": {

@@ -6,10 +6,12 @@ import 'state/app_controller.dart';
 import 'ui/avatar.dart';
 import 'ui/home_screen.dart';
 import 'ui/identity_screen.dart';
+import 'ui/incoming_links.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   BackgroundCheck.initialize().ignore();
+  startIncomingLinks();
   final app = AppController();
   // A small file read, so the first frame already has the chosen theme.
   await app.loadAppearance();

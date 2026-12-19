@@ -24,7 +24,7 @@ Invite invite({String? address, List<String> relays = const []}) => Invite(
 void main() {
   group('invite links', () {
     test('are https links with the invite only after the #', () {
-      final link = invite().encode();
+      final link = invite().webLink();
       expect(link, startsWith('https://trepnickkev.github.io/Teili/join/#'));
       final uri = Uri.parse(link);
       expect(uri.path, '/Teili/join/');
@@ -36,22 +36,24 @@ void main() {
       expect(Invite.tryDecode(link)!.groupKey, key);
     });
 
-    test('still accept the old teili:// form', () {
-      final link = invite().encode();
-      final old = 'teili://${Uri.parse(link).fragment}';
-      final back = Invite.tryDecode(old)!;
+    test('QR codes keep the teili:// form, which older versions read', () {
+      final qr = invite().encode();
+      expect(qr, startsWith('teili://invite?d='));
+      final back = Invite.tryDecode(qr)!;
       expect(back.groupName, 'Lisbon');
       expect(back.groupKey, key);
+      // Both forms carry the same invite.
+      expect(Uri.parse(invite().webLink()).fragment, qr.substring(8));
     });
 
     test('also work without the trailing slash and with spaces', () {
-      final frag = Uri.parse(invite().encode()).fragment;
+      final frag = Uri.parse(invite().webLink()).fragment;
       final link = ' https://trepnickkev.github.io/Teili/join#$frag\n';
       expect(Invite.tryDecode(link)!.groupName, 'Lisbon');
     });
 
     test('are refused with the invite anywhere but after the #', () {
-      final frag = Uri.parse(invite().encode()).fragment;
+      final frag = Uri.parse(invite().webLink()).fragment;
       final d = frag.substring(frag.indexOf('d=') + 2);
       for (final bad in [
         'https://trepnickkev.github.io/Teili/join/?d=$d',
@@ -77,7 +79,7 @@ void main() {
         managedId: 'managed-1',
         managedName: 'Oma',
         token: toB64Url(List.filled(16, 1)),
-      ).encode();
+      ).webLink();
       expect(link, startsWith('${Invite.webBase}#handover?d='));
       expect(Invite.tryDecode(link)!.managedName, 'Oma');
     });
@@ -124,7 +126,7 @@ void main() {
       runWithJoinProgress(ctx, 'Lisbon', (onStep) {
         step = onStep;
         return done.future;
-      }).then((r) => result = r);
+      }, slowText: 'Slow.').then((r) => result = r);
       await t.pump();
       expect(find.text('Joining Lisbon'), findsOneWidget);
       expect(find.text('Getting ready to join.'), findsOneWidget);
@@ -152,15 +154,13 @@ void main() {
         ctx,
         'Lisbon',
         (_) => done.future,
+        slowText: 'Slow.',
         slowAfter: const Duration(seconds: 12),
       ).then((r) => result = r);
       await t.pump(const Duration(seconds: 11));
       expect(find.text('Continue'), findsNothing);
       await t.pump(const Duration(seconds: 2));
-      expect(
-        find.textContaining('fills in as soon as another member is online'),
-        findsOne,
-      );
+      expect(find.text('Slow.'), findsOne);
       await t.tap(find.text('Continue'));
       await t.pumpAndSettle();
       expect(find.text('Joining Lisbon'), findsNothing);

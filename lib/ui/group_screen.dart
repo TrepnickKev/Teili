@@ -172,8 +172,8 @@ class GroupScreen extends StatelessWidget {
         builder: (_) => QrShowScreen(
           title: l.groupInviteTitle(g.state.name),
           data: invite.encode(),
+          link: invite.webLink(),
           explanation: l.groupInviteExplanation,
-          shareable: true,
         ),
       ),
     );
@@ -947,8 +947,8 @@ class _Members extends StatelessWidget {
             builder: (_) => QrShowScreen(
               title: l.managedHandOver(m.name),
               data: code.encode(),
+              link: code.webLink(),
               explanation: l.managedHandoverExplanation(m.name),
-              shareable: true,
             ),
           ),
         );

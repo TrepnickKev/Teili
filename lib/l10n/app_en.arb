@@ -426,6 +426,12 @@
   "joinStepRelays": "Fetching the bills from the relays.",
   "joinSlow": "This is taking a while. The group is already added and fills in as soon as another member is online.",
   "joinInBackground": "Continue",
+  "joinAskTitle": "Join {name}?",
+  "@joinAskTitle": {"placeholders": {"name": {"type": "String"}}},
+  "joinAskText": "The members of this group see your name and, if you set one, your Lightning address. Only join groups of people you know.",
+  "joinAskConfirm": "Join",
+  "joinBusy": "Teili is still joining a group. Tap the link again once it is done.",
+  "joinSlowHandover": "This is taking a while. Keep Teili open until it is done. If you close it, use the code again later.",
   "qrTooLong": "Too long for a QR code. Use \"{label}\" below instead.",
   "@qrTooLong": {
     "placeholders": {

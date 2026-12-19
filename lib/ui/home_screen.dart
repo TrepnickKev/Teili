@@ -21,7 +21,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IncomingLinks(
-    onLink: (link) => joinWithLink(context, link),
+    onLink: (link) => joinWithLink(context, link, ask: true),
     child: ListenableBuilder(
       listenable: app,
       builder: (context, _) {
@@ -203,12 +203,33 @@ class HomeScreen extends StatelessWidget {
             ),
           );
     if (text == null || !context.mounted) return;
-    await joinWithLink(context, text);
+    // Scanning a code someone shows you is asking to join already. A link
+    // may come from anyone, so Teili asks before sending anything.
+    await joinWithLink(context, text, ask: how == 'paste');
   }
 
   /// Joins from an invite or hand-over link, whether scanned, pasted or
-  /// tapped in another app, showing the progress meanwhile.
-  Future<void> joinWithLink(BuildContext context, String text) async {
+  /// tapped in another app, showing the progress meanwhile. With [ask], an
+  /// invite is only used once the person confirms it. A hand-over code
+  /// always asks. Only one join runs at a time.
+  Future<void> joinWithLink(
+    BuildContext context,
+    String text, {
+    bool ask = false,
+  }) async {
+    final l = AppLocalizations.of(context)!;
+    final ran = await runJoinAlone(() => _joinWithLink(context, text, ask));
+    if (!ran && context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.joinBusy)));
+    }
+  }
+
+  Future<void> _joinWithLink(
+    BuildContext context,
+    String text,
+    bool ask,
+  ) async {
     final l = AppLocalizations.of(context)!;
     final invite = Invite.tryDecode(text);
     if (invite == null) {
@@ -232,7 +253,10 @@ class HomeScreen extends StatelessWidget {
       final choice = await _askTakeOver(context, invite);
       if (choice == null || !context.mounted) return;
       keepName = choice;
+    } else if (ask && !await _askJoin(context, invite)) {
+      return;
     }
+    if (!context.mounted) return;
     final GroupReplica g;
     final SyncResult? result;
     final bool waited;
@@ -242,6 +266,7 @@ class HomeScreen extends StatelessWidget {
         invite.groupName,
         (onStep) =>
             app.joinFromInvite(invite, keepName: keepName, onStep: onStep),
+        slowText: invite.isHandover ? l.joinSlowHandover : l.joinSlow,
       );
     } on HandoverRefused catch (e) {
       if (!context.mounted) return;
@@ -278,6 +303,29 @@ class HomeScreen extends StatelessWidget {
         builder: (_) => GroupScreen(app: app, groupId: g.groupId),
       ),
     );
+  }
+
+  /// Asks before joining the group of an invite link.
+  Future<bool> _askJoin(BuildContext context, Invite inv) async {
+    final l = AppLocalizations.of(context)!;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.joinAskTitle(inv.groupName)),
+        content: Text(l.joinAskText),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.joinAskConfirm),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
   }
 
   /// Asks before taking over a managed member from a hand-over code.

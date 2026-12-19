@@ -32,12 +32,12 @@ class QrShowScreen extends StatelessWidget {
     this.copyLabel,
     this.warning,
     this.showText = false,
-    this.shareable = false,
+    this.link,
   });
 
-  /// Also offers to share [data] through the system share sheet, for a link
-  /// that can be tapped in a messenger.
-  final bool shareable;
+  /// A clickable link to share and copy in place of [data]. With one, a
+  /// Share button opens the system share sheet.
+  final String? link;
 
   /// Also prints [data] under the QR code, for typing it over by hand.
   final bool showText;
@@ -120,17 +120,17 @@ class QrShowScreen extends StatelessWidget {
             spacing: 12,
             runSpacing: 8,
             children: [
-              if (shareable)
+              if (link != null)
                 FilledButton.icon(
                   icon: const Icon(Icons.share),
                   label: Text(l.qrShareLink),
-                  onPressed: () => shareText(data),
+                  onPressed: () => shareText(link!),
                 ),
               OutlinedButton.icon(
                 icon: const Icon(Icons.copy),
                 label: Text(copyLabel),
                 onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: data));
+                  await Clipboard.setData(ClipboardData(text: link ?? data));
                   if (context.mounted) {
                     ScaffoldMessenger.of(context)
                         .showSnackBar(SnackBar(content: Text(l.commonCopied)));

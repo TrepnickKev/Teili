@@ -1169,6 +1169,36 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get joinInBackground;
 
+  /// No description provided for @joinAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join {name}?'**
+  String joinAskTitle(String name);
+
+  /// No description provided for @joinAskText.
+  ///
+  /// In en, this message translates to:
+  /// **'The members of this group see your name and, if you set one, your Lightning address. Only join groups of people you know.'**
+  String get joinAskText;
+
+  /// No description provided for @joinAskConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get joinAskConfirm;
+
+  /// No description provided for @joinBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Teili is still joining a group. Tap the link again once it is done.'**
+  String get joinBusy;
+
+  /// No description provided for @joinSlowHandover.
+  ///
+  /// In en, this message translates to:
+  /// **'This is taking a while. Keep Teili open until it is done. If you close it, use the code again later.'**
+  String get joinSlowHandover;
+
   /// No description provided for @qrTooLong.
   ///
   /// In en, this message translates to:

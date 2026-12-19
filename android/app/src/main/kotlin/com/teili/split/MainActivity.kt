@@ -42,6 +42,10 @@ class MainActivity : FlutterActivity() {
         linkOf(intent)?.let { channel?.invokeMethod("link", it) }
     }
 
+    // Reopened from recent apps, Android hands over the intent that first
+    // started Teili, so an old link would join or open its group again.
     private fun linkOf(intent: Intent?): String? =
-        if (intent?.action == Intent.ACTION_VIEW) intent.dataString else null
+        if (intent?.action == Intent.ACTION_VIEW &&
+            (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0
+        ) intent.dataString else null
 }

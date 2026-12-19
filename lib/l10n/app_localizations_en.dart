@@ -668,6 +668,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinInBackground => 'Continue';
 
   @override
+  String joinAskTitle(String name) {
+    return 'Join $name?';
+  }
+
+  @override
+  String get joinAskText =>
+      'The members of this group see your name and, if you set one, your Lightning address. Only join groups of people you know.';
+
+  @override
+  String get joinAskConfirm => 'Join';
+
+  @override
+  String get joinBusy =>
+      'Teili is still joining a group. Tap the link again once it is done.';
+
+  @override
+  String get joinSlowHandover =>
+      'This is taking a while. Keep Teili open until it is done. If you close it, use the code again later.';
+
+  @override
   String qrTooLong(String label) {
     return 'Too long for a QR code. Use \"$label\" below instead.';
   }

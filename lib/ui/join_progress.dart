@@ -5,22 +5,49 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart' show JoinStep;
 
+/// Whether a join is running. Only one runs at a time, so a link tapped
+/// twice does not join twice or stack two dialogs.
+bool get joinRunning => _running;
+bool _running = false;
+
+/// Runs [body] unless a join is running already, and returns whether it ran.
+Future<bool> runJoinAlone(Future<void> Function() body) async {
+  if (_running) return false;
+  _running = true;
+  try {
+    await body();
+  } finally {
+    _running = false;
+  }
+  return true;
+}
+
 /// Runs [join] while a dialog shows that Teili is joining [groupName] and
-/// what it is doing. After [slowAfter] the dialog adds that the group is
-/// added anyway and lets the person carry on. Returns the join's result and
-/// whether the dialog was still open at the end, so the caller only opens
-/// the group if the person waited for it.
+/// what it is doing. After [slowAfter] the dialog adds [slowText] and lets
+/// the person carry on. Returns the join's result and whether the dialog was
+/// still open at the end, so the caller only opens the group if the person
+/// waited for it. The dialog only ever closes itself, also when other
+/// screens opened on top of it meanwhile.
 Future<(T, bool)> runWithJoinProgress<T>(
   BuildContext context,
   String groupName,
   Future<T> Function(void Function(JoinStep) onStep) join, {
+  required String slowText,
   Duration slowAfter = const Duration(seconds: 12),
 }) async {
   final step = ValueNotifier<JoinStep?>(null);
   final slow = ValueNotifier(false);
-  var open = true;
   final navigator = Navigator.of(context, rootNavigator: true);
-  final dialog = showDialog<void>(
+  late final DialogRoute<void> route;
+  void close() {
+    if (route.isCurrent) {
+      navigator.pop();
+    } else if (route.isActive) {
+      navigator.removeRoute(route);
+    }
+  }
+
+  route = DialogRoute<void>(
     context: context,
     barrierDismissible: false,
     builder: (context) => PopScope(
@@ -29,21 +56,19 @@ Future<(T, bool)> runWithJoinProgress<T>(
         groupName: groupName,
         step: step,
         slow: slow,
-        onBackground: () => Navigator.of(context).pop(),
+        slowText: slowText,
+        onBackground: close,
       ),
     ),
   );
-  unawaited(dialog.whenComplete(() => open = false));
+  unawaited(navigator.push(route));
   final timer = Timer(slowAfter, () => slow.value = true);
   try {
     final result = await join((s) => step.value = s);
-    return (result, open);
+    return (result, route.isActive);
   } finally {
     timer.cancel();
-    if (open) navigator.pop();
-    await dialog;
-    step.dispose();
-    slow.dispose();
+    close();
   }
 }
 
@@ -52,12 +77,14 @@ class _JoinProgressDialog extends StatelessWidget {
     required this.groupName,
     required this.step,
     required this.slow,
+    required this.slowText,
     required this.onBackground,
   });
 
   final String groupName;
   final ValueNotifier<JoinStep?> step;
   final ValueNotifier<bool> slow;
+  final String slowText;
   final VoidCallback onBackground;
 
   @override
@@ -85,7 +112,7 @@ class _JoinProgressDialog extends StatelessWidget {
             if (slow.value) ...[
               const SizedBox(height: 16),
               Text(
-                l.joinSlow,
+                slowText,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),

@@ -682,6 +682,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get joinInBackground => 'Weiter';
 
   @override
+  String joinAskTitle(String name) {
+    return 'Gruppe $name beitreten?';
+  }
+
+  @override
+  String get joinAskText =>
+      'Die Mitglieder dieser Gruppe sehen deinen Namen und, falls angegeben, deine Lightning-Adresse. Tritt nur Gruppen von Leuten bei, die du kennst.';
+
+  @override
+  String get joinAskConfirm => 'Beitreten';
+
+  @override
+  String get joinBusy =>
+      'Teili tritt gerade noch einer Gruppe bei. Tippe danach noch einmal auf den Link.';
+
+  @override
+  String get joinSlowHandover =>
+      'Das dauert etwas. Lass Teili offen, bis es fertig ist. Wenn du es schließt, nutze den Code später noch einmal.';
+
+  @override
   String qrTooLong(String label) {
     return 'Zu lang für einen QR-Code. Nutze stattdessen unten „$label“.';
   }

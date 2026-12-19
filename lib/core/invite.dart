@@ -2,14 +2,15 @@ import 'dart:convert';
 
 import 'bytes.dart';
 
-/// Everything a new member needs to join, carried in a QR code or link
-/// such as `https://trepnickkev.github.io/Teili/join/#invite?d=<base64url
-/// json>`. Whoever holds it can join, so it should only be shown to the
-/// people being invited.
+/// Everything a new member needs to join. Whoever holds it can join, so it
+/// should only be shown to the people being invited.
 ///
-/// The invite sits after the `#`, which browsers never send to a server, so
-/// the web page only hands it on to the app. Messengers make such a link
-/// clickable, unlike the older `teili://invite?d=...`, which still works.
+/// A QR code holds `teili://invite?d=<base64url json>` ([encode]), which
+/// every version of Teili can scan. A link sent through a messenger is
+/// `https://trepnickkev.github.io/Teili/join/#invite?d=...` ([webLink]),
+/// which messengers make clickable. There the invite sits after the `#`,
+/// which browsers never send to a server, so the web page only hands it on
+/// to the app. Both forms can be pasted.
 ///
 /// A hand-over code (`teili://handover?d=...`) is an invite that also
 /// carries a managed member and a one-time token. Whoever scans it joins as
@@ -60,7 +61,13 @@ class Invite {
   /// app, see docs/join/index.html.
   static const webBase = 'https://trepnickkev.github.io/Teili/join/';
 
-  String encode() {
+  /// The `teili://` form, for QR codes.
+  String encode() => '$scheme://${_part()}';
+
+  /// The clickable https form, for sharing and copying.
+  String webLink() => '$webBase#${_part()}';
+
+  String _part() {
     final payload = {
       'v': 1,
       'g': groupId,
@@ -75,7 +82,7 @@ class Invite {
       't': ?token,
     };
     final host = isHandover ? 'handover' : 'invite';
-    return '$webBase#$host?d=${toB64Url(utf8.encode(jsonEncode(payload)))}';
+    return '$host?d=${toB64Url(utf8.encode(jsonEncode(payload)))}';
   }
 
   /// The `teili://` form of an invite link, or null for anything else. The

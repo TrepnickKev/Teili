@@ -727,12 +727,26 @@ class AppController extends ChangeNotifier {
           // offline still finds the history on the relays later.
           bootstrapRelays: inv.relays.where((r) => r.startsWith('wss://')),
         );
-    SyncResult? result;
     final addr = inv.address == null ? null : parseAddress(inv.address!);
+    // Remember the inviter even if unreachable now. Background sync keeps
+    // trying while the app is open.
+    if (addr != null) g.rememberPeer(inv.address!);
+    // A group new to this phone is joined and saved before syncing, so it is
+    // in the list right away and a join cut short by closing the app is not
+    // lost. Should this phone's key be a member already, the join is simply
+    // ignored. A hand-over and a group already here need the history first.
+    var joined = false;
+    if (!inv.isHandover && !_groups.containsKey(inv.groupId)) {
+      await g.append(me, EventType.memberJoined, {
+        'name': displayName,
+        'invitedBy': inv.inviter,
+        'lightningAddress': lightningAddress ?? '',
+      }, minLamport: inv.lamport + 1);
+      joined = true;
+      await _commit(g);
+    }
+    SyncResult? result;
     if (addr != null) {
-      // Remember the inviter even if unreachable now: background sync
-      // keeps trying while the app is open.
-      g.rememberPeer(inv.address!);
       try {
         await ensureListening();
       } catch (_) {}
@@ -781,7 +795,7 @@ class AppController extends ChangeNotifier {
         if (known) await _commit(g);
         throw HandoverRefused(outcome);
       }
-    } else if (!g.state.isActiveMember(me.publicKeyHex)) {
+    } else if (!joined && !g.state.isActiveMember(me.publicKeyHex)) {
       await g.append(me, EventType.memberJoined, {
         'name': displayName,
         'invitedBy': inv.inviter,

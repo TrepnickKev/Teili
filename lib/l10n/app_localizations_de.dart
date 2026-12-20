@@ -255,8 +255,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aboutCopyAddress => 'Adresse kopieren';
 
   @override
-  String get groupSyncNearby =>
-      'Mit einem Mitglied in der Nähe synchronisieren';
+  String get groupSyncNow => 'Jetzt synchronisieren';
+
+  @override
+  String get groupSyncWithCode => 'Mit Code synchronisieren';
+
+  @override
+  String get groupSyncNobody =>
+      'Niemand aus der Gruppe erreicht. Prüf die Verbindung und versuch es noch mal.';
 
   @override
   String get groupInvite => 'Jemanden einladen';
@@ -302,20 +308,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groupPasteSyncLink => 'Sync-Link eines Mitglieds einfügen';
 
   @override
-  String get groupSyncViaRelays => 'Über Nostr-Relays synchronisieren';
-
-  @override
-  String get groupRelaySyncOff =>
-      'Sync über Relays ist für diese Gruppe aus (Nur WLAN)';
-
-  @override
   String groupSynced(int sent, int received) {
     return 'Synchronisiert. $sent gesendet, $received empfangen';
-  }
-
-  @override
-  String groupRelaySyncFailed(String error) {
-    return 'Sync über Relays fehlgeschlagen: $error';
   }
 
   @override

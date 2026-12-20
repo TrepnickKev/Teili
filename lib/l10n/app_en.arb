@@ -130,7 +130,9 @@
   "aboutNoBrowser": "No browser found. Link copied.",
   "aboutContributeOnGithub": "Contribute on GitHub",
   "aboutCopyAddress": "Copy address",
-  "groupSyncNearby": "Sync with a nearby member",
+  "groupSyncNow": "Sync now",
+  "groupSyncWithCode": "Sync with a code",
+  "groupSyncNobody": "Couldn't reach anyone in the group. Check the connection and try again.",
   "groupInvite": "Invite someone",
   "groupSyncMode": "Sync mode",
   "groupDeleteFromPhone": "Delete from this phone",
@@ -151,8 +153,6 @@
   "groupShowSyncCode": "Show my sync code",
   "groupScanSyncCode": "Scan a member's sync code",
   "groupPasteSyncLink": "Paste a member's sync link",
-  "groupSyncViaRelays": "Sync via Nostr relays",
-  "groupRelaySyncOff": "Relay sync is off for this group (Wi-Fi only)",
   "groupSynced": "Synced. Sent {sent}, received {received}",
   "@groupSynced": {
     "placeholders": {
@@ -161,14 +161,6 @@
       },
       "received": {
         "type": "int"
-      }
-    }
-  },
-  "groupRelaySyncFailed": "Relay sync failed: {error}",
-  "@groupRelaySyncFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
       }
     }
   },

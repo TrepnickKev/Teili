@@ -89,10 +89,20 @@ class GroupScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(s.name.isEmpty ? l.groupJoining : s.name),
             actions: [
-              IconButton(
-                tooltip: l.groupSyncNearby,
-                icon: const Icon(Icons.sync),
-                onPressed: () => _syncMenu(context),
+              ValueListenableBuilder(
+                valueListenable: _syncing,
+                builder: (context, syncing, _) => IconButton(
+                  tooltip: l.groupSyncNow,
+                  icon: syncing.contains(groupId)
+                      ? const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.sync),
+                  onPressed: syncing.contains(groupId)
+                      ? null
+                      : () => _syncNow(context),
+                ),
               ),
               PopupMenuButton<String>(
                 onSelected: (v) => switch (v) {
@@ -103,6 +113,7 @@ class GroupScreen extends StatelessWidget {
                     ),
                   ),
                   'remote' => _remoteSync(context),
+                  'code' => _syncWithCode(context),
                   'categories' => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) =>
@@ -129,6 +140,11 @@ class GroupScreen extends StatelessWidget {
                     PopupMenuItem(
                       value: 'remote',
                       child: Text(l.groupSyncMode),
+                    ),
+                  if (joined)
+                    PopupMenuItem(
+                      value: 'code',
+                      child: Text(l.groupSyncWithCode),
                     ),
                   PopupMenuItem(
                     value: 'delete',
@@ -223,7 +239,34 @@ class GroupScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _syncMenu(BuildContext context) async {
+  /// Groups a sync started with the button is running for.
+  static final _syncing = ValueNotifier<Set<String>>({});
+
+  /// Syncs with every phone and relay the group can reach, and says how it
+  /// went.
+  Future<void> _syncNow(BuildContext context) async {
+    final l = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final g = app.group(groupId);
+    if (g == null) return;
+    _syncing.value = {..._syncing.value, groupId};
+    try {
+      final r = await app.syncNow(g);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            r == null ? l.groupSyncNobody : l.groupSynced(r.sent, r.received),
+          ),
+        ),
+      );
+    } finally {
+      _syncing.value = {..._syncing.value}..remove(groupId);
+    }
+  }
+
+  /// Syncs with one member's phone by a code, for when the phones don't
+  /// find each other on their own.
+  Future<void> _syncWithCode(BuildContext context) async {
     final l = AppLocalizations.of(context)!;
     final choice = await showModalBottomSheet<String>(
       context: context,
@@ -246,32 +289,12 @@ class GroupScreen extends StatelessWidget {
               title: Text(l.groupPasteSyncLink),
               onTap: () => Navigator.pop(context, 'paste'),
             ),
-            if (app.group(groupId)!.state.nostrRelays.isNotEmpty)
-              ListTile(
-                leading: const Icon(Icons.cloud_sync),
-                title: Text(l.groupSyncViaRelays),
-                onTap: () => Navigator.pop(context, 'relays'),
-              ),
           ],
         ),
       ),
     );
     if (!context.mounted) return;
-    if (choice == 'relays') {
-      String message;
-      try {
-        final r = await app.syncViaRelays(app.group(groupId)!);
-        message = r == null
-            ? l.groupRelaySyncOff
-            : l.groupSynced(r.sent, r.received);
-      } catch (e) {
-        message = l.groupRelaySyncFailed('$e');
-      }
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(message)));
-      }
-    } else if (choice == 'show') {
+    if (choice == 'show') {
       final address = await app.ensureListening();
       if (!context.mounted) return;
       if (address == null) {

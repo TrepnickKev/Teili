@@ -264,39 +264,58 @@ class AppController extends ChangeNotifier {
       return;
     }
     try {
-      final candidates = {
-        ...g.peerAddresses.take(3),
-        ..._discovery.addresses.take(8),
-      };
-      for (final address in candidates) {
-        final addr = parseAddress(address);
-        // Skip this phone's own address. Android emulators all share
-        // 10.0.2.15, so an emulator's invite can point back at itself.
-        if (addr == null || address == _localAddress) continue;
-        try {
-          await syncWith(
-            g,
-            addr.$1,
-            addr.$2,
-            connectTimeout: const Duration(seconds: 3),
-          );
-        } catch (_) {
-          // That phone is off, asleep or on another network.
-        }
-      }
-      final relays = g.relays;
-      if (relays.isNotEmpty) {
-        try {
-          final r = await _nostr.sync(g, relays);
-          if (r.received > 0) await _commit(g);
-        } catch (_) {
-          // Offline, and nothing was merged; next round.
-        }
-      }
+      await _syncPass(g);
     } finally {
       _syncRunning.remove(g.groupId);
       if (_syncAgain.remove(g.groupId)) _pushChanges(g);
     }
+  }
+
+  /// Syncs [g] right away, the way the sync button in a group does, and
+  /// says how much went each way. Null when no phone and no relay could be
+  /// reached.
+  Future<SyncResult?> syncNow(GroupReplica g) => _syncPass(g);
+
+  /// One round with members' phones met before, Teili phones on the Wi-Fi
+  /// and the group's relays if it uses them. Null if none answered.
+  Future<SyncResult?> _syncPass(GroupReplica g) async {
+    var sent = 0, received = 0, reached = false;
+    final candidates = {
+      ...g.peerAddresses.take(3),
+      ..._discovery.addresses.take(8),
+    };
+    for (final address in candidates) {
+      final addr = parseAddress(address);
+      // Skip this phone's own address. Android emulators all share
+      // 10.0.2.15, so an emulator's invite can point back at itself.
+      if (addr == null || address == _localAddress) continue;
+      try {
+        final r = await syncWith(
+          g,
+          addr.$1,
+          addr.$2,
+          connectTimeout: const Duration(seconds: 3),
+        );
+        sent += r.sent;
+        received += r.received;
+        reached = true;
+      } catch (_) {
+        // That phone is off, asleep, on another network or not in the group.
+      }
+    }
+    final relays = g.relays;
+    if (relays.isNotEmpty) {
+      try {
+        final r = await _nostr.sync(g, relays);
+        if (r.received > 0) await _commit(g);
+        sent += r.sent;
+        received += r.received;
+        reached = true;
+      } catch (_) {
+        // Offline, and nothing was merged; next round.
+      }
+    }
+    return reached ? SyncResult(sent: sent, received: received) : null;
   }
 
   /// Where others can pay this member back; shared with every group.
@@ -862,16 +881,6 @@ class AppController extends ChangeNotifier {
     await g.append(me, EventType.groupSettings, {'nostrRelays': relays});
     await _commit(g);
     _pushChanges(g);
-  }
-
-  /// Fetches from and publishes to the group's relays. No-op when the group
-  /// has not opted in.
-  Future<SyncResult?> syncViaRelays(GroupReplica g) async {
-    final relays = g.relays;
-    if (relays.isEmpty) return null;
-    final r = await _nostr.sync(g, relays);
-    if (r.received > 0) await _commit(g);
-    return r;
   }
 
   /// Sends local changes out right away instead of waiting for the timer.

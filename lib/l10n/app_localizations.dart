@@ -503,11 +503,23 @@ abstract class AppLocalizations {
   /// **'Copy address'**
   String get aboutCopyAddress;
 
-  /// No description provided for @groupSyncNearby.
+  /// No description provided for @groupSyncNow.
   ///
   /// In en, this message translates to:
-  /// **'Sync with a nearby member'**
-  String get groupSyncNearby;
+  /// **'Sync now'**
+  String get groupSyncNow;
+
+  /// No description provided for @groupSyncWithCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with a code'**
+  String get groupSyncWithCode;
+
+  /// No description provided for @groupSyncNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach anyone in the group. Check the connection and try again.'**
+  String get groupSyncNobody;
 
   /// No description provided for @groupInvite.
   ///
@@ -587,29 +599,11 @@ abstract class AppLocalizations {
   /// **'Paste a member\'s sync link'**
   String get groupPasteSyncLink;
 
-  /// No description provided for @groupSyncViaRelays.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync via Nostr relays'**
-  String get groupSyncViaRelays;
-
-  /// No description provided for @groupRelaySyncOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Relay sync is off for this group (Wi-Fi only)'**
-  String get groupRelaySyncOff;
-
   /// No description provided for @groupSynced.
   ///
   /// In en, this message translates to:
   /// **'Synced. Sent {sent}, received {received}'**
   String groupSynced(int sent, int received);
-
-  /// No description provided for @groupRelaySyncFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Relay sync failed: {error}'**
-  String groupRelaySyncFailed(String error);
 
   /// No description provided for @groupConnectWifi.
   ///

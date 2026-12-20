@@ -2,6 +2,7 @@ import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'close_route.dart';
 
 /// Full-screen QR scanner (same zxing scanner as EmberSpark). Pops with the
 /// scanned text, or null.
@@ -32,7 +33,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
     final text = capture.barcode.text;
     if (text.isEmpty) return;
     _handled = true;
-    Navigator.of(context).pop(text);
+    closeRoute(context, text);
   }
 
   @override

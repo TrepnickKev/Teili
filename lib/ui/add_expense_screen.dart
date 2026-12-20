@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import 'activity_text.dart';
 import 'avatar.dart';
+import 'close_route.dart';
 import 'format.dart';
 
 /// Adds a bill, or edits [existing]. By default the bill is split equally
@@ -232,10 +233,12 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     setState(() => _saving = true);
     try {
       await _write(g, e, amount, participants, percentages, exact, weights);
-    } finally {
+    } catch (_) {
       if (mounted) setState(() => _saving = false);
+      rethrow;
     }
-    if (mounted) Navigator.pop(context);
+    // Stays saving, so a tap until the screen is gone saves nothing twice.
+    if (mounted) closeRoute(context);
   }
 
   Future<void> _write(

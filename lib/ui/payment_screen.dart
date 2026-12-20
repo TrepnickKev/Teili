@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import 'activity_text.dart' show expenseTitle;
 import 'add_expense_screen.dart' show billHistory;
+import 'close_route.dart';
 import 'format.dart';
 
 /// Records a payment between two members (cash, bank transfer, …), or
@@ -148,10 +149,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
           'date': _date.millisecondsSinceEpoch,
         });
       }
-    } finally {
+    } catch (_) {
       if (mounted) setState(() => _saving = false);
+      rethrow;
     }
-    if (mounted) Navigator.pop(context);
+    // Stays saving, so a tap until the screen is gone saves nothing twice.
+    if (mounted) closeRoute(context);
   }
 
   Future<void> _pickDate() async {

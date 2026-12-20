@@ -8,6 +8,7 @@ import '../core/lightning.dart';
 import '../core/split.dart';
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
+import 'close_route.dart';
 import 'format.dart';
 import 'qr_scan_screen.dart';
 
@@ -96,7 +97,7 @@ class _AddressDialogState extends State<_AddressDialog> {
     if (!mounted) return;
     switch (result) {
       case TargetOk(:final target):
-        Navigator.pop(context, target);
+        closeRoute(context, target);
       case TargetNotPay():
         setState(() {
           _checking = false;

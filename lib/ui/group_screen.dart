@@ -12,6 +12,7 @@ import 'add_expense_screen.dart';
 import 'avatar.dart';
 import 'bill_search.dart';
 import 'categories_screen.dart';
+import 'close_route.dart';
 import 'earlier_bills_dialog.dart';
 import 'format.dart';
 import 'paste_code_dialog.dart';
@@ -28,10 +29,33 @@ class GroupScreen extends StatelessWidget {
   /// Members a "share earlier bills?" dialog is currently open for.
   static final Set<String> _asking = {};
 
+  /// Groups waiting for the screen on top of them to close before asking.
+  static final Set<String> _waiting = {};
+
+  void _askWhenShown(BuildContext context, ModalRoute<Object?> route) {
+    final animation = route.secondaryAnimation;
+    if (animation == null || !_waiting.add(groupId)) return;
+    void listener(AnimationStatus status) {
+      if (status != AnimationStatus.dismissed) return;
+      animation.removeStatusListener(listener);
+      _waiting.remove(groupId);
+      if (context.mounted && route.isCurrent) _maybeAskAboutNewcomers(context);
+    }
+
+    animation.addStatusListener(listener);
+  }
+
   /// Asks the inviter about newcomers once their join has synced in.
   void _maybeAskAboutNewcomers(BuildContext context) {
     final g = app.group(groupId);
     if (g == null || !context.mounted) return;
+    // Not over another screen, such as a bill being added. Asked once the
+    // group is shown again.
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) {
+      _askWhenShown(context, route);
+      return;
+    }
     for (final m in app.pendingJoinPrompts(g)) {
       if (!_asking.add(m.id)) continue;
       showEarlierBillsDialog(
@@ -382,7 +406,7 @@ class GroupScreen extends StatelessWidget {
       ),
     );
     if (ok != true || !context.mounted) return;
-    Navigator.of(context).pop();
+    closeRoute(context);
     await app.deleteGroupLocally(groupId);
   }
 }

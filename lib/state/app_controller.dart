@@ -100,10 +100,12 @@ class AppController extends ChangeNotifier {
 
   /// Whether groups sync with nearby phones and the relays on their own.
   /// Tests turn it off, so nothing writes to their folder after they end.
-  final bool backgroundSync;
+  bool backgroundSync;
 
   final NostrSync _nostr = NostrSync();
-  final Set<String> _syncRunning = {};
+
+  /// The sync round running per group, see [_syncPass].
+  final Map<String, _SyncPass> _syncRunning = {};
   final Set<String> _syncAgain = {};
   Timer? _syncTimer;
   AppLifecycleListener? _lifecycle;
@@ -252,43 +254,61 @@ class AppController extends ChangeNotifier {
     }
   }
 
-  /// Syncs [g] with members' phones it has met before and Teili phones
-  /// found on the Wi-Fi, then with its relays if enabled. A found phone that
-  /// is not in the group refuses, which costs one short connection.
+  /// Syncs [g] with members' phones it has met before, Teili phones found
+  /// on the Wi-Fi and its relays if enabled. A found phone that is not in
+  /// the group refuses, which costs one short connection.
   /// If called while a sync of [g] runs, it runs once more afterwards so
   /// fresh local changes still go out.
   Future<void> syncGroupInBackground(GroupReplica g) async {
     if (!backgroundSync) return;
-    if (!_syncRunning.add(g.groupId)) {
+    if (_syncRunning.containsKey(g.groupId)) {
       _syncAgain.add(g.groupId);
       return;
     }
-    try {
-      await _syncPass(g);
-    } finally {
-      _syncRunning.remove(g.groupId);
-      if (_syncAgain.remove(g.groupId)) _pushChanges(g);
-    }
+    await _startPass(g).done;
   }
 
-  /// Syncs [g] right away, the way the sync button in a group does, and
-  /// says how much went each way. Null when no phone and no relay could be
-  /// reached.
-  Future<SyncResult?> syncNow(GroupReplica g) => _syncPass(g);
+  /// Syncs [g] right away, the way the sync button in a group does. Joins a
+  /// round that is already running rather than starting a second one.
+  /// Gives up waiting after [wait], while the round itself finishes in the
+  /// background. Returns how many new changes came in since the call, or
+  /// null when no phone and no relay could be reached by then.
+  Future<int?> syncNow(
+    GroupReplica g, {
+    Duration wait = const Duration(seconds: 20),
+  }) async {
+    final before = g.events.length;
+    final pass = _syncRunning[g.groupId] ?? _startPass(g);
+    try {
+      await pass.done.timeout(wait);
+    } on TimeoutException {
+      // Still trying, it carries on without the button.
+    }
+    if (!pass.reached) return null;
+    return g.events.length - before;
+  }
+
+  _SyncPass _startPass(GroupReplica g) {
+    final pass = _SyncPass();
+    _syncRunning[g.groupId] = pass;
+    pass.done = _syncPass(g, pass).whenComplete(() {
+      _syncRunning.remove(g.groupId);
+      if (_syncAgain.remove(g.groupId)) _pushChanges(g);
+    });
+    return pass;
+  }
 
   /// One round with members' phones met before, Teili phones on the Wi-Fi
-  /// and the group's relays if it uses them. Null if none answered.
-  Future<SyncResult?> _syncPass(GroupReplica g) async {
-    var sent = 0, received = 0, reached = false;
-    final candidates = {
-      ...g.peerAddresses.take(3),
-      ..._discovery.addresses.take(8),
-    };
-    for (final address in candidates) {
+  /// and the group's relays if it uses them, all at once. Marks [pass] as
+  /// reached as soon as one of them answers.
+  Future<void> _syncPass(GroupReplica g, _SyncPass pass) async {
+    final relays = g.relays;
+    var lanReceived = 0;
+    Future<void> phone(String address) async {
       final addr = parseAddress(address);
       // Skip this phone's own address. Android emulators all share
       // 10.0.2.15, so an emulator's invite can point back at itself.
-      if (addr == null || address == _localAddress) continue;
+      if (addr == null || address == _localAddress) return;
       try {
         final r = await syncWith(
           g,
@@ -296,26 +316,36 @@ class AppController extends ChangeNotifier {
           addr.$2,
           connectTimeout: const Duration(seconds: 3),
         );
-        sent += r.sent;
-        received += r.received;
-        reached = true;
+        lanReceived += r.received;
+        pass.reached = true;
       } catch (_) {
         // That phone is off, asleep, on another network or not in the group.
       }
     }
-    final relays = g.relays;
-    if (relays.isNotEmpty) {
+
+    Future<void> relay(String url) async {
       try {
-        final r = await _nostr.sync(g, relays);
+        final r = await _nostr.sync(g, [url]);
         if (r.received > 0) await _commit(g);
-        sent += r.sent;
-        received += r.received;
-        reached = true;
+        pass.reached = true;
       } catch (_) {
-        // Offline, and nothing was merged; next round.
+        // Offline or the relay is down; next round.
       }
     }
-    return reached ? SyncResult(sent: sent, received: received) : null;
+
+    await Future.wait([
+      for (final a in {
+        ...g.peerAddresses.take(3),
+        ..._discovery.addresses.take(8),
+      })
+        phone(a),
+      for (final url in relays) relay(url),
+    ]);
+    // What came in from phones goes on to the relays, for members who are
+    // not nearby.
+    if (lanReceived > 0 && relays.isNotEmpty) {
+      await Future.wait([for (final url in relays) relay(url)]);
+    }
   }
 
   /// Where others can pay this member back; shared with every group.
@@ -909,4 +939,12 @@ class AppController extends ChangeNotifier {
     _server?.stop();
     super.dispose();
   }
+}
+
+/// A sync round of one group, which the sync button can join.
+class _SyncPass {
+  late final Future<void> done;
+
+  /// Whether a phone or relay answered.
+  bool reached = false;
 }

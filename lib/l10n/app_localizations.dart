@@ -599,11 +599,23 @@ abstract class AppLocalizations {
   /// **'Paste a member\'s sync link'**
   String get groupPasteSyncLink;
 
-  /// No description provided for @groupSynced.
+  /// No description provided for @groupSyncedNew.
   ///
   /// In en, this message translates to:
-  /// **'Synced. Sent {sent}, received {received}'**
-  String groupSynced(int sent, int received);
+  /// **'Synced. {count} new'**
+  String groupSyncedNew(int count);
+
+  /// No description provided for @groupSyncedNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced. Nothing new'**
+  String get groupSyncedNothing;
+
+  /// No description provided for @groupSyncNobodyWifiOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach anyone in the group. Check the connection, or use Sync with a code in the menu.'**
+  String get groupSyncNobodyWifiOnly;
 
   /// No description provided for @groupConnectWifi.
   ///

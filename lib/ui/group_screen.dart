@@ -251,12 +251,16 @@ class GroupScreen extends StatelessWidget {
     if (g == null) return;
     _syncing.value = {..._syncing.value, groupId};
     try {
-      final r = await app.syncNow(g);
+      final wifiOnly = g.relays.isEmpty;
+      final count = await app.syncNow(g);
       messenger.showSnackBar(
         SnackBar(
-          content: Text(
-            r == null ? l.groupSyncNobody : l.groupSynced(r.sent, r.received),
-          ),
+          content: Text(switch (count) {
+            null when wifiOnly => l.groupSyncNobodyWifiOnly,
+            null => l.groupSyncNobody,
+            0 => l.groupSyncedNothing,
+            final n => l.groupSyncedNew(n),
+          }),
         ),
       );
     } finally {
@@ -335,7 +339,9 @@ class GroupScreen extends StatelessWidget {
       String message;
       try {
         final r = await app.syncWith(app.group(groupId)!, addr.$1, addr.$2);
-        message = l.groupSynced(r.sent, r.received);
+        message = r.received == 0
+            ? l.groupSyncedNothing
+            : l.groupSyncedNew(r.received);
       } catch (e) {
         message = l.groupSyncFailed('$e');
       }

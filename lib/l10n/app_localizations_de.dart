@@ -308,9 +308,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groupPasteSyncLink => 'Sync-Link eines Mitglieds einfügen';
 
   @override
-  String groupSynced(int sent, int received) {
-    return 'Synchronisiert. $sent gesendet, $received empfangen';
+  String groupSyncedNew(int count) {
+    return 'Synchronisiert. $count neu';
   }
+
+  @override
+  String get groupSyncedNothing => 'Synchronisiert. Nichts Neues';
+
+  @override
+  String get groupSyncNobodyWifiOnly =>
+      'Niemand aus der Gruppe erreicht. Prüf die Verbindung oder nutz „Mit Code synchronisieren“ im Menü.';
 
   @override
   String get groupConnectWifi =>

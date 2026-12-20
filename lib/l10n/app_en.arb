@@ -153,17 +153,10 @@
   "groupShowSyncCode": "Show my sync code",
   "groupScanSyncCode": "Scan a member's sync code",
   "groupPasteSyncLink": "Paste a member's sync link",
-  "groupSynced": "Synced. Sent {sent}, received {received}",
-  "@groupSynced": {
-    "placeholders": {
-      "sent": {
-        "type": "int"
-      },
-      "received": {
-        "type": "int"
-      }
-    }
-  },
+  "groupSyncedNew": "Synced. {count} new",
+  "@groupSyncedNew": {"placeholders": {"count": {"type": "int"}}},
+  "groupSyncedNothing": "Synced. Nothing new",
+  "groupSyncNobodyWifiOnly": "Couldn't reach anyone in the group. Check the connection, or use Sync with a code in the menu.",
   "groupConnectWifi": "Connect to Wi-Fi to sync nearby",
   "groupSyncCodeTitle": "Sync code",
   "groupSyncCodeExplanation": "Another member on the same Wi-Fi scans this to exchange all new bills both ways.",

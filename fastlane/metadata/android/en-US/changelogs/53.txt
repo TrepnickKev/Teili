@@ -1,0 +1,8 @@
+➕Added Split unequally and By shares for bills
+➕Added a You owe badge to the group list
+➕Added invite links that open Teili from any messenger
+➕Added a progress dialog while joining
+⭐Changed the + to invite someone on the Members tab
+⭐Changed the sync button to sync right away, codes are under ⋮
+🩹Fixed bills sometimes being saved twice
+Older versions show unequal and share splits as percentages, which can differ by a few cents

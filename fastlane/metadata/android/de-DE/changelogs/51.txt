@@ -1,0 +1,8 @@
+➕Hinzugefügt Ungleich aufteilen und Nach Anteilen für Rechnungen
+➕Hinzugefügt „Du schuldest“ in der Gruppenliste
+➕Hinzugefügt Einladungslinks, die Teili aus jedem Messenger öffnen
+➕Hinzugefügt eine Anzeige beim Beitreten
+⭐Geändert das + lädt unter Mitglieder jemanden ein
+⭐Geändert der Sync-Knopf synchronisiert sofort, Codes sind unter ⋮
+🩹Behoben doppelt gespeicherte Rechnungen
+Ältere Versionen zeigen ungleiche Aufteilungen und Anteile als Prozente, die um ein paar Cent abweichen können

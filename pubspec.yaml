@@ -1,7 +1,7 @@
 name: teili
 description: Split bills with friends and family. Groups live only on members' phones and sync peer-to-peer.
 publish_to: 'none'
-version: 0.3.0+4
+version: 0.4.0+5
 
 environment:
   sdk: '^3.14.0'

@@ -26,6 +26,23 @@ import 'package:cryptography/cryptography.dart';
 /// It travels to other members as is; screens show it translated.
 const settledWithLightningTitle = 'Settled up with Lightning';
 
+/// The keys of a bill's event that say how it is split. Exact amounts and
+/// shares also carry the nearest percentages, which older versions of
+/// Teili understand. Unused keys are null, so an edit also clears
+/// a split the bill had before.
+Map<String, Object?> splitBody({
+  Map<String, int>? percentages,
+  Map<String, int>? exactAmounts,
+  Map<String, int>? weights,
+}) {
+  final parts = exactAmounts ?? weights;
+  return {
+    'percentages': parts == null ? percentages : approximatePercentages(parts),
+    'amounts': exactAmounts,
+    'shares': weights,
+  };
+}
+
 /// What joining from an invite is doing, for the progress shown meanwhile.
 enum JoinStep {
   /// Syncing with the inviter's phone on the same network.
@@ -442,6 +459,8 @@ class AppController extends ChangeNotifier {
     required List<String> participants,
     required DateTime date,
     Map<String, int>? percentages,
+    Map<String, int>? exactAmounts,
+    Map<String, int>? weights,
     bool settlement = false,
     String? categoryId,
   }) async {
@@ -452,7 +471,11 @@ class AppController extends ChangeNotifier {
       'amount': amount,
       'payer': payer,
       'participants': participants,
-      'percentages': ?percentages,
+      ...splitBody(
+        percentages: percentages,
+        exactAmounts: exactAmounts,
+        weights: weights,
+      )..removeWhere((_, v) => v == null),
       'date': date.millisecondsSinceEpoch,
       if (settlement) 'settlement': true,
       'category': ?categoryId,

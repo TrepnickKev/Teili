@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/group_replica.dart';
+import '../core/group_state.dart';
 import '../core/invite.dart';
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
@@ -74,6 +75,9 @@ class HomeScreen extends StatelessWidget {
                           final s = g.state;
                           final joined = s.isActiveMember(app.me.publicKeyHex);
                           final range = s.billDateRange;
+                          final owed = joined
+                              ? amountYouOwe(s, app.me.publicKeyHex)
+                              : 0;
                           return ListTile(
                             leading: const Icon(Icons.group),
                             trailing: joined && s.settledUp
@@ -81,6 +85,12 @@ class HomeScreen extends StatelessWidget {
                                     avatar: const Icon(Icons.check, size: 16),
                                     label: Text(l.homeSettledUp),
                                     visualDensity: VisualDensity.compact,
+                                  )
+                                : owed > 0
+                                ? _OweChip(
+                                    l.homeYouOwe(
+                                      formatMoney(owed, s.currency, l),
+                                    ),
                                   )
                                 : null,
                             title: Text(
@@ -377,5 +387,31 @@ class HomeScreen extends StatelessWidget {
       ),
     );
     return ok == true ? keepName : null;
+  }
+}
+
+/// What [me] has to pay others in total in a group, in minor units of its
+/// currency. Zero when they owe nothing or are owed money.
+int amountYouOwe(GroupState s, String me) {
+  final balance = s.balances[me] ?? 0;
+  return balance < 0 ? -balance : 0;
+}
+
+/// Shows in the group list what you owe, like the settled-up chip but in
+/// the warning colours of the theme, so it reads well light and dark.
+class _OweChip extends StatelessWidget {
+  const _OweChip(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Chip(
+      avatar: Icon(Icons.arrow_outward, size: 16, color: c.onErrorContainer),
+      label: Text(text, style: TextStyle(color: c.onErrorContainer)),
+      backgroundColor: c.errorContainer,
+      side: BorderSide.none,
+      visualDensity: VisualDensity.compact,
+    );
   }
 }

@@ -75,6 +75,8 @@ class Expense {
     required this.createdBy,
     this.addedLamport = 0,
     this.percentages,
+    this.exactAmounts,
+    this.weights,
     this.settlement = false,
     this.categoryId,
   });
@@ -100,6 +102,23 @@ class Expense {
   /// the bill is split equally.
   Map<String, int>? percentages;
 
+  /// Minor units per participant, adding up to [amount], when the bill is
+  /// split unequally. Wins over [percentages], which are then only there
+  /// for older versions of Teili.
+  Map<String, int>? exactAmounts;
+
+  /// Thousandths of a share per participant (see [oneShare]) when the bill
+  /// is split by shares. Wins over [percentages] like [exactAmounts].
+  Map<String, int>? weights;
+
+  SplitKind get splitKind => exactAmounts != null
+      ? SplitKind.exact
+      : weights != null
+      ? SplitKind.shares
+      : percentages != null
+      ? SplitKind.percentage
+      : SplitKind.equal;
+
   /// ms since epoch, as entered by the user.
   int date;
   final String createdBy;
@@ -110,6 +129,8 @@ class Expense {
     payer: payer,
     participants: participants,
     percentages: percentages,
+    exactAmounts: exactAmounts,
+    weights: weights,
   );
 }
 
@@ -370,9 +391,9 @@ class GroupState {
   bool isActiveMember(String id) => members[id]?.left == false;
 
   /// Bills added before [memberId] joined that do not include them yet.
-  /// Bills split by percentage are left out: adding someone to them would
-  /// need new percentages for everyone. Payments are left out too: they
-  /// were between two members only.
+  /// Only bills split equally count. Adding someone to any other split would
+  /// need new parts for everyone. Payments are left out too, they were
+  /// between two members only.
   List<Expense> earlierBillsWithout(String memberId) {
     final m = members[memberId];
     if (m == null || m.left) return const [];
@@ -381,7 +402,7 @@ class GroupState {
           (e) =>
               e.addedLamport < m.joinLamport &&
               !e.settlement &&
-              e.percentages == null &&
+              e.splitKind == SplitKind.equal &&
               !e.participants.contains(memberId),
         )
         .toList();
@@ -687,9 +708,16 @@ class GroupState {
             'participants': exp.participants,
             'date': exp.date,
             'category': exp.categoryId,
-            // Keep the percentages unless the participants change; new
-            // participants without new percentages are split equally.
-            if (!b.containsKey('participants')) 'percentages': exp.percentages,
+            // Keep how the bill is split unless the edit says how, or
+            // changes who takes part. New participants without a new split
+            // are split equally. Exact amounts also need the same total.
+            // Older versions always send percentages, so their edits
+            // replace exact amounts and shares too.
+            if (!_saysSplit(b) && !b.containsKey('participants')) ...{
+              'percentages': exp.percentages,
+              'shares': exp.weights,
+              if (!b.containsKey('amount')) 'amounts': exp.exactAmounts,
+            },
             ...b,
             // Whether it is a payment is fixed when it is added.
             'settlement': exp.settlement,
@@ -753,13 +781,42 @@ class GroupState {
   void _moveTo(Expense x) {
     x.payer = resolve(x.payer);
     x.participants = x.participants.map(resolve).toSet().toList()..sort();
-    final p = x.percentages;
-    if (p != null) {
+    Map<String, int>? move(Map<String, int>? p) {
+      if (p == null) return null;
       final moved = <String, int>{};
       p.forEach((k, v) => moved[resolve(k)] = (moved[resolve(k)] ?? 0) + v);
-      x.percentages = moved;
+      return moved;
     }
+
+    x.percentages = move(x.percentages);
+    x.exactAmounts = move(x.exactAmounts);
+    x.weights = move(x.weights);
   }
+
+  static bool _saysSplit(Map<String, Object?> b) =>
+      b.containsKey('percentages') ||
+      b.containsKey('amounts') ||
+      b.containsKey('shares');
+
+  /// A positive whole number per participant, merged by whoever stands for
+  /// each id now. Null when [raw] is missing, and [invalid] when it is not
+  /// one positive number for each of [people].
+  Map<String, int>? _perPerson(Object? raw, Set<String> people) {
+    if (raw is! Map) return null;
+    final out = <String, int>{};
+    for (final entry in raw.entries) {
+      final v = entry.value;
+      if (entry.key is! String || v is! int || v <= 0) return _invalid;
+      final who = resolve(entry.key as String);
+      out[who] = (out[who] ?? 0) + v;
+    }
+    if (out.length != people.length || !people.every(out.containsKey)) {
+      return _invalid;
+    }
+    return out;
+  }
+
+  static const Map<String, int> _invalid = {};
 
   Expense? _readExpense(
     String id,
@@ -778,25 +835,35 @@ class GroupState {
     if (participants == null || participants.isEmpty) return null;
     if (!participants.every(members.containsKey)) return null;
     final people = participants.toSet();
+    // Exact amounts win over shares, and both over percentages, which come
+    // along with them only for older versions.
+    Map<String, int>? exactAmounts;
+    Map<String, int>? weights;
     Map<String, int>? percentages;
-    final raw = b['percentages'];
-    if (raw != null) {
-      if (raw is! Map) return null;
-      percentages = {};
-      for (final entry in raw.entries) {
-        final v = entry.value;
-        if (entry.key is! String || v is! int || v <= 0) return null;
-        final who = resolve(entry.key as String);
-        percentages[who] = (percentages[who] ?? 0) + v;
+    for (final key in ['amounts', 'shares', 'percentages']) {
+      final raw = b[key];
+      if (raw == null) continue;
+      final parts = _perPerson(raw, people);
+      if (parts == null || identical(parts, _invalid)) return null;
+      final sum = parts.values.fold(0, (a, v) => a + v);
+      switch (key) {
+        case 'amounts':
+          if (sum != amount) return null;
+          exactAmounts = parts;
+        case 'shares':
+          weights = parts;
+        case 'percentages':
+          if (sum != fullShare) return null;
+          percentages = parts;
       }
-      if (percentages.length != people.length ||
-          !people.every(percentages.containsKey) ||
-          percentages.values.fold(0, (a, v) => a + v) != fullShare) {
-        return null;
-      }
+      break;
     }
     final settlement =
-        b['settlement'] == true && people.length == 1 && percentages == null;
+        b['settlement'] == true &&
+        people.length == 1 &&
+        percentages == null &&
+        exactAmounts == null &&
+        weights == null;
     final category = b['category'];
     final exp = Expense(
       id: id,
@@ -808,6 +875,8 @@ class GroupState {
       createdBy: createdBy,
       addedLamport: addedLamport,
       percentages: percentages,
+      exactAmounts: exactAmounts,
+      weights: weights,
       settlement: settlement,
       categoryId: !settlement && category is String && category.isNotEmpty
           ? category

@@ -1,6 +1,7 @@
 import '../core/lightning.dart';
 import '../core/events.dart';
 import '../core/group_state.dart';
+import '../core/split.dart' show SplitKind;
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart' show settledWithLightningTitle;
 import 'format.dart';
@@ -17,15 +18,18 @@ String expenseTitle(Expense e, GroupState s, AppLocalizations l) {
   );
 }
 
-/// Who shares a bill. One person is named, more are counted, and a split by
-/// percentage says so.
+/// Who shares a bill. One person is named, more are counted, and any split
+/// but an equal one says how.
 String billSplitText(Expense e, GroupState s, AppLocalizations l) {
   if (e.participants.length == 1) {
     return l.billForOne(s.members[e.participants.single]?.name ?? '?');
   }
-  return e.percentages == null
-      ? l.billSplitWays(e.participants.length)
-      : l.billSplitByPercentage;
+  return switch (e.splitKind) {
+    SplitKind.equal => l.billSplitWays(e.participants.length),
+    SplitKind.percentage => l.billSplitByPercentage,
+    SplitKind.exact => l.billSplitUnequally,
+    SplitKind.shares => l.billSplitByShares,
+  };
 }
 
 /// Words a history entry, e.g. "Bob added Dinner (45.00 EUR)".
@@ -146,16 +150,24 @@ List<String> billChanges(
       ids.map((id) => s.members[id]?.name ?? '?').join(', ');
   if (added.isNotEmpty) out.add(l.changeAdded(names(added)));
   if (removed.isNotEmpty) out.add(l.changeRemoved(names(removed)));
-  final splitBefore = before.percentages;
-  final splitAfter = after.percentages;
-  if ((splitBefore == null) != (splitAfter == null)) {
-    out.add(
-      splitAfter == null ? l.changeSplitEqually : l.changeSplitByPercentage,
-    );
-  } else if (splitBefore != null &&
-      splitAfter != null &&
-      splitBefore.entries.any((e) => splitAfter[e.key] != e.value)) {
-    out.add(l.changeNewPercentages);
+  final kind = after.splitKind;
+  if (before.splitKind != kind) {
+    out.add(switch (kind) {
+      SplitKind.equal => l.changeSplitEqually,
+      SplitKind.percentage => l.changeSplitByPercentage,
+      SplitKind.exact => l.changeSplitUnequally,
+      SplitKind.shares => l.changeSplitByShares,
+    });
+  } else {
+    bool differ(Map<String, int>? a, Map<String, int>? b) =>
+        a != null && b != null && a.entries.any((e) => b[e.key] != e.value);
+    if (differ(before.percentages, after.percentages)) {
+      out.add(l.changeNewPercentages);
+    } else if (differ(before.exactAmounts, after.exactAmounts)) {
+      out.add(l.changeNewAmounts);
+    } else if (differ(before.weights, after.weights)) {
+      out.add(l.changeNewShares);
+    }
   }
   if (_dayKey(before.date) != _dayKey(after.date)) {
     out.add(

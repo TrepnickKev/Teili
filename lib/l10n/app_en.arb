@@ -295,6 +295,25 @@
   "expenseSplitEqually": "Split equally",
   "expenseByPercentage": "By percentage",
   "expensePercentTotal": "Total {total} % of 100 %",
+  "expenseSplitHow": "Split",
+  "expenseSplitUnequally": "Split unequally",
+  "expenseByShares": "By shares",
+  "expenseEnterAmountFirst": "Enter the amount first",
+  "expenseEnterAmounts": "Enter an amount above 0 for everyone in the bill",
+  "expenseExactDone": "Adds up to the amount",
+  "expenseExactLeft": "{amount} still to split",
+  "@expenseExactLeft": {"placeholders": {"amount": {"type": "String"}}},
+  "expenseExactOver": "{amount} too much",
+  "@expenseExactOver": {"placeholders": {"amount": {"type": "String"}}},
+  "expenseEnterShares": "Enter a share above 0 for everyone in the bill",
+  "expenseSharesTotal": "{total} shares in all",
+  "@expenseSharesTotal": {"placeholders": {"total": {"type": "String"}}},
+  "billSplitUnequally": "split unequally",
+  "billSplitByShares": "split by shares",
+  "changeSplitUnequally": "split unequally",
+  "changeSplitByShares": "split by shares",
+  "changeNewAmounts": "new amounts",
+  "changeNewShares": "new shares",
   "@expensePercentTotal": {
     "placeholders": {
       "total": {
@@ -830,6 +849,8 @@
     }
   },
   "homeSettledUp": "Settled up",
+  "homeYouOwe": "You owe {amount}",
+  "@homeYouOwe": {"placeholders": {"amount": {"type": "String"}}},
   "billSettlementPair": "{from} → {to}",
   "@billSettlementPair": {
     "placeholders": {

@@ -10,7 +10,8 @@ import 'avatar.dart';
 import 'format.dart';
 
 /// Adds a bill, or edits [existing]. By default the bill is split equally
-/// among all current members. It can also be split by percentage.
+/// among all current members. It can also be split by percentage, by exact
+/// amounts or by shares.
 class AddExpenseScreen extends StatefulWidget {
   const AddExpenseScreen({
     super.key,
@@ -46,8 +47,10 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   bool _saving = false;
   late DateTime _date;
   late Set<String> _participants;
-  bool _byPercentage = false;
+  SplitKind _kind = SplitKind.equal;
   final Map<String, TextEditingController> _percent = {};
+  final Map<String, TextEditingController> _exact = {};
+  final Map<String, TextEditingController> _share = {};
 
   GroupState get _state => widget.app.group(widget.groupId)!.state;
 
@@ -60,11 +63,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     final e = widget.existing;
     if (_amountFilled || e == null) return;
     _amountFilled = true;
-    _amount.text = formatMoney(
-      e.amount,
-      '',
-      AppLocalizations.of(context)!,
-    ).trim();
+    final l = AppLocalizations.of(context)!;
+    _amount.text = formatMoney(e.amount, '', l).trim();
+    _fillExact(l);
   }
 
   @override
@@ -78,15 +79,12 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     _participants =
         e?.participants.toSet() ??
         _state.activeMembers.map((m) => m.id).toSet();
-    final percentages = e?.percentages;
-    if (percentages != null) {
-      _byPercentage = true;
-      percentages.forEach(
-        (id, p) => _controllerFor(id).text = formatPercent(p),
-      );
-    } else {
-      _resetPercentages();
-    }
+    _kind = e?.splitKind ?? SplitKind.equal;
+    _resetParts();
+    e?.percentages?.forEach(
+      (id, p) => _controllerFor(id).text = formatPercent(p),
+    );
+    e?.weights?.forEach((id, w) => _shareFor(id).text = formatShare(w));
   }
 
   @override
@@ -95,7 +93,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     _amount.dispose();
     _category.dispose();
     _categoryFocus.dispose();
-    for (final c in _percent.values) {
+    for (final c in [..._percent.values, ..._exact.values, ..._share.values]) {
       c.dispose();
     }
     super.dispose();
@@ -103,13 +101,88 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
   TextEditingController _controllerFor(String id) =>
       _percent.putIfAbsent(id, TextEditingController.new);
+  TextEditingController _exactFor(String id) =>
+      _exact.putIfAbsent(id, TextEditingController.new);
+  TextEditingController _shareFor(String id) =>
+      _share.putIfAbsent(id, TextEditingController.new);
 
-  /// Gives every participant an equal percentage.
-  void _resetPercentages() {
+  /// Gives every participant an equal percentage and one share. Exact
+  /// amounts start from an equal split of the amount, filled in once the
+  /// amount is known, see [didChangeDependencies] and [_fillExact].
+  void _resetParts() {
     equalShares(
       fullShare,
       _participants,
     ).forEach((id, p) => _controllerFor(id).text = formatPercent(p));
+    for (final id in _participants) {
+      _shareFor(id).text = formatShare(oneShare);
+    }
+    _exactFilled = false;
+  }
+
+  /// Whether the exact amounts were filled in for the current people.
+  bool _exactFilled = false;
+
+  /// Fills in exact amounts, the bill's own when editing it with the same
+  /// people, otherwise an equal split of the amount.
+  void _fillExact(AppLocalizations l) {
+    if (_exactFilled) return;
+    final e = widget.existing;
+    final own = e?.exactAmounts;
+    final amount = parseMoney(_amount.text);
+    final parts =
+        own != null &&
+            {...own.keys}.containsAll(_participants) &&
+            own.length == _participants.length
+        ? own
+        : amount == null || amount <= 0
+        ? null
+        : equalShares(amount, _participants);
+    if (parts == null) return;
+    _exactFilled = true;
+    parts.forEach((id, v) => _exactFor(id).text = formatMoney(v, '', l).trim());
+  }
+
+  /// The entered exact amounts, or null if one is empty, invalid or zero.
+  Map<String, int>? get _enteredExact {
+    final out = <String, int>{};
+    for (final id in _participants) {
+      final v = parseMoney(_exactFor(id).text);
+      if (v == null || v <= 0) return null;
+      out[id] = v;
+    }
+    return out;
+  }
+
+  int get _exactTotal => _participants.fold(
+    0,
+    (sum, id) => sum + (parseMoney(_exactFor(id).text) ?? 0),
+  );
+
+  /// The entered shares, or null if one is empty, invalid or zero.
+  Map<String, int>? get _enteredShares {
+    final out = <String, int>{};
+    for (final id in _participants) {
+      final v = parseShare(_shareFor(id).text);
+      if (v == null || v <= 0) return null;
+      out[id] = v;
+    }
+    return out;
+  }
+
+  /// Whether the split as entered can be saved. A percentage split says
+  /// what is wrong when saving instead, as it did before.
+  bool get _splitComplete {
+    switch (_kind) {
+      case SplitKind.equal:
+      case SplitKind.percentage:
+        return true;
+      case SplitKind.exact:
+        final amount = parseMoney(_amount.text);
+        return _enteredExact != null && amount != null && _exactTotal == amount;
+      case SplitKind.shares:
+        return _enteredShares != null;
+    }
   }
 
   /// The entered percentages, or null if one is empty, invalid or zero.
@@ -136,9 +209,11 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
       _tell(l.expenseEnterDescriptionAmount);
       return;
     }
-    if (_participants.isEmpty) return;
+    if (_participants.isEmpty || !_splitComplete) return;
     Map<String, int>? percentages;
-    if (_byPercentage) {
+    final exact = _kind == SplitKind.exact ? _enteredExact : null;
+    final weights = _kind == SplitKind.shares ? _enteredShares : null;
+    if (_kind == SplitKind.percentage) {
       percentages = _enteredPercentages;
       if (percentages == null) {
         _tell(l.expenseEnterPercentages);
@@ -156,7 +231,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     final e = widget.existing;
     setState(() => _saving = true);
     try {
-      await _write(g, e, amount, participants, percentages);
+      await _write(g, e, amount, participants, percentages, exact, weights);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -169,6 +244,8 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     int amount,
     List<String> participants,
     Map<String, int>? percentages,
+    Map<String, int>? exact,
+    Map<String, int>? weights,
   ) async {
     final category = e != null && !_categoryTouched
         ? e.categoryId
@@ -181,6 +258,8 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         payer: _payer,
         participants: participants,
         percentages: percentages,
+        exactAmounts: exact,
+        weights: weights,
         date: _date,
         categoryId: category,
       );
@@ -190,7 +269,11 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         'amount': amount,
         'payer': _payer,
         'participants': participants,
-        'percentages': percentages,
+        ...splitBody(
+          percentages: percentages,
+          exactAmounts: exact,
+          weights: weights,
+        ),
         'date': _date.millisecondsSinceEpoch,
         'category': category,
       });
@@ -225,10 +308,19 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   Map<String, int>? get _preview {
     final amount = parseMoney(_amount.text);
     if (amount == null || amount <= 0 || _participants.isEmpty) return null;
-    if (!_byPercentage) return equalShares(amount, _participants);
-    final percentages = _enteredPercentages;
-    if (percentages == null || _enteredTotal != fullShare) return null;
-    return percentageShares(amount, percentages);
+    switch (_kind) {
+      case SplitKind.equal:
+        return equalShares(amount, _participants);
+      case SplitKind.percentage:
+        final percentages = _enteredPercentages;
+        if (percentages == null || _enteredTotal != fullShare) return null;
+        return percentageShares(amount, percentages);
+      case SplitKind.exact:
+        return null;
+      case SplitKind.shares:
+        final weights = _enteredShares;
+        return weights == null ? null : weightedShares(amount, weights);
+    }
   }
 
   /// The optional category, typed with suggestions from the group's
@@ -318,6 +410,69 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         ),
       );
 
+  /// The field for a participant's part, or null for an equal split.
+  Widget? _partField(String id, String currency) {
+    final (controller, suffix) = switch (_kind) {
+      SplitKind.equal => (null, null),
+      SplitKind.percentage => (_controllerFor(id), '%'),
+      SplitKind.exact => (_exactFor(id), currency),
+      SplitKind.shares => (_shareFor(id), null),
+    };
+    if (controller == null) return null;
+    return SizedBox(
+      width: _kind == SplitKind.exact ? 112 : 88,
+      child: TextField(
+        controller: controller,
+        textAlign: TextAlign.end,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(suffixText: suffix),
+        onChanged: (_) => setState(() {}),
+      ),
+    );
+  }
+
+  /// How much of the amount is still to split, or that it adds up.
+  Widget _exactHint(GroupState s, AppLocalizations l, ThemeData theme) {
+    final amount = parseMoney(_amount.text);
+    final left = (amount ?? 0) - _exactTotal;
+    final ok = _splitComplete;
+    final text = amount == null || amount <= 0
+        ? l.expenseEnterAmountFirst
+        : _enteredExact == null
+        ? l.expenseEnterAmounts
+        : left == 0
+        ? l.expenseExactDone
+        : left > 0
+        ? l.expenseExactLeft(formatMoney(left, s.currency, l))
+        : l.expenseExactOver(formatMoney(-left, s.currency, l));
+    return _hint(text, ok, theme);
+  }
+
+  /// How many shares there are in all.
+  Widget _sharesHint(AppLocalizations l, ThemeData theme) {
+    final weights = _enteredShares;
+    return _hint(
+      weights == null
+          ? l.expenseEnterShares
+          : l.expenseSharesTotal(
+              formatShare(weights.values.fold(0, (a, w) => a + w)),
+            ),
+      weights != null,
+      theme,
+    );
+  }
+
+  Widget _hint(String text, bool ok, ThemeData theme) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Text(
+      text,
+      textAlign: TextAlign.end,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: ok ? null : theme.colorScheme.error,
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -335,7 +490,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: _saving ? null : _save,
+            onPressed: _saving || !_splitComplete ? null : _save,
             child: Text(l.commonSave),
           ),
         ],
@@ -354,7 +509,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               labelText: l.expenseAmount,
               suffixText: s.currency,
             ),
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => setState(() {
+              if (_kind == SplitKind.exact) _fillExact(l);
+            }),
           ),
           _categoryField(s, l),
           ListTile(
@@ -374,31 +531,38 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
             onChanged: (v) => setState(() => _payer = v ?? _payer),
           ),
           const SizedBox(height: 16),
-          SegmentedButton<bool>(
-            segments: [
-              ButtonSegment(value: false, label: Text(l.expenseSplitEqually)),
-              ButtonSegment(value: true, label: Text(l.expenseByPercentage)),
+          DropdownButtonFormField<SplitKind>(
+            initialValue: _kind,
+            decoration: InputDecoration(labelText: l.expenseSplitHow),
+            items: [
+              DropdownMenuItem(
+                value: SplitKind.equal,
+                child: Text(l.expenseSplitEqually),
+              ),
+              DropdownMenuItem(
+                value: SplitKind.exact,
+                child: Text(l.expenseSplitUnequally),
+              ),
+              DropdownMenuItem(
+                value: SplitKind.shares,
+                child: Text(l.expenseByShares),
+              ),
+              DropdownMenuItem(
+                value: SplitKind.percentage,
+                child: Text(l.expenseByPercentage),
+              ),
             ],
-            selected: {_byPercentage},
-            onSelectionChanged: (v) => setState(() => _byPercentage = v.first),
+            onChanged: (v) => setState(() {
+              _kind = v ?? _kind;
+              if (_kind == SplitKind.exact) _fillExact(l);
+            }),
           ),
           const SizedBox(height: 8),
           for (final m in candidates)
             CheckboxListTile(
               controlAffinity: ListTileControlAffinity.leading,
-              secondary: _byPercentage && _participants.contains(m.id)
-                  ? SizedBox(
-                      width: 88,
-                      child: TextField(
-                        controller: _controllerFor(m.id),
-                        textAlign: TextAlign.end,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration: const InputDecoration(suffixText: '%'),
-                        onChanged: (_) => setState(() {}),
-                      ),
-                    )
+              secondary: _participants.contains(m.id)
+                  ? _partField(m.id, s.currency) ?? MemberAvatar(m.id, size: 32)
                   : MemberAvatar(m.id, size: 32),
               title: Text(m.name),
               subtitle: preview?[m.id] == null
@@ -412,10 +576,13 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                   _participants.remove(m.id);
                 }
                 // A different set of people starts again from equal parts.
-                _resetPercentages();
+                _resetParts();
+                if (_kind == SplitKind.exact) _fillExact(l);
               }),
             ),
-          if (_byPercentage)
+          if (_kind == SplitKind.exact) _exactHint(s, l, theme),
+          if (_kind == SplitKind.shares) _sharesHint(l, theme),
+          if (_kind == SplitKind.percentage)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(

@@ -869,6 +869,102 @@ abstract class AppLocalizations {
   /// **'Total {total} % of 100 %'**
   String expensePercentTotal(String total);
 
+  /// No description provided for @expenseSplitHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get expenseSplitHow;
+
+  /// No description provided for @expenseSplitUnequally.
+  ///
+  /// In en, this message translates to:
+  /// **'Split unequally'**
+  String get expenseSplitUnequally;
+
+  /// No description provided for @expenseByShares.
+  ///
+  /// In en, this message translates to:
+  /// **'By shares'**
+  String get expenseByShares;
+
+  /// No description provided for @expenseEnterAmountFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount first'**
+  String get expenseEnterAmountFirst;
+
+  /// No description provided for @expenseEnterAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above 0 for everyone in the bill'**
+  String get expenseEnterAmounts;
+
+  /// No description provided for @expenseExactDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds up to the amount'**
+  String get expenseExactDone;
+
+  /// No description provided for @expenseExactLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} still to split'**
+  String expenseExactLeft(String amount);
+
+  /// No description provided for @expenseExactOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} too much'**
+  String expenseExactOver(String amount);
+
+  /// No description provided for @expenseEnterShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a share above 0 for everyone in the bill'**
+  String get expenseEnterShares;
+
+  /// No description provided for @expenseSharesTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} shares in all'**
+  String expenseSharesTotal(String total);
+
+  /// No description provided for @billSplitUnequally.
+  ///
+  /// In en, this message translates to:
+  /// **'split unequally'**
+  String get billSplitUnequally;
+
+  /// No description provided for @billSplitByShares.
+  ///
+  /// In en, this message translates to:
+  /// **'split by shares'**
+  String get billSplitByShares;
+
+  /// No description provided for @changeSplitUnequally.
+  ///
+  /// In en, this message translates to:
+  /// **'split unequally'**
+  String get changeSplitUnequally;
+
+  /// No description provided for @changeSplitByShares.
+  ///
+  /// In en, this message translates to:
+  /// **'split by shares'**
+  String get changeSplitByShares;
+
+  /// No description provided for @changeNewAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'new amounts'**
+  String get changeNewAmounts;
+
+  /// No description provided for @changeNewShares.
+  ///
+  /// In en, this message translates to:
+  /// **'new shares'**
+  String get changeNewShares;
+
   /// No description provided for @identityTitle.
   ///
   /// In en, this message translates to:
@@ -1600,6 +1696,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settled up'**
   String get homeSettledUp;
+
+  /// No description provided for @homeYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {amount}'**
+  String homeYouOwe(String amount);
 
   /// No description provided for @billSettlementPair.
   ///

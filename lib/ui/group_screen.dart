@@ -146,21 +146,41 @@ class GroupScreen extends StatelessWidget {
                   ],
                 ),
           floatingActionButton: joined
-              ? FloatingActionButton(
-                  tooltip: l.groupAddBill,
-                  child: const Icon(Icons.add),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          AddExpenseScreen(app: app, groupId: groupId),
-                    ),
-                  ),
+              ? Builder(
+                  // Below the tab controller, so it follows the tab shown.
+                  builder: (context) {
+                    final tabs = DefaultTabController.of(context);
+                    return ListenableBuilder(
+                      listenable: tabs.animation!,
+                      builder: (context, _) {
+                        final members =
+                            tabs.animation!.value.round() == membersTab;
+                        return FloatingActionButton(
+                          tooltip: members ? l.groupInvite : l.groupAddBill,
+                          child: Icon(members ? Icons.person_add : Icons.add),
+                          onPressed: () => members
+                              ? _invite(context)
+                              : Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => AddExpenseScreen(
+                                      app: app,
+                                      groupId: groupId,
+                                    ),
+                                  ),
+                                ),
+                        );
+                      },
+                    );
+                  },
                 )
               : null,
         ),
       );
     },
   );
+
+  /// The position of the Members tab, where the + invites someone.
+  static const membersTab = 2;
 
   Future<void> _invite(BuildContext context) async {
     final l = AppLocalizations.of(context)!;

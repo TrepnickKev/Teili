@@ -479,6 +479,62 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get expenseSplitHow => 'Split';
+
+  @override
+  String get expenseSplitUnequally => 'Split unequally';
+
+  @override
+  String get expenseByShares => 'By shares';
+
+  @override
+  String get expenseEnterAmountFirst => 'Enter the amount first';
+
+  @override
+  String get expenseEnterAmounts =>
+      'Enter an amount above 0 for everyone in the bill';
+
+  @override
+  String get expenseExactDone => 'Adds up to the amount';
+
+  @override
+  String expenseExactLeft(String amount) {
+    return '$amount still to split';
+  }
+
+  @override
+  String expenseExactOver(String amount) {
+    return '$amount too much';
+  }
+
+  @override
+  String get expenseEnterShares =>
+      'Enter a share above 0 for everyone in the bill';
+
+  @override
+  String expenseSharesTotal(String total) {
+    return '$total shares in all';
+  }
+
+  @override
+  String get billSplitUnequally => 'split unequally';
+
+  @override
+  String get billSplitByShares => 'split by shares';
+
+  @override
+  String get changeSplitUnequally => 'split unequally';
+
+  @override
+  String get changeSplitByShares => 'split by shares';
+
+  @override
+  String get changeNewAmounts => 'new amounts';
+
+  @override
+  String get changeNewShares => 'new shares';
+
+  @override
   String get identityTitle => 'Your identity';
 
   @override
@@ -970,6 +1026,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSettledUp => 'Settled up';
+
+  @override
+  String homeYouOwe(String amount) {
+    return 'You owe $amount';
+  }
 
   @override
   String billSettlementPair(String from, String to) {

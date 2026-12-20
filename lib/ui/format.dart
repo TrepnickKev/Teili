@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
 
+import '../core/split.dart' show oneShare;
 import '../l10n/app_localizations.dart';
 
 /// Formats minor units as e.g. "12.50 EUR", or "12,50 EUR" in German. The
@@ -34,6 +35,27 @@ String formatPercent(int hundredths) {
 /// Parses "50", "33.33" or "12,5" into hundredths of a percent. Null when
 /// invalid.
 int? parsePercent(String text) => parseMoney(text);
+
+/// Formats thousandths of a share, e.g. 1000 as "1" and 1500 as "1.5".
+String formatShare(int thousandths) {
+  final whole = thousandths ~/ oneShare;
+  final rest = thousandths % oneShare;
+  if (rest == 0) return '$whole';
+  final digits = rest
+      .toString()
+      .padLeft(3, '0')
+      .replaceFirst(RegExp(r'0+$'), '');
+  return '$whole.$digits';
+}
+
+/// Parses "1", "1.5" or "0,25" into thousandths of a share. Null when
+/// invalid.
+int? parseShare(String text) {
+  final m = RegExp(r'^\s*(\d+)(?:[.,](\d{1,3}))?\s*$').firstMatch(text);
+  if (m == null) return null;
+  final rest = (m.group(2) ?? '').padRight(3, '0');
+  return int.parse(m.group(1)!) * oneShare + int.parse(rest);
+}
 
 /// "Today", "Yesterday", "Mon, 7 Dec" this year, "Mon, 7 Dec 2025" before.
 String formatDay(DateTime day, AppLocalizations l, {DateTime? now}) {

@@ -24,15 +24,28 @@ const fullShare = 10000;
 /// [fullShare]). Each participant gets the rounded-down amount, and the
 /// leftover minor units go one each to the largest remainders (ties by id),
 /// so the shares add up to [amount] on every phone.
-Map<String, int> percentageShares(int amount, Map<String, int> percentages) {
-  final people = percentages.keys.toList()..sort();
+Map<String, int> percentageShares(int amount, Map<String, int> percentages) =>
+    weightedShares(amount, percentages);
+
+/// One share in [weightedShares] when splitting by shares: shares are kept
+/// in thousandths, so 1 is 1000 and 1.5 is 1500.
+const oneShare = 1000;
+
+/// Splits [amount] in proportion to [weights], each above zero, the same
+/// way as [percentageShares]. Each participant gets the rounded-down
+/// amount, and the leftover minor units go one each to the largest
+/// remainders (ties by id), so the parts add up to [amount] on every phone.
+Map<String, int> weightedShares(int amount, Map<String, int> weights) {
+  final people = weights.keys.toList()..sort();
+  final total = weights.values.fold(0, (a, w) => a + w);
+  if (people.isEmpty || total <= 0) return {};
   final out = <String, int>{};
   final remainders = <String, int>{};
   var given = 0;
   for (final p in people) {
-    final exact = amount * percentages[p]!;
-    out[p] = exact ~/ fullShare;
-    remainders[p] = exact % fullShare;
+    final exact = amount * weights[p]!;
+    out[p] = exact ~/ total;
+    remainders[p] = exact % total;
     given += out[p]!;
   }
   final byRemainder = [...people]
@@ -47,24 +60,51 @@ Map<String, int> percentageShares(int amount, Map<String, int> percentages) {
   return out;
 }
 
-/// A bill as far as the maths is concerned.
+/// How a bill is divided among its participants.
+enum SplitKind { equal, percentage, exact, shares }
+
+/// A bill as far as the maths is concerned. At most one of [percentages],
+/// [exactAmounts] and [weights] is set. None means an equal split.
 class SplitInput {
   const SplitInput({
     required this.amount,
     required this.payer,
     required this.participants,
     this.percentages,
+    this.exactAmounts,
+    this.weights,
   });
   final int amount;
   final String payer;
   final List<String> participants;
 
-  /// Hundredths of a percent per participant, or null for an equal split.
+  /// Hundredths of a percent per participant.
   final Map<String, int>? percentages;
 
-  Map<String, int> get shares => percentages == null
-      ? equalShares(amount, participants)
-      : percentageShares(amount, percentages!);
+  /// Minor units per participant, adding up to [amount].
+  final Map<String, int>? exactAmounts;
+
+  /// Thousandths of a share per participant, see [oneShare].
+  final Map<String, int>? weights;
+
+  Map<String, int> get shares {
+    if (exactAmounts != null) return exactAmounts!;
+    if (weights != null) return weightedShares(amount, weights!);
+    if (percentages != null) return percentageShares(amount, percentages!);
+    return equalShares(amount, participants);
+  }
+}
+
+/// Percentages as close as they get to [weights], each at least 1 and all
+/// adding up to [fullShare]. Sent along with exact amounts and shares, so
+/// versions of Teili that only know percentages still count such a bill,
+/// within a few cents. Null when someone would get nothing.
+Map<String, int>? approximatePercentages(Map<String, int> weights) {
+  final out = weightedShares(fullShare, weights);
+  if (out.length != weights.length || out.values.any((p) => p <= 0)) {
+    return null;
+  }
+  return out;
 }
 
 /// Net balance per member: positive = is owed money, negative = owes money.

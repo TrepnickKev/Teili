@@ -13,6 +13,7 @@ import 'package:teili/storage/group_store.dart';
 import 'package:teili/storage/identity_store.dart';
 import 'package:teili/storage/settings_store.dart';
 import 'package:teili/ui/add_expense_screen.dart';
+import 'package:teili/ui/avatar.dart';
 import 'package:teili/ui/group_screen.dart';
 import 'package:teili/ui/home_screen.dart';
 
@@ -261,5 +262,43 @@ void main() {
       findsOneWidget,
     );
     semantics.dispose();
+  });
+
+  testWidgets('every way to split shows the avatars on the left', (t) async {
+    await show(t, AddExpenseScreen(app: app, groupId: g.groupId));
+    await t.enterText(find.widgetWithText(TextField, 'Amount'), '30');
+    var current = 'Split equally';
+    for (final kind in [
+      'Split equally',
+      'Split unequally',
+      'By shares',
+      'By percentage',
+    ]) {
+      if (kind != current) {
+        await t.tap(find.text(current));
+        await t.pumpAndSettle();
+        await t.tap(find.text(kind).last);
+        await t.pumpAndSettle();
+        current = kind;
+      }
+      for (final name in ['Emma', 'Bob']) {
+        final row = find.widgetWithText(CheckboxListTile, name);
+        final avatar = find.descendant(
+          of: row,
+          matching: find.byType(MemberAvatar),
+        );
+        expect(avatar, findsOneWidget, reason: '$kind, $name');
+        // Left of the name.
+        expect(
+          t.getTopLeft(avatar).dx,
+          lessThan(
+            t
+                .getTopLeft(find.descendant(of: row, matching: find.text(name)))
+                .dx,
+          ),
+          reason: '$kind, $name',
+        );
+      }
+    }
   });
 }

@@ -559,12 +559,32 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
             CheckboxListTile(
               controlAffinity: ListTileControlAffinity.leading,
               secondary: _participants.contains(m.id)
-                  ? _partField(m.id, s.currency) ?? MemberAvatar(m.id, size: 32)
-                  : MemberAvatar(m.id, size: 32),
-              title: Text(m.name),
-              subtitle: preview?[m.id] == null
-                  ? null
-                  : Text(formatMoney(preview![m.id]!, s.currency, l)),
+                  ? _partField(m.id, s.currency)
+                  : null,
+              // The avatar sits left of the name for every way to split,
+              // with the part field, if any, on the right.
+              title: Row(
+                children: [
+                  MemberAvatar(m.id, size: 32),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(m.name),
+                        if (preview?[m.id] != null)
+                          Text(
+                            formatMoney(preview![m.id]!, s.currency, l),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
               value: _participants.contains(m.id),
               onChanged: (v) => setState(() {
                 if (v == true) {

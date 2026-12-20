@@ -231,6 +231,19 @@ ready in `tool/user-site`.
 A debug build is signed with the debug key and is never verified. Its links
 always take the way through the join page.
 
+## Changelog style
+
+The changelogs in `fastlane/metadata/android/*/changelogs` have one line per
+change, at most 500 characters per file, grouped as ➕, ⭐, 🩹 and ⛔ with no
+space after the emoji.
+
+- **English**: ➕Added …, ⭐Changed …, 🩹Fixed …, ⛔Removed …
+- **German**: "hinzugefügt" or "entfernt" goes at the end, as in
+  "➕Ungleich aufteilen hinzugefügt". ⭐ lines just describe the change, with
+  no "Geändert", as in "⭐Der Sync-Knopf synchronisiert sofort". 🩹 lines
+  start with "Ein Fehler wurde behoben", as in "🩹Ein Fehler wurde behoben,
+  durch den Rechnungen doppelt gespeichert wurden".
+
 ## Per-release smoke check (release build, R8)
 
 - [ ] Create a group, scan an invite QR on a second phone (zxing + CameraX under R8)

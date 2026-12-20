@@ -12,6 +12,7 @@ import 'package:teili/storage/group_store.dart';
 import 'package:teili/storage/identity_store.dart';
 import 'package:teili/storage/settings_store.dart';
 import 'package:teili/ui/add_expense_screen.dart';
+import 'package:teili/ui/close_route.dart';
 import 'package:teili/ui/group_screen.dart';
 
 void main() {
@@ -27,6 +28,7 @@ void main() {
       identityStore: const IdentityStore(),
       groupStore: GroupStore(dir),
       settingsStore: SettingsStore(dir),
+      backgroundSync: false,
     )..me = await Identity.generate();
     me = app.me.publicKeyHex;
     await app.setDisplayName('Emma');
@@ -87,5 +89,30 @@ void main() {
     expect(g.state.expenses.where((e) => e.title == 'Hotel'), hasLength(1));
     // Back on the group, the question comes up.
     expect(find.text('Mia joined. Share earlier bills?'), findsOneWidget);
+  });
+
+  testWidgets('a waiting dialog closes only itself', (t) async {
+    late BuildContext ctx;
+    await t.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (c) {
+            ctx = c;
+            return const Scaffold();
+          },
+        ),
+      ),
+    );
+    final close = showWaitingDialog(ctx, 'Asking for an invoice');
+    await t.pump();
+    showDialog<void>(
+      context: ctx,
+      builder: (_) => const AlertDialog(content: Text('On top')),
+    ).ignore();
+    await t.pump();
+    close();
+    await t.pumpAndSettle();
+    expect(find.text('Asking for an invoice'), findsNothing);
+    expect(find.text('On top'), findsOneWidget);
   });
 }

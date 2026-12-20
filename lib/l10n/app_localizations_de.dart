@@ -519,7 +519,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String expenseSharesTotal(String total) {
-    return '$total Anteile insgesamt';
+    return 'Gesamt $total';
   }
 
   @override

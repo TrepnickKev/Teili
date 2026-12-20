@@ -306,7 +306,7 @@
   "expenseExactOver": "{amount} too much",
   "@expenseExactOver": {"placeholders": {"amount": {"type": "String"}}},
   "expenseEnterShares": "Enter a share above 0 for everyone in the bill",
-  "expenseSharesTotal": "{total} shares in all",
+  "expenseSharesTotal": "Total {total}",
   "@expenseSharesTotal": {"placeholders": {"total": {"type": "String"}}},
   "billSplitUnequally": "split unequally",
   "billSplitByShares": "split by shares",

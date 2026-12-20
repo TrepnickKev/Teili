@@ -91,6 +91,7 @@ class HomeScreen extends StatelessWidget {
                                     l.homeYouOwe(
                                       formatMoney(owed, s.currency, l),
                                     ),
+                                    '\u2212${formatMoney(owed, s.currency, l)}',
                                   )
                                 : null,
                             title: Text(
@@ -399,19 +400,42 @@ int amountYouOwe(GroupState s, String me) {
 
 /// Shows in the group list what you owe, like the settled-up chip but in
 /// the warning colours of the theme, so it reads well light and dark.
+/// What you owe in a group, such as "You owe 53.60 EUR". Where that would
+/// take too much of the row, on a narrow screen or with large text, it
+/// shows only "−53.60 EUR", and screen readers still hear the whole text.
 class _OweChip extends StatelessWidget {
-  const _OweChip(this.text);
+  const _OweChip(this.text, this.short);
   final String text;
+  final String short;
+
+  /// The share of the screen's width the badge may take at most.
+  static const maxShare = 0.5;
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    return Chip(
-      avatar: Icon(Icons.arrow_outward, size: 16, color: c.onErrorContainer),
-      label: Text(text, style: TextStyle(color: c.onErrorContainer)),
-      backgroundColor: c.errorContainer,
-      side: BorderSide.none,
-      visualDensity: VisualDensity.compact,
+    final style = (Theme.of(context).textTheme.labelLarge ?? const TextStyle())
+        .copyWith(color: c.onErrorContainer);
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    // The icon and the chip's padding take about 48 more.
+    final fits =
+        painter.width + 48 <= MediaQuery.sizeOf(context).width * maxShare;
+    painter.dispose();
+    return Semantics(
+      label: text,
+      excludeSemantics: true,
+      child: Chip(
+        avatar: Icon(Icons.arrow_outward, size: 16, color: c.onErrorContainer),
+        label: Text(fits ? text : short, style: style),
+        backgroundColor: c.errorContainer,
+        side: BorderSide.none,
+        visualDensity: VisualDensity.compact,
+      ),
     );
   }
 }

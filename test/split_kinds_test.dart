@@ -140,6 +140,34 @@ void main() {
       }
     });
 
+    test('a bill read as 0.3.0 does lands within a few cents', () async {
+      // 0.3.0 knows only percentages and leaves out the keys it doesn't
+      // know, so it reads the same bill without them.
+      for (final (amount, body) in [
+        (100000, splitBody(exactAmounts: {a: 33333, b: 50001, c: 16666})),
+        (123457, splitBody(weights: {a: 1500, b: 250, c: 1000})),
+      ]) {
+        final id = 'new$amount';
+        await add(id, body, amount: amount);
+        final old = {...body}
+          ..remove('amounts')
+          ..remove('shares');
+        await add('old$amount', old, amount: amount);
+        final now = g.state.expense(id)!.splitInput.shares;
+        final then = g.state.expense('old$amount')!;
+        expect(then.splitKind, SplitKind.percentage);
+        final thenShares = then.splitInput.shares;
+        expect(thenShares.values.reduce((x, y) => x + y), amount);
+        for (final who in [a, b, c]) {
+          // At most 1/10000 of the bill per person, 10 cents at 1000 EUR.
+          expect(
+            (thenShares[who]! - now[who]!).abs(),
+            lessThanOrEqualTo(amount ~/ fullShare),
+          );
+        }
+      }
+    });
+
     test('an edit keeps the split unless it says otherwise', () async {
       await add('hotel', splitBody(exactAmounts: {a: 2000, b: 5000, c: 3000}));
       await add('taxi', splitBody(weights: {a: 2000, b: 1000, c: 1000}));

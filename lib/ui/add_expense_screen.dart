@@ -66,6 +66,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     _amountFilled = true;
     final l = AppLocalizations.of(context)!;
     _amount.text = formatMoney(e.amount, '', l).trim();
+    e.exactAmounts?.forEach(
+      (id, v) => _exactFor(id).text = formatMoney(v, '', l).trim(),
+    );
     _fillExact(l);
   }
 
@@ -81,7 +84,11 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         e?.participants.toSet() ??
         _state.activeMembers.map((m) => m.id).toSet();
     _kind = e?.splitKind ?? SplitKind.equal;
-    _resetParts();
+    _exactTouched = e?.exactAmounts != null;
+    _resetPercentages();
+    for (final id in _participants) {
+      _shareFor(id).text = formatShare(oneShare);
+    }
     e?.percentages?.forEach(
       (id, p) => _controllerFor(id).text = formatPercent(p),
     );
@@ -107,41 +114,28 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   TextEditingController _shareFor(String id) =>
       _share.putIfAbsent(id, TextEditingController.new);
 
-  /// Gives every participant an equal percentage and one share. Exact
-  /// amounts start from an equal split of the amount, filled in once the
-  /// amount is known, see [didChangeDependencies] and [_fillExact].
-  void _resetParts() {
-    equalShares(
-      fullShare,
-      _participants,
-    ).forEach((id, p) => _controllerFor(id).text = formatPercent(p));
-    for (final id in _participants) {
-      _shareFor(id).text = formatShare(oneShare);
-    }
-    _exactFilled = false;
-  }
+  /// Gives every participant an equal percentage.
+  void _resetPercentages() => equalShares(
+    fullShare,
+    _participants,
+  ).forEach((id, p) => _controllerFor(id).text = formatPercent(p));
 
-  /// Whether the exact amounts were filled in for the current people.
-  bool _exactFilled = false;
+  /// Whether exact amounts were typed in by hand, or are the bill's own
+  /// when editing it. Until then they follow the amount as an equal split.
+  bool _exactTouched = false;
 
-  /// Fills in exact amounts, the bill's own when editing it with the same
-  /// people, otherwise an equal split of the amount.
+  /// Fills in an equal split of the amount as exact amounts, unless they
+  /// were typed in by hand.
   void _fillExact(AppLocalizations l) {
-    if (_exactFilled) return;
-    final e = widget.existing;
-    final own = e?.exactAmounts;
+    if (_exactTouched) return;
     final amount = parseMoney(_amount.text);
-    final parts =
-        own != null &&
-            {...own.keys}.containsAll(_participants) &&
-            own.length == _participants.length
-        ? own
-        : amount == null || amount <= 0
+    final parts = amount == null || amount <= 0
         ? null
         : equalShares(amount, _participants);
-    if (parts == null) return;
-    _exactFilled = true;
-    parts.forEach((id, v) => _exactFor(id).text = formatMoney(v, '', l).trim());
+    for (final id in _participants) {
+      final v = parts?[id];
+      _exactFor(id).text = v == null ? '' : formatMoney(v, '', l).trim();
+    }
   }
 
   /// The entered exact amounts, or null if one is empty, invalid or zero.
@@ -429,7 +423,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         textAlign: TextAlign.end,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(suffixText: suffix),
-        onChanged: (_) => setState(() {}),
+        onChanged: (_) => setState(() {
+          if (_kind == SplitKind.exact) _exactTouched = true;
+        }),
       ),
     );
   }
@@ -512,9 +508,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               labelText: l.expenseAmount,
               suffixText: s.currency,
             ),
-            onChanged: (_) => setState(() {
-              if (_kind == SplitKind.exact) _fillExact(l);
-            }),
+            onChanged: (_) => setState(() => _fillExact(l)),
           ),
           _categoryField(s, l),
           ListTile(
@@ -557,7 +551,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
             ],
             onChanged: (v) => setState(() {
               _kind = v ?? _kind;
-              if (_kind == SplitKind.exact) _fillExact(l);
+              _fillExact(l);
             }),
           ),
           const SizedBox(height: 8),
@@ -575,12 +569,16 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               onChanged: (v) => setState(() {
                 if (v == true) {
                   _participants.add(m.id);
+                  // Everyone else keeps what was typed in. A newcomer
+                  // starts with one share and an empty amount.
+                  _shareFor(m.id).text = formatShare(oneShare);
+                  if (_exactTouched) _exactFor(m.id).text = '';
                 } else if (_participants.length > 1) {
                   _participants.remove(m.id);
                 }
-                // A different set of people starts again from equal parts.
-                _resetParts();
-                if (_kind == SplitKind.exact) _fillExact(l);
+                // Percentages have to add up to 100 %, so they start again.
+                _resetPercentages();
+                _fillExact(l);
               }),
             ),
           if (_kind == SplitKind.exact) _exactHint(s, l, theme),

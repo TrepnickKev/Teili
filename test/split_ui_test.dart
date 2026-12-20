@@ -14,6 +14,7 @@ import 'package:teili/storage/identity_store.dart';
 import 'package:teili/storage/settings_store.dart';
 import 'package:teili/ui/add_expense_screen.dart';
 import 'package:teili/ui/group_screen.dart';
+import 'package:teili/ui/home_screen.dart';
 
 void main() {
   late Directory dir;
@@ -28,6 +29,7 @@ void main() {
       identityStore: const IdentityStore(),
       groupStore: GroupStore(dir),
       settingsStore: SettingsStore(dir),
+      backgroundSync: false,
     )..me = await Identity.generate();
     me = app.me.publicKeyHex;
     await app.setDisplayName('Emma');
@@ -139,7 +141,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('By shares').last);
     await t.pumpAndSettle();
-    expect(find.text('2 shares in all'), findsOneWidget);
+    expect(find.text('Total 2'), findsOneWidget);
     expect(find.text('15.00 EUR'), findsNWidgets(2));
     final shares = find.byWidgetPredicate(
       (w) => w is TextField && w.textAlign == TextAlign.end,
@@ -147,7 +149,7 @@ void main() {
     expect(shares, findsNWidgets(2));
     await t.enterText(shares.first, '2');
     await t.pump();
-    expect(find.text('3 shares in all'), findsOneWidget);
+    expect(find.text('Total 3'), findsOneWidget);
     expect(find.text('20.00 EUR'), findsOneWidget);
     expect(find.text('10.00 EUR'), findsOneWidget);
     await t.enterText(shares.last, '0');
@@ -165,5 +167,99 @@ void main() {
     expect(e.splitKind, SplitKind.shares);
     expect(e.weights!.values.toSet(), {2000, 1000});
     expect(e.weights!.keys.toSet(), {me, bob});
+  });
+
+  testWidgets('parts follow the amount and survive ticking someone', (t) async {
+    // Tall enough to show everyone and the hint below them.
+    t.view.physicalSize = const Size(1080, 3200);
+    addTearDown(t.view.reset);
+    await t.runAsync(() async {
+      final c = await Identity.generate();
+      await g.append(c, EventType.memberJoined, {
+        'name': 'Carl',
+        'invitedBy': me,
+      });
+    });
+    await show(t, AddExpenseScreen(app: app, groupId: g.groupId));
+    await t.tap(find.text('Split equally'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Split unequally').last);
+    await t.pumpAndSettle();
+    final amount = find.widgetWithText(TextField, 'Amount');
+    final parts = find.byWidgetPredicate(
+      (w) => w is TextField && w.textAlign == TextAlign.end,
+    );
+    String text(int i) => t.widget<TextField>(parts.at(i)).controller!.text;
+    // Typed digit by digit, the parts keep following the amount.
+    for (final typed in ['9', '90', '90.0']) {
+      await t.enterText(amount, typed);
+      await t.pump();
+    }
+    expect([text(0), text(1), text(2)], ['30.00', '30.00', '30.00']);
+    expect(find.text('Adds up to the amount'), findsOneWidget);
+
+    // Once typed in by hand, ticking someone keeps everyone else's parts.
+    await t.enterText(parts.at(0), '50');
+    await t.enterText(parts.at(1), '25');
+    await t.pump();
+    await t.tap(find.widgetWithText(CheckboxListTile, 'Carl'));
+    await t.pump();
+    expect(parts, findsNWidgets(2));
+    expect([text(0), text(1)], ['50', '25']);
+    await t.tap(find.widgetWithText(CheckboxListTile, 'Carl'));
+    await t.pump();
+    expect([text(0), text(1), text(2)], ['50', '25', '']);
+    expect(
+      find.text('Enter an amount above 0 for everyone in the bill'),
+      findsOne,
+    );
+
+    // Shares too, and the newcomer starts with one.
+    await t.tap(find.text('Split unequally'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('By shares').last);
+    await t.pumpAndSettle();
+    await t.enterText(parts.at(0), '2');
+    await t.pump();
+    await t.tap(find.widgetWithText(CheckboxListTile, 'Carl'));
+    await t.pump();
+    await t.tap(find.widgetWithText(CheckboxListTile, 'Carl'));
+    await t.pump();
+    expect([text(0), text(1), text(2)], ['2', '1', '1']);
+    expect(find.text('Total 4'), findsOneWidget);
+  });
+
+  testWidgets('the badge gets shorter where the full text is too wide', (
+    t,
+  ) async {
+    await t.runAsync(
+      () => app.addExpense(
+        g,
+        title: 'Hotel',
+        amount: 20000,
+        payer: bob,
+        participants: [me, bob]..sort(),
+        date: DateTime(2026, 12, 1),
+      ),
+    );
+    await show(t, HomeScreen(app: app));
+    expect(find.text('You owe 100.00 EUR'), findsOneWidget);
+
+    t.view.physicalSize = const Size(1080, 2400);
+    t.view.devicePixelRatio = 3;
+    t.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await t.pumpAndSettle();
+    expect(find.text('You owe 100.00 EUR'), findsNothing);
+    expect(find.text('\u2212100.00 EUR'), findsOneWidget);
+    // Screen readers still hear the whole text.
+    final semantics = t.ensureSemantics();
+    await t.pump();
+    expect(
+      find.bySemanticsLabel(RegExp(r'You owe 100\.00 EUR')),
+      findsOneWidget,
+    );
+    semantics.dispose();
   });
 }

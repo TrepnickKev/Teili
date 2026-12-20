@@ -186,29 +186,13 @@ Future<void> payWithLightning(
   final s = g.state;
   final fiat = formatMoney(t.amount, s.currency, l);
   final to = s.members[t.to]?.name ?? '?';
-  final navigator = Navigator.of(context);
-  showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => PopScope(
-      canPop: false,
-      child: AlertDialog(
-        content: Row(
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(width: 20),
-            Expanded(child: Text(l.lightningAskingInvoice)),
-          ],
-        ),
-      ),
-    ),
-  );
+  final close = showWaitingDialog(context, l.lightningAskingInvoice);
   final payment = await (pay ?? LightningPay()).prepare(
     target: target,
     minor: t.amount,
     currency: s.currency,
   );
-  navigator.pop();
+  close();
   if (!context.mounted) return;
 
   final go = await showDialog<bool>(

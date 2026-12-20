@@ -926,7 +926,7 @@ abstract class AppLocalizations {
   /// No description provided for @expenseSharesTotal.
   ///
   /// In en, this message translates to:
-  /// **'{total} shares in all'**
+  /// **'Total {total}'**
   String expenseSharesTotal(String total);
 
   /// No description provided for @billSplitUnequally.

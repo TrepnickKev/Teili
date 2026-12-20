@@ -231,6 +231,21 @@ ready in `tool/user-site`.
 A debug build is signed with the debug key and is never verified. Its links
 always take the way through the join page.
 
+## Notes for the next changelog
+
+Things the next release's changelog has to say, collected as they come up.
+Remove them once they are in a changelog.
+
+- **Split unequally and by shares**: older versions don't know these splits.
+  They read such a bill as split by percentage, and each person's part can
+  differ by a few cents there (up to 1/10000 of the bill, so 10 cents on a
+  1000 EUR bill). Everyone in the group needs the new version to get the
+  exact amounts. If someone on an older version edits such a bill, it
+  becomes a percentage bill for everyone.
+- Suggested line: "Everyone in the group needs this version to split
+  unequally or by shares exactly. Older versions show such bills split by
+  percentage, which can differ by a few cents."
+
 ## Per-release smoke check (release build, R8)
 
 - [ ] Create a group, scan an invite QR on a second phone (zxing + CameraX under R8)

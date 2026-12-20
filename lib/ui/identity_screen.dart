@@ -5,6 +5,7 @@ import '../core/lightning.dart';
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import 'avatar.dart';
+import 'close_route.dart';
 import 'paste_code_dialog.dart';
 import 'qr_scan_screen.dart';
 import 'qr_show_screen.dart';
@@ -235,29 +236,13 @@ Future<T?> _whileBusy<T>(
   String label,
   Future<T> work,
 ) async {
-  final navigator = Navigator.of(context);
-  showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => PopScope(
-      canPop: false,
-      child: AlertDialog(
-        content: Row(
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(width: 20),
-            Text(label),
-          ],
-        ),
-      ),
-    ),
-  ).ignore();
+  final close = showWaitingDialog(context, label);
   try {
     return await work;
   } catch (_) {
     return null;
   } finally {
-    navigator.pop();
+    close();
   }
 }
 

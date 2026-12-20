@@ -138,7 +138,7 @@
   "expenseExactLeft": "Noch {amount} aufzuteilen",
   "expenseExactOver": "{amount} zu viel",
   "expenseEnterShares": "Gib für alle in der Rechnung einen Anteil über 0 ein",
-  "expenseSharesTotal": "{total} Anteile insgesamt",
+  "expenseSharesTotal": "Gesamt {total}",
   "billSplitUnequally": "ungleich aufgeteilt",
   "billSplitByShares": "nach Anteilen aufgeteilt",
   "changeSplitUnequally": "ungleich aufgeteilt",

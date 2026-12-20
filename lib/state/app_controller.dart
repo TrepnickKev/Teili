@@ -93,9 +93,14 @@ class AppController extends ChangeNotifier {
     IdentityStore? identityStore,
     GroupStore? groupStore,
     SettingsStore? settingsStore,
+    this.backgroundSync = true,
   }) : _identityStore = identityStore ?? const IdentityStore(),
        _groupStore = groupStore ?? GroupStore(),
        _settings = settingsStore ?? SettingsStore();
+
+  /// Whether groups sync with nearby phones and the relays on their own.
+  /// Tests turn it off, so nothing writes to their folder after they end.
+  final bool backgroundSync;
 
   final NostrSync _nostr = NostrSync();
   final Set<String> _syncRunning = {};
@@ -253,6 +258,7 @@ class AppController extends ChangeNotifier {
   /// If called while a sync of [g] runs, it runs once more afterwards so
   /// fresh local changes still go out.
   Future<void> syncGroupInBackground(GroupReplica g) async {
+    if (!backgroundSync) return;
     if (!_syncRunning.add(g.groupId)) {
       _syncAgain.add(g.groupId);
       return;

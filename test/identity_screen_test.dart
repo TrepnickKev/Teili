@@ -23,6 +23,7 @@ void main() {
       identityStore: const IdentityStore(),
       groupStore: GroupStore(dir),
       settingsStore: SettingsStore(dir),
+      backgroundSync: false,
     )..me = await Identity.generate();
     await app.setDisplayName('Emma');
   });

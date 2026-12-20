@@ -29,6 +29,7 @@ void main() {
       identityStore: const IdentityStore(),
       groupStore: GroupStore(dir),
       settingsStore: settings,
+      backgroundSync: false,
     )..me = await Identity.generate();
   });
   tearDown(() => dir.delete(recursive: true));

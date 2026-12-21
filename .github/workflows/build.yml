@@ -32,7 +32,9 @@ jobs:
   release:
     name: Build & publish
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Compiling Tesseract's native code for three ABIs takes about 25 minutes
+    # on the runner, on top of about 15 for the rest.
+    timeout-minutes: 75
     # Lets the built-in GITHUB_TOKEN create the GitHub Release (tag + APKs).
     permissions:
       contents: write

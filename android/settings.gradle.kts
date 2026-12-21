@@ -24,3 +24,12 @@ plugins {
 }
 
 include(":app")
+
+// On-device OCR for "Scan receipt", built from source like the plugins'
+// native code. tool/fetch_tesseract4android.sh puts the source there.
+val tesseract4android = file("../.tesseract4android/tesseract4android")
+require(tesseract4android.isDirectory) {
+    "Tesseract4Android is missing. Run tool/fetch_tesseract4android.sh first"
+}
+include(":tesseract4android")
+project(":tesseract4android").projectDir = tesseract4android

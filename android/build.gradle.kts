@@ -39,6 +39,22 @@ subprojects {
     }
 }
 
+// Tesseract4Android's own build reads its version from the root project, and
+// pins an older NDK. Build it with the app's NDK like every other plugin.
+extra["tesseract4AndroidVersion"] = "4.9.0"
+project(":tesseract4android") {
+    plugins.withId("com.android.library") {
+        extensions.configure<com.android.build.api.variant.LibraryAndroidComponentsExtension> {
+            // After its build script, so the app's NDK wins over its own.
+            finalizeDsl { android ->
+                android.ndkVersion = project(":app").extensions
+                    .getByType<com.android.build.api.dsl.ApplicationExtension>()
+                    .ndkVersion
+            }
+        }
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }

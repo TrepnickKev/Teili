@@ -57,3 +57,6 @@ key.properties
 
 # Flutter SDK cloned by the release workflow and the F-Droid recipe
 /.flutter/
+
+# Tesseract4Android source, fetched by tool/fetch_tesseract4android.sh
+/.tesseract4android/

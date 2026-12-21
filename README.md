@@ -45,7 +45,7 @@ Requires **Android 7.0** (API 24) or newer.
   `lib/core/group_replica.dart`). Events are immutable and signed, and merging is a
   set union, so replicas converge in any sync order. State is a deterministic
   fold (`lib/core/group_state.dart`).
-- **Splitting** in integer minor units, equally or by percentage, with
+- **Splitting** in integer minor units, equally, by exact amounts, by shares or by percentage, with
   deterministic rounding and settle-up suggestions (`lib/core/split.dart`).
 - **Invites** are QR codes carrying the group id and 256-bit group key
   (`lib/core/invite.dart`).
@@ -126,11 +126,18 @@ Requires Flutter >= 3.50 (same as EmberSpark). Release builds use the exact
 version in `FLUTTER_VERSION` of `.github/workflows/build.yml`.
 
 ```sh
+tool/fetch_tesseract4android.sh
 flutter pub get
 flutter analyze
 flutter test
 flutter run
 ```
+
+The first line fetches the source of Tesseract4Android 4.9.0 into
+`.tesseract4android`. "Scan receipt" reads receipts with it on the phone,
+and the Android build compiles its native code (Tesseract, Leptonica,
+libjpeg and libpng) from source with the app's NDK. The language data in
+`assets/tessdata` is described in its README.
 
 To build APKs to sideload, run this.
 

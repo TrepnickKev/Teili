@@ -96,6 +96,11 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get --enforce-lockfile
 
+      # The OCR library for "Scan receipt", built from source in the Android
+      # build. F-Droid gets the same tag as the srclib tesseract4android.
+      - name: Fetch Tesseract4Android source
+        run: tool/fetch_tesseract4android.sh
+
       - name: Static analysis
         run: flutter analyze
 

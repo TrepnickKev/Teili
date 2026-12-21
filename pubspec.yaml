@@ -30,6 +30,7 @@ dependencies:
   flutter_local_notifications: ^23.0.4
   package_info_plus: ^10.2.2
   url_launcher: ^6.3.3
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
@@ -39,3 +40,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    # Tesseract's fast language data for German and English (Apache 2.0),
+    # see assets/tessdata/README.md.
+    - assets/tessdata/deu.traineddata
+    - assets/tessdata/eng.traineddata
+    # Their licenses and those of the OCR code, for the license page.
+    - assets/licenses/

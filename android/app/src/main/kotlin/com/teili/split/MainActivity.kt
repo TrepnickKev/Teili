@@ -2,17 +2,27 @@ package com.teili.split
 
 import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /// Hands invite links that open Teili (teili:// or the https join page) to
-/// Flutter, and opens the system share sheet for an invite link.
+/// Flutter, opens the system share sheet for an invite link, and reads
+/// receipt photos with on-device OCR (see ReceiptOcr).
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var initialLink: String? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        val ocr = ReceiptOcr(applicationContext, FlutterInjector.instance().flutterLoader())
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "teili/ocr")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "recognize" -> ocr.recognize(call.argument<String>("path")!!, result)
+                    else -> result.notImplemented()
+                }
+            }
         initialLink = linkOf(intent)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "teili/links").apply {
             setMethodCallHandler { call, result ->

@@ -43,6 +43,8 @@ android {
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Tesseract4Android comes as standard and OpenMP builds.
+        missingDimensionStrategy("parallelization", "standard")
     }
 
     // AGP adds a Google-encrypted dependency list to the APK signing block,
@@ -113,6 +115,8 @@ flutter {
 }
 
 dependencies {
+    // On-device OCR for "Scan receipt", see settings.gradle.kts.
+    implementation(project(":tesseract4android"))
     // Required by flutter_local_notifications (core library desugaring).
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

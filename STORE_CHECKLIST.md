@@ -142,9 +142,13 @@ Builds:
     binary: https://github.com/TrepnickKev/Teili/releases/download/v%v/Teili-v%v-armeabi-v7a.apk
     srclibs:
       - flutter@3.50.2
+      - tesseract4android@4.9.0
     rm:
       - ios
     prebuild:
+      - mkdir .tesseract4android
+      - cp -a $$tesseract4android$$/tesseract4android .tesseract4android/
+      - rm -rf .tesseract4android/tesseract4android/src/androidTest
       - export repo=/home/runner/work/Teili/Teili
       - cd ..
       - mv com.teili.split $repo
@@ -157,6 +161,7 @@ Builds:
       - mv $repo com.teili.split
     scanignore:
       - .flutter/bin/cache
+      - assets/tessdata
     scandelete:
       - .flutter
       - .pub-cache
@@ -192,6 +197,19 @@ CurrentVersionCode: 53
 
   When Flutter is updated, change `FLUTTER_VERSION` in the workflow and the
   `flutter@` srclib in the recipe together, or the APKs differ.
+
+  "Scan receipt" uses Tesseract4Android, whose native code (Tesseract,
+  Leptonica, libjpeg, libpng) the Android build compiles from source with the
+  app's NDK and `reproducible.cmake`, like the plugins' native code. CI gets
+  the source with `tool/fetch_tesseract4android.sh`, F-Droid with the
+  `tesseract4android` srclib that is already in fdroiddata. The prebuild
+  copies only its library module, without the test data, to the place the
+  script puts it. When the script moves to a new tag, change the srclib's
+  `@` version with it. The two `.traineddata` files in `assets/tessdata` are
+  Tesseract's language data from tessdata_fast (Apache 2.0). They are models,
+  not code, which is why the recipe lists them under `scanignore`. Their
+  source commit and checksums are in `assets/tessdata/README.md`, for the
+  F-Droid reviewer.
 
 ## Android App Links
 

@@ -132,9 +132,9 @@ RepoType: git
 Repo: https://github.com/TrepnickKev/Teili.git
 
 Builds:
-  - versionName: 0.4.0
-    versionCode: 51
-    commit: v0.4.0
+  - versionName: 0.5.0
+    versionCode: 61
+    commit: v0.5.0
     sudo:
       - mkdir -p /home/runner/work/Teili
       - chown -R vagrant /home/runner
@@ -177,9 +177,9 @@ Builds:
     ndk: r28c
 
   # Two more entries like the one above:
-  #   versionCode 52, app-arm64-v8a-release.apk, Teili-v%v-arm64-v8a.apk,
+  #   versionCode 62, app-arm64-v8a-release.apk, Teili-v%v-arm64-v8a.apk,
   #     --target-platform=android-arm64
-  #   versionCode 53, app-x86_64-release.apk, Teili-v%v-x86_64.apk,
+  #   versionCode 63, app-x86_64-release.apk, Teili-v%v-x86_64.apk,
   #     --target-platform=android-x64
 
 AllowedAPKSigningKeys: <sha256 of your certificate, lowercase, no colons>
@@ -191,8 +191,8 @@ VercodeOperation:
   - '%c * 10 + 2'
   - '%c * 10 + 3'
 UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: 0.4.0
-CurrentVersionCode: 53
+CurrentVersion: 0.5.0
+CurrentVersionCode: 63
 ```
 
   When Flutter is updated, change `FLUTTER_VERSION` in the workflow and the

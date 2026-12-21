@@ -1,0 +1,3 @@
+➕Added Scan receipt on Add bill, which fills in the amount, shop and date from a photo of the receipt
+⭐Changed every way to split a bill to show the people's avatars
+The text is read on your phone. The photo is never uploaded and is deleted right after reading

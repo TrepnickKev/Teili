@@ -1,0 +1,3 @@
+➕„Beleg scannen“ beim Eintragen einer Rechnung, das Betrag, Geschäft und Datum aus einem Foto des Belegs übernimmt, hinzugefügt
+⭐Jede Art der Aufteilung zeigt die Avatare der Personen
+Der Text wird auf deinem Handy gelesen. Das Foto wird nie hochgeladen und direkt nach dem Lesen gelöscht

@@ -5,7 +5,8 @@ There is no account and no Teili server. Each group lives only on its members' p
 WHAT IT DOES
 
 * Create a group and invite others with a QR code or a link.
-* Add bills and split them equally or by percentage, in any currency.
+* Add bills and split them equally, unequally, by shares or by percentage, in any currency.
+* Scan a receipt to fill in the amount, shop and date. The text is read on your phone, and the photo is deleted right after.
 * See every bill on a timeline, grouped by day.
 * See balances and the shortest way to settle up.
 * Record a payment with one tap on Pay, also partial payments. A payment that clears what you owe shows as "Settled up" in the bill list, a smaller one as a partial payment with what is still open, and a group where everyone is even gets a Settled up badge.

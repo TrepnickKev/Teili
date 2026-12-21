@@ -5,7 +5,7 @@ permalink: /privacy
 
 # Teili — Privacy Policy
 
-*Last updated: 2026-12-19*
+*Last updated: 2026-12-21*
 
 Teili is an open-source app for splitting bills within a group of friends, family or flatmates. It is published by the Teili project on GitHub. This policy describes exactly what data Teili handles, where it goes, and what it does **not** do. The German version, [Datenschutzerklärung](datenschutz), is the binding one.
 
@@ -51,7 +51,9 @@ If you turn on notifications, Teili checks the Nostr relays of your groups in th
 
 Invite links start with `https://trepnickkev.github.io/Teili/join/#`, so messengers make them clickable. If Android opens such a link in the browser instead of Teili, the browser loads a small page from GitHub Pages, which like any server sees your IP address. The invite itself is the part after `#`, which browsers never send to a server. The page reads it on your phone, hands it to Teili and loads nothing else.
 
-Scanning a QR code happens on your device only. Nothing is uploaded. Teili does **not** contact any server operated by the Teili project itself.
+Scanning a QR code happens on your device only. Nothing is uploaded.
+
+"Scan receipt" on the bill screen reads a photo of a receipt with Tesseract, an open-source text recognition that runs on your phone. The photo is never uploaded or shared. Teili deletes it right after reading it and keeps only what you save in the bill. A photo from your gallery stays where it is, untouched. Teili does **not** contact any server operated by the Teili project itself.
 
 ## Legal bases
 
@@ -66,7 +68,7 @@ Scanning a QR code happens on your device only. Nothing is uploaded. Teili does 
 | `INTERNET` | Sync with members' phones and the Nostr relays, and the Lightning requests above |
 | `ACCESS_NETWORK_STATE` | Know whether a Wi-Fi is connected before syncing nearby |
 | `CHANGE_WIFI_MULTICAST_STATE` | Find other members' phones on the same Wi-Fi (mDNS) |
-| `CAMERA` | Scan invite, sync and move codes, and Lightning addresses |
+| `CAMERA` | Scan invite, sync and move codes and Lightning addresses, and take a photo of a receipt |
 | `POST_NOTIFICATIONS` | Optional notifications about new bills and members |
 | `VIBRATE` | Let a notification vibrate, as set in Android |
 | `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` | Let the background check finish and keep it scheduled after a restart |

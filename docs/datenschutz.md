@@ -5,7 +5,7 @@ permalink: /datenschutz
 
 # Teili — Datenschutzerklärung
 
-*Stand: 19. Dezember 2026*
+*Stand: 21. Dezember 2026*
 
 Teili ist eine Open-Source-App, mit der du Rechnungen in einer Gruppe aufteilst, mit Freunden, Familie oder der WG. Hier steht genau, welche Daten Teili verarbeitet, wohin sie gehen und was Teili **nicht** tut. Diese deutsche Fassung ist die maßgebliche. Eine englische Fassung gibt es unter [Privacy Policy](privacy).
 
@@ -55,7 +55,9 @@ Wenn du Benachrichtigungen einschaltest, fragt Teili im Hintergrund etwa alle 15
 
 Einladungslinks beginnen mit `https://trepnickkev.github.io/Teili/join/#`, damit Messenger sie anklickbar machen. Öffnet Android so einen Link im Browser statt in Teili, lädt der Browser eine kleine Seite von GitHub Pages, die wie jeder Server deine IP-Adresse sieht. Die Einladung selbst steht hinter dem `#`, und diesen Teil schicken Browser nie an einen Server. Die Seite liest ihn auf deinem Handy, gibt ihn an Teili weiter und lädt sonst nichts.
 
-Die Kamera nutzt Teili nur zum Scannen von QR-Codes (Einladungen, Sync- und Umzugscodes, Lightning-Adressen). Die Erkennung läuft auf dem Handy, Bilder werden weder gespeichert noch hochgeladen.
+Die Kamera nutzt Teili zum Scannen von QR-Codes (Einladungen, Sync- und Umzugscodes, Lightning-Adressen) und für Fotos von Belegen. Die Erkennung läuft auf dem Handy, Bilder werden weder gespeichert noch hochgeladen.
+
+„Beleg scannen“ auf dem Rechnungsbildschirm liest das Foto eines Belegs mit Tesseract, einer quelloffenen Texterkennung, die auf deinem Handy läuft. Das Foto wird nie hochgeladen oder geteilt. Teili löscht es direkt nach dem Lesen und behält nur, was du in der Rechnung speicherst. Ein Foto aus deiner Galerie bleibt unverändert, wo es ist.
 
 Teili spricht mit **keinem** Server, den wir selbst betreiben.
 
@@ -76,7 +78,7 @@ Unter deinem Avatar → Deine Identität → Auf ein neues Handy umziehen zeigt 
 | `INTERNET` | Sync mit Handys der Mitglieder und den Nostr-Relays, Lightning-Abfragen |
 | `ACCESS_NETWORK_STATE` | Erkennen, ob ein WLAN verbunden ist, bevor in der Nähe synchronisiert wird |
 | `CHANGE_WIFI_MULTICAST_STATE` | Handys anderer Mitglieder im selben WLAN finden (mDNS) |
-| `CAMERA` | QR-Codes scannen |
+| `CAMERA` | QR-Codes scannen und Belege fotografieren |
 | `POST_NOTIFICATIONS` | Optionale Benachrichtigungen über neue Rechnungen und Mitglieder |
 | `VIBRATE` | Eine Benachrichtigung vibrieren lassen, wie in Android eingestellt |
 | `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` | Die Prüfung im Hintergrund zu Ende bringen und nach einem Neustart weiter planen |

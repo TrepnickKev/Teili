@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/group_replica.dart';
 import '../core/group_state.dart';
+import '../core/receipt_parser.dart';
 import '../core/split.dart';
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
@@ -9,6 +10,7 @@ import 'activity_text.dart';
 import 'avatar.dart';
 import 'close_route.dart';
 import 'format.dart';
+import 'receipt_scan.dart';
 
 /// Adds a bill, or edits [existing]. By default the bill is split equally
 /// among all current members. It can also be split by percentage, by exact
@@ -19,11 +21,15 @@ class AddExpenseScreen extends StatefulWidget {
     required this.app,
     required this.groupId,
     this.existing,
+    this.scan = scanReceipt,
   });
 
   final AppController app;
   final String groupId;
   final Expense? existing;
+
+  /// Reads a receipt for "Scan receipt", replaced in tests.
+  final Future<ReceiptGuess?> Function(BuildContext context) scan;
 
   @override
   State<AddExpenseScreen> createState() => _AddExpenseScreenState();
@@ -277,6 +283,50 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     }
   }
 
+  /// Fields filled in from a receipt, marked until the person changes them.
+  final Set<String> _fromReceipt = {};
+
+  Future<void> _scan() async {
+    final l = AppLocalizations.of(context)!;
+    final guess = await widget.scan(context);
+    if (guess == null || !mounted) return;
+    if (guess.isEmpty) {
+      _tell(l.receiptNoTotal);
+      return;
+    }
+    setState(() {
+      _fromReceipt.clear();
+      if (guess.amount != null) {
+        _amount.text = formatMoney(guess.amount!, '', l).trim();
+        _fromReceipt.add('amount');
+        _fillExact(l);
+      }
+      // What was typed already stays.
+      if (guess.title != null && _title.text.trim().isEmpty) {
+        _title.text = guess.title!;
+        _fromReceipt.add('title');
+      }
+      final d = guess.date;
+      if (d != null) {
+        _date = DateTime(d.year, d.month, d.day, _date.hour, _date.minute);
+        _fromReceipt.add('date');
+      }
+    });
+    _tell(guess.amount == null ? l.receiptNoTotal : l.receiptFilled);
+  }
+
+  /// How a field filled in from a receipt stands out, with [base] as it is
+  /// otherwise.
+  InputDecoration _marked(String field, InputDecoration base) {
+    if (!_fromReceipt.contains(field)) return base;
+    final c = Theme.of(context).colorScheme;
+    return base.copyWith(
+      filled: true,
+      fillColor: c.tertiaryContainer,
+      helperText: AppLocalizations.of(context)!.receiptCheck,
+    );
+  }
+
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -285,6 +335,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
     if (picked == null) return;
+    _fromReceipt.remove('date');
     // Keep the time of day so bills on the same day stay in order.
     setState(
       () => _date = DateTime(
@@ -488,6 +539,12 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
           widget.existing == null ? l.expenseAddTitle : l.expenseEditTitle,
         ),
         actions: [
+          if (widget.existing == null)
+            IconButton(
+              tooltip: l.receiptScan,
+              icon: const Icon(Icons.document_scanner_outlined),
+              onPressed: _saving ? null : _scan,
+            ),
           TextButton(
             onPressed: _saving || !_splitComplete ? null : _save,
             child: Text(l.commonSave),
@@ -499,23 +556,42 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         children: [
           TextField(
             controller: _title,
-            decoration: InputDecoration(labelText: l.expenseDescription),
+            decoration: _marked(
+              'title',
+              InputDecoration(labelText: l.expenseDescription),
+            ),
+            onChanged: (_) {
+              if (_fromReceipt.remove('title')) setState(() {});
+            },
           ),
           TextField(
             controller: _amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: l.expenseAmount,
-              suffixText: s.currency,
+            decoration: _marked(
+              'amount',
+              InputDecoration(
+                labelText: l.expenseAmount,
+                suffixText: s.currency,
+              ),
             ),
-            onChanged: (_) => setState(() => _fillExact(l)),
+            onChanged: (_) => setState(() {
+              _fromReceipt.remove('amount');
+              _fillExact(l);
+            }),
           ),
           _categoryField(s, l),
           ListTile(
-            contentPadding: EdgeInsets.zero,
+            contentPadding: _fromReceipt.contains('date')
+                ? const EdgeInsets.symmetric(horizontal: 12)
+                : EdgeInsets.zero,
+            tileColor: _fromReceipt.contains('date')
+                ? theme.colorScheme.tertiaryContainer
+                : null,
             leading: const Icon(Icons.event_outlined),
             title: Text(formatDay(_date, l)),
-            subtitle: Text(l.expenseDate),
+            subtitle: Text(
+              _fromReceipt.contains('date') ? l.receiptCheck : l.expenseDate,
+            ),
             onTap: _pickDate,
           ),
           DropdownButtonFormField<String>(

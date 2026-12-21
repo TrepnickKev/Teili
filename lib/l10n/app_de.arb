@@ -324,5 +324,12 @@
   "managedRemoveConfirm": "Entfernen",
   "activityGuardianRemovedBy": "{who} lässt {guardian} {name} nicht mehr verwalten",
   "newsGuardianAdded": "{who} lässt dich {name} mitverwalten",
-  "newsGuardianRemoved": "{who} lässt dich {name} nicht mehr verwalten"
+  "newsGuardianRemoved": "{who} lässt dich {name} nicht mehr verwalten",
+  "receiptScan": "Beleg scannen",
+  "receiptTakePhoto": "Foto aufnehmen",
+  "receiptFromGallery": "Aus der Galerie wählen",
+  "receiptReading": "Der Beleg wird auf diesem Handy gelesen",
+  "receiptFilled": "Aus dem Beleg übernommen. Bitte vor dem Speichern prüfen.",
+  "receiptNoTotal": "Auf diesem Beleg war keine Summe zu finden. Versuch ein schärferes Foto, auf dem der ganze Beleg zu sehen ist.",
+  "receiptCheck": "Aus dem Beleg, bitte prüfen"
 }

@@ -2044,6 +2044,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{who} no longer lets you manage {name}'**
   String newsGuardianRemoved(String who, String name);
+
+  /// No description provided for @receiptScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan receipt'**
+  String get receiptScan;
+
+  /// No description provided for @receiptTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get receiptTakePhoto;
+
+  /// No description provided for @receiptFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get receiptFromGallery;
+
+  /// No description provided for @receiptReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the receipt on this phone'**
+  String get receiptReading;
+
+  /// No description provided for @receiptFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled in from the receipt. Please check before saving.'**
+  String get receiptFilled;
+
+  /// No description provided for @receiptNoTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'No total found on this receipt. Try a sharper photo with the whole receipt in view.'**
+  String get receiptNoTotal;
+
+  /// No description provided for @receiptCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'From the receipt, please check'**
+  String get receiptCheck;
 }
 
 class _AppLocalizationsDelegate

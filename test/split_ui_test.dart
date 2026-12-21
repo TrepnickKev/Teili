@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:teili/core/events.dart';
 import 'package:teili/core/group_replica.dart';
 import 'package:teili/core/identity.dart';
+import 'package:teili/core/receipt_parser.dart';
 import 'package:teili/core/split.dart';
 import 'package:teili/l10n/app_localizations.dart';
 import 'package:teili/state/app_controller.dart';
@@ -14,6 +15,7 @@ import 'package:teili/storage/identity_store.dart';
 import 'package:teili/storage/settings_store.dart';
 import 'package:teili/ui/add_expense_screen.dart';
 import 'package:teili/ui/avatar.dart';
+import 'package:teili/ui/format.dart';
 import 'package:teili/ui/group_screen.dart';
 import 'package:teili/ui/home_screen.dart';
 
@@ -300,5 +302,61 @@ void main() {
         );
       }
     }
+  });
+
+  testWidgets('a scanned receipt fills in and marks the fields', (t) async {
+    final now = DateTime.now();
+    final receiptDay = DateTime(now.year, now.month, now.day - 10);
+    await show(
+      t,
+      AddExpenseScreen(
+        app: app,
+        groupId: g.groupId,
+        scan: (_) async => ReceiptGuess(
+          amount: 716,
+          title: 'REWE Markt GmbH',
+          date: receiptDay,
+        ),
+      ),
+    );
+    await t.tap(find.byTooltip('Scan receipt'));
+    await t.pumpAndSettle();
+    expect(find.text('7.16'), findsOneWidget);
+    expect(find.text('REWE Markt GmbH'), findsOneWidget);
+    expect(
+      find.text(
+        formatDay(receiptDay, lookupAppLocalizations(const Locale('en'))),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('From the receipt, please check'), findsNWidgets(3));
+    expect(
+      find.text('Filled in from the receipt. Please check before saving.'),
+      findsOneWidget,
+    );
+    // Nothing is saved on its own.
+    expect(g.state.expenses, isEmpty);
+    // Changing the amount takes its mark away.
+    await t.enterText(find.widgetWithText(TextField, 'Amount'), '7.50');
+    await t.pump();
+    expect(find.text('From the receipt, please check'), findsNWidgets(2));
+  });
+
+  testWidgets('a receipt without a total says so', (t) async {
+    await show(
+      t,
+      AddExpenseScreen(
+        app: app,
+        groupId: g.groupId,
+        scan: (_) async => const ReceiptGuess(),
+      ),
+    );
+    await t.tap(find.byTooltip('Scan receipt'));
+    await t.pumpAndSettle();
+    expect(
+      find.textContaining('No total found on this receipt.'),
+      findsOneWidget,
+    );
+    expect(find.text('From the receipt, please check'), findsNothing);
   });
 }

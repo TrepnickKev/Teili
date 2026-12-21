@@ -5,7 +5,8 @@ Es gibt kein Konto und keinen Teili-Server. Jede Gruppe liegt nur auf den Handys
 WAS TEILI KANN
 
 * Gruppe anlegen und andere per QR-Code oder Link einladen.
-* Rechnungen eintragen und gleichmäßig oder nach Prozent aufteilen, in jeder Währung.
+* Rechnungen eintragen und gleichmäßig, ungleich, nach Anteilen oder nach Prozent aufteilen, in jeder Währung.
+* Einen Beleg scannen, um Betrag, Geschäft und Datum auszufüllen. Der Text wird auf deinem Handy gelesen, und das Foto wird direkt danach gelöscht.
 * Alle Rechnungen auf einer Zeitleiste sehen, nach Tagen sortiert.
 * Salden sehen und den kürzesten Weg, um quitt zu werden.
 * Eine Zahlung mit einem Tipp auf Bezahlen eintragen, auch Teilzahlungen. Eine Zahlung, die deine Schulden begleicht, steht als „Quitt“ in der Rechnungsliste, eine kleinere als Teilzahlung mit dem, was noch offen ist, und eine Gruppe, in der alle quitt sind, bekommt ein Quitt-Abzeichen.

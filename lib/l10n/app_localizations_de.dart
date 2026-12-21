@@ -1291,4 +1291,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String newsGuardianRemoved(String who, String name) {
     return '$who lässt dich $name nicht mehr verwalten';
   }
+
+  @override
+  String get receiptScan => 'Beleg scannen';
+
+  @override
+  String get receiptTakePhoto => 'Foto aufnehmen';
+
+  @override
+  String get receiptFromGallery => 'Aus der Galerie wählen';
+
+  @override
+  String get receiptReading => 'Der Beleg wird auf diesem Handy gelesen';
+
+  @override
+  String get receiptFilled =>
+      'Aus dem Beleg übernommen. Bitte vor dem Speichern prüfen.';
+
+  @override
+  String get receiptNoTotal =>
+      'Auf diesem Beleg war keine Summe zu finden. Versuch ein schärferes Foto, auf dem der ganze Beleg zu sehen ist.';
+
+  @override
+  String get receiptCheck => 'Aus dem Beleg, bitte prüfen';
 }

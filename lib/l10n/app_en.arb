@@ -1166,5 +1166,12 @@
         "type": "String"
       }
     }
-  }
+  },
+  "receiptScan": "Scan receipt",
+  "receiptTakePhoto": "Take a photo",
+  "receiptFromGallery": "Choose from gallery",
+  "receiptReading": "Reading the receipt on this phone",
+  "receiptFilled": "Filled in from the receipt. Please check before saving.",
+  "receiptNoTotal": "No total found on this receipt. Try a sharper photo with the whole receipt in view.",
+  "receiptCheck": "From the receipt, please check"
 }

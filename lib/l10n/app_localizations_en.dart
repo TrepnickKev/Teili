@@ -1299,4 +1299,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptCheck => 'From the receipt, please check';
+
+  @override
+  String get receiptNoCamera =>
+      'Teili can\'t use the camera. You can allow it in the Android settings.';
 }

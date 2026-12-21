@@ -288,7 +288,16 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
   Future<void> _scan() async {
     final l = AppLocalizations.of(context)!;
-    final guess = await widget.scan(context);
+    final guess = await widget
+        .scan(context)
+        .then<ReceiptGuess?>(
+          (g) => g,
+          onError: (Object e) {
+            if (e is! ReceiptCameraUnavailable) throw e;
+            if (mounted) _tell(l.receiptNoCamera);
+            return null;
+          },
+        );
     if (guess == null || !mounted) return;
     if (guess.isEmpty) {
       _tell(l.receiptNoTotal);

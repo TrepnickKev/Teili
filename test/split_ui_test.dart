@@ -18,6 +18,7 @@ import 'package:teili/ui/avatar.dart';
 import 'package:teili/ui/format.dart';
 import 'package:teili/ui/group_screen.dart';
 import 'package:teili/ui/home_screen.dart';
+import 'package:teili/ui/receipt_scan.dart';
 
 void main() {
   late Directory dir;
@@ -358,5 +359,25 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('From the receipt, please check'), findsNothing);
+  });
+
+  testWidgets('a camera that cannot be used says so', (t) async {
+    await show(
+      t,
+      AddExpenseScreen(
+        app: app,
+        groupId: g.groupId,
+        scan: (_) async => throw const ReceiptCameraUnavailable(),
+      ),
+    );
+    await t.tap(find.byTooltip('Scan receipt'));
+    await t.pumpAndSettle();
+    expect(
+      find.text(
+        "Teili can't use the camera. You can allow it in the Android settings.",
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('No total found'), findsNothing);
   });
 }

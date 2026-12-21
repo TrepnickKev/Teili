@@ -108,4 +108,58 @@ EC-Karte   5,90
     // Only month first can be right.
     expect(parse('Shop\n11/30/2026\nTotal 1.00').date, DateTime(2026, 11, 30));
   });
+
+  test('a total line that names the tax is still the total', () {
+    final g = parse('''
+Café Mondschein
+Zwischensumme        25,00
+Trinkgeld             4,40
+Gesamt inkl. MwSt.   29,40
+Geg. BAR             50,00
+''');
+    expect(g.amount, 2940);
+    expect(parse('Shop\nA 7,16\nSumme Brutto 7,16\nMwSt 0,47').amount, 716);
+    expect(parse('Shop\nTea 6.25\nTOTAL incl. VAT 6.25').amount, 625);
+  });
+
+  test('without a total line, cash given less change is the total', () {
+    final g = parse('''
+Kiosk Nord
+Cola                  2,50
+Brezel                4,66
+Geg. BAR         EUR 10,00
+Rückgeld BAR     EUR  2,84
+''');
+    expect(g.amount, 716);
+    // Paid by card, the card payment is the total.
+    expect(parse('Shop\nA 3,00\nB 4,16\nEC-Karte 7,16\nBAR 0,00').amount, 716);
+  });
+
+  test('a subtotal with a hyphen is no total', () {
+    final g = parse('''
+Corner Store
+Sub-Total            10.00
+Discount             -2.00
+Total                 8.00
+''');
+    expect(g.amount, 800);
+    expect(parse('Laden\nZwischen-Summe 12,00\nSumme 11,00').amount, 1100);
+  });
+
+  test('shop names with address words inside are kept', () {
+    for (final name in [
+      'Hotel Adlon',
+      'Metzgerei Wurst',
+      'Sparkasse Café',
+      'Kunsthalle Bistro',
+      'Datenburger',
+    ]) {
+      expect(parse('$name\nSumme 5,00').title, name);
+    }
+    // Real address lines are still skipped.
+    expect(
+      parse('Hauptstr. 12\nTel. 089 1234\nUSt-IdNr. DE123\nEis Café\n').title,
+      'Eis Café',
+    );
+  });
 }

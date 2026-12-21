@@ -10,10 +10,43 @@ import 'close_route.dart';
 
 const _ocr = MethodChannel('teili/ocr');
 
+/// Thrown by [scanReceipt] when Teili may not use the camera, or the phone
+/// has none.
+class ReceiptCameraUnavailable implements Exception {
+  const ReceiptCameraUnavailable();
+}
+
+/// Deletes the photos at [paths], such as the picker's copies in the app's
+/// cache. Ones already gone are fine.
+Future<void> deleteReceiptPhotos(Iterable<String> paths) async {
+  for (final path in paths) {
+    try {
+      await File(path).delete();
+    } on FileSystemException {
+      // Already gone.
+    }
+  }
+}
+
+/// Deletes a receipt photo that Android handed back after it had closed
+/// Teili while the camera was open. Such a scan never finished, and its
+/// photo is not kept. Call once at start.
+Future<void> discardLostReceiptPhotos() async {
+  if (!Platform.isAndroid) return;
+  try {
+    final lost = await ImagePicker().retrieveLostData();
+    await deleteReceiptPhotos([
+      for (final f in lost.files ?? <XFile>[]) f.path,
+    ]);
+  } on PlatformException {
+    // Nothing to collect.
+  }
+}
+
 /// Takes or picks a photo of a receipt and reads it with Tesseract on this
 /// phone. The photo goes nowhere else and is deleted right after. Returns
 /// null when the person cancels, and an empty guess when nothing could be
-/// read.
+/// read. Throws [ReceiptCameraUnavailable] when the camera cannot be used.
 Future<ReceiptGuess?> scanReceipt(BuildContext context) async {
   final l = AppLocalizations.of(context)!;
   final source = await showModalBottomSheet<ImageSource>(
@@ -41,10 +74,14 @@ Future<ReceiptGuess?> scanReceipt(BuildContext context) async {
   try {
     photo = await ImagePicker().pickImage(source: source);
   } on PlatformException {
-    // No camera, or its permission was denied.
+    if (source == ImageSource.camera) throw const ReceiptCameraUnavailable();
     return const ReceiptGuess();
   }
-  if (photo == null || !context.mounted) return null;
+  if (photo == null) return null;
+  if (!context.mounted) {
+    await deleteReceiptPhotos([photo.path]);
+    return null;
+  }
   final close = showWaitingDialog(context, l.receiptReading);
   try {
     final text = await _ocr.invokeMethod<String>('recognize', {
@@ -56,10 +93,6 @@ Future<ReceiptGuess?> scanReceipt(BuildContext context) async {
   } finally {
     close();
     // The picker's copy in the app's cache, never kept.
-    try {
-      await File(photo.path).delete();
-    } on FileSystemException {
-      // Already gone.
-    }
+    await deleteReceiptPhotos([photo.path]);
   }
 }

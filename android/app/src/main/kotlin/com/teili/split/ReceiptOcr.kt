@@ -72,18 +72,30 @@ class ReceiptOcr(private val context: Context, private val loader: FlutterLoader
         return root.absolutePath
     }
 
-    /// The photo upright and at most [MAX_SIDE] pixels on its long side,
-    /// which is plenty for receipt text and keeps OCR fast.
+    /// The photo upright, in the one pixel format Tesseract reads, and at
+    /// most [MAX_SIDE] pixels on its long side, which is plenty for receipt
+    /// text and keeps memory and OCR time low.
     private fun load(path: String): Bitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(path, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        // Decode at the largest power of two that stays at or above
+        // MAX_SIDE, then scale the rest of the way below.
         var sample = 1
         while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_SIDE) sample *= 2
-        val bitmap = BitmapFactory.decodeFile(
+        var bitmap = BitmapFactory.decodeFile(
             path,
-            BitmapFactory.Options().apply { inSampleSize = sample },
+            BitmapFactory.Options().apply {
+                inSampleSize = sample
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            },
         ) ?: return null
+        if (bitmap.config != Bitmap.Config.ARGB_8888) {
+            // Such as a 16-bit PNG, which Android decodes as RGBA_F16.
+            val converted = bitmap.copy(Bitmap.Config.ARGB_8888, false)
+            bitmap.recycle()
+            bitmap = converted ?: return null
+        }
         val degrees = when (
             ExifInterface(path).getAttributeInt(
                 ExifInterface.TAG_ORIENTATION,
@@ -95,10 +107,16 @@ class ReceiptOcr(private val context: Context, private val loader: FlutterLoader
             ExifInterface.ORIENTATION_ROTATE_270 -> 270f
             else -> 0f
         }
-        if (degrees == 0f) return bitmap
+        val scale = minOf(1f, MAX_SIDE.toFloat() / maxOf(bitmap.width, bitmap.height))
+        if (degrees == 0f && scale == 1f) return bitmap
+        // Scaled and turned in one step, so only one more copy is made.
         val upright = Bitmap.createBitmap(
             bitmap, 0, 0, bitmap.width, bitmap.height,
-            Matrix().apply { postRotate(degrees) }, true,
+            Matrix().apply {
+                postScale(scale, scale)
+                postRotate(degrees)
+            },
+            true,
         )
         if (upright != bitmap) bitmap.recycle()
         return upright

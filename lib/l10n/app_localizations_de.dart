@@ -1314,4 +1314,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get receiptCheck => 'Aus dem Beleg, bitte prüfen';
+
+  @override
+  String get receiptNoCamera =>
+      'Teili kann die Kamera nicht nutzen. Du kannst sie in den Android-Einstellungen erlauben.';
 }

@@ -2086,6 +2086,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From the receipt, please check'**
   String get receiptCheck;
+
+  /// No description provided for @receiptNoCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Teili can\'t use the camera. You can allow it in the Android settings.'**
+  String get receiptNoCamera;
 }
 
 class _AppLocalizationsDelegate

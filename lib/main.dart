@@ -8,12 +8,14 @@ import 'ui/home_screen.dart';
 import 'ui/identity_screen.dart';
 import 'ui/incoming_links.dart';
 import 'ui/ocr_licenses.dart';
+import 'ui/receipt_scan.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   BackgroundCheck.initialize().ignore();
   startIncomingLinks();
   registerOcrLicenses();
+  discardLostReceiptPhotos().ignore();
   final app = AppController();
   // A small file read, so the first frame already has the chosen theme.
   await app.loadAppearance();

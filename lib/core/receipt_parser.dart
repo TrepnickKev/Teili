@@ -49,9 +49,8 @@ const _totalWords = [
   'TOTAL',
 ];
 
-// How it was paid, often with the total again.
-const _paymentWords = [
-  'BAR',
+// Paid by card, with the total again.
+const _cardWords = [
   'EC',
   'EC-KARTE',
   'GIROCARD',
@@ -59,35 +58,42 @@ const _paymentWords = [
   'KARTENZAHLUNG',
   'VISA',
   'MASTERCARD',
-  'CASH',
   'CARD',
 ];
 
-// Lines with amounts that are never the total.
-const _notTotalWords = [
+// Paid in cash, often more than the total.
+const _cashWords = ['BAR', 'GEGEBEN', 'CASH'];
+
+// What came back from a cash payment.
+const _changeWords = ['RÜCKGELD', 'RUECKGELD', 'RUCKGELD', 'ZURÜCK', 'CHANGE'];
+
+// Lines with amounts that are never the total, also when a total word is in
+// them, such as Sub-Total.
+const _neverTotalWords = [
   'ZWISCHENSUMME',
+  'ZWISCHEN-SUMME',
+  'ZWISCHEN SUMME',
   'SUBTOTAL',
+  'SUB-TOTAL',
   'SUB TOTAL',
+  'RABATT',
+  'PFAND',
+  'GUTSCHEIN',
+  ..._changeWords,
+];
+
+// Words that often stand beside the total, as in Gesamt inkl. MwSt, but on
+// a line of their own are no total.
+const _besideTotalWords = [
   'MWST',
-  'MWST.',
   'UST',
-  'UST.',
   'NETTO',
   'BRUTTO',
   'STEUER',
   'VAT',
   'TAX',
-  'RÜCKGELD',
-  'RUECKGELD',
-  'RUCKGELD',
-  'ZURÜCK',
-  'GEGEBEN',
-  'CHANGE',
   'TIP',
   'TRINKGELD',
-  'RABATT',
-  'PFAND',
-  'GUTSCHEIN',
 ];
 
 bool _hasWord(String line, List<String> words) {
@@ -122,32 +128,49 @@ List<int> amountsIn(String line) {
 }
 
 int? _total(List<String> lines) {
-  // A line with a total word, and its amount there or on the next line,
+  // A line with one of [words], and its amount there or on the next line,
   // where OCR often puts the column with the prices.
-  int? onOrAfter(int i) {
-    final here = amountsIn(lines[i]);
-    if (here.isNotEmpty) return here.last;
-    if (i + 1 < lines.length && !_hasWord(lines[i + 1], _notTotalWords)) {
-      final next = amountsIn(lines[i + 1]);
-      if (next.isNotEmpty) return next.first;
-    }
-    return null;
-  }
-
-  for (final words in [_totalWords, _paymentWords]) {
+  List<int> amountsBy(List<String> words, {List<String> skip = const []}) {
     final found = <int>[];
     for (var i = 0; i < lines.length; i++) {
-      if (_hasWord(lines[i], _notTotalWords)) continue;
+      if (_hasWord(lines[i], _neverTotalWords)) continue;
+      if (_hasWord(lines[i], skip)) continue;
       if (!_hasWord(lines[i], words)) continue;
-      final a = onOrAfter(i);
-      if (a != null) found.add(a);
+      final here = amountsIn(lines[i]);
+      if (here.isNotEmpty) {
+        found.add(here.last);
+      } else if (i + 1 < lines.length &&
+          !_hasWord(lines[i + 1], _neverTotalWords)) {
+        final next = amountsIn(lines[i + 1]);
+        if (next.isNotEmpty) found.add(next.first);
+      }
     }
-    if (found.isEmpty) continue;
-    // Paid in cash, more may be given than the total. The total words
-    // name the total, of which the largest is the one for the whole bill.
-    return words == _paymentWords
-        ? found.reduce((a, b) => a < b ? a : b)
-        : found.reduce((a, b) => a > b ? a : b);
+    return found;
+  }
+
+  int largest(List<int> a) => a.reduce((x, y) => x > y ? x : y);
+
+  // The total words name the total, of which the largest is the one for the
+  // whole bill, as on Netto Summe and Brutto Summe.
+  final totals = amountsBy(_totalWords);
+  if (totals.isNotEmpty) return largest(totals);
+
+  // Paid by card, the payment is the total.
+  final card = amountsBy(_cardWords, skip: _cashWords);
+  if (card.isNotEmpty) return largest(card);
+
+  // Paid in cash, what was given less what came back.
+  final cash = amountsBy(_cashWords);
+  if (cash.isNotEmpty) {
+    final given = largest(cash);
+    final change = <int>[
+      for (final line in lines)
+        if (_hasWord(line, _changeWords)) ...amountsIn(line),
+    ];
+    if (change.isNotEmpty && largest(change) < given) {
+      return given - largest(change);
+    }
+    return given;
   }
 
   // No word to go by. The largest amount in the lower part, which is where
@@ -155,7 +178,9 @@ int? _total(List<String> lines) {
   final start = lines.length ~/ 3;
   int? best;
   for (var i = start; i < lines.length; i++) {
-    if (_hasWord(lines[i], _notTotalWords)) continue;
+    if (_hasWord(lines[i], _neverTotalWords)) continue;
+    if (_hasWord(lines[i], _besideTotalWords)) continue;
+    if (_hasWord(lines[i], _cashWords)) continue;
     for (final a in amountsIn(lines[i])) {
       if (best == null || a > best) best = a;
     }
@@ -163,7 +188,20 @@ int? _total(List<String> lines) {
   return best;
 }
 
-final _letters = RegExp(r'[A-Za-zÄÖÜäöüß]');
+final _letters = RegExp(r'\p{L}', unicode: true);
+
+// Lines of an address, a phone number, a web address or the receipt's own
+// heading. Street words end a word, as in Hauptstr. or Marktplatz, the
+// others are whole words, so Hotel or Sparkasse still count as names.
+final _notShopName = RegExp(
+  r'((STR\.|STRASSE|STRAßE|PLATZ|WEG|ALLEE)(?![A-ZÄÖÜß])'
+  r'|(?<![A-ZÄÖÜß])(STREET|ROAD|AVE|TEL|FAX|WWW|HTTP|STEUER|STEUERNR|KASSE|BON|BELEG|RECHNUNG|QUITTUNG|RECEIPT|INVOICE|DATUM|DATE|WILLKOMMEN|WELCOME)(?![A-ZÄÖÜß])'
+  r'|@|\.DE\b|\.COM\b)',
+  caseSensitive: false,
+);
+
+// The VAT id, USt-IdNr. or UST-ID, as a whole word in its own spelling.
+final _vatId = RegExp(r'(?<![A-Za-zÄÖÜäöüß])(USt|UST)(?![a-zäöüß])');
 
 String? _shop(List<String> lines) {
   for (final raw in lines.take(6)) {
@@ -177,20 +215,15 @@ String? _shop(List<String> lines) {
     }
     final line = words
         .join(' ')
-        .replaceAll(RegExp(r'^[^A-Za-zÄÖÜäöüß0-9]+'), '')
-        .replaceAll(RegExp(r"[^A-Za-zÄÖÜäöüß0-9.)!&]+$"), '');
+        .replaceAll(RegExp(r'^[^\p{L}0-9]+', unicode: true), '')
+        .replaceAll(RegExp(r'[^\p{L}0-9.)!&]+$', unicode: true), '');
     if (_letters.allMatches(line).length < 3) continue;
     // Mostly letters, not an address, a phone number, a web address or the
     // receipt's own heading.
     final digits = RegExp(r'\d').allMatches(line).length;
     if (digits > line.length / 3) continue;
     if (RegExp(r'\b\d{4,5}\s+\p{L}', unicode: true).hasMatch(line)) continue;
-    if (RegExp(
-      r'(STR\.|STRASSE|STRAßE|PLATZ|WEG\b|ALLEE|STREET|ROAD|AVE\b|TEL|FAX|WWW|HTTP|@|\.DE\b|\.COM\b|USt|UST-ID|STEUER|KASSE|BON\b|BELEG|RECHNUNG|QUITTUNG|RECEIPT|INVOICE|DATUM|DATE|WILLKOMMEN|WELCOME)',
-      caseSensitive: false,
-    ).hasMatch(line)) {
-      continue;
-    }
+    if (_notShopName.hasMatch(line) || _vatId.hasMatch(line)) continue;
     if (amountsIn(line).isNotEmpty) continue;
     return line.length > 40 ? line.substring(0, 40).trim() : line;
   }

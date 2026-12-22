@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
+import 'teili_logo.dart';
 
 const _bitcoinOrange = Color(0xFFF7931A);
 
@@ -89,6 +90,8 @@ class AboutScreen extends StatelessWidget {
           children: [
             Column(
               children: [
+                const TeiliLogo(size: 96),
+                const SizedBox(height: 12),
                 const Text(
                   'Teili',
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
@@ -117,8 +120,14 @@ class AboutScreen extends StatelessWidget {
               child: ListTile(
                 leading: const Icon(Icons.description_outlined),
                 title: Text(l.aboutLicenses),
-                onTap: () =>
-                    showLicensePage(context: context, applicationName: 'Teili'),
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: 'Teili',
+                  applicationIcon: const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: TeiliLogo(size: 64),
+                  ),
+                ),
               ),
             ),
           ],

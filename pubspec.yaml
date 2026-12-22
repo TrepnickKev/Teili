@@ -41,6 +41,8 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    # The app icon for the main screen and About, drawn from app_icon.svg.
+    - assets/icon/teili_logo.png
     # Tesseract's fast language data for German and English (Apache 2.0),
     # see assets/tessdata/README.md.
     - assets/tessdata/deu.traineddata

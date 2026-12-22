@@ -6,9 +6,11 @@ import '../core/invite.dart';
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import '../sync/sync_session.dart' show SyncResult;
+import 'about_screen.dart';
 import 'avatar.dart';
 import 'format.dart';
 import 'settings_screen.dart';
+import 'teili_logo.dart';
 import 'group_screen.dart';
 import 'identity_screen.dart';
 import 'incoming_links.dart';
@@ -30,6 +32,15 @@ class HomeScreen extends StatelessWidget {
         final groups = app.groups;
         return Scaffold(
           appBar: AppBar(
+            // The logo opens About, as in EmberSpark.
+            leading: IconButton(
+              tooltip: l.homeAboutTeili,
+              padding: const EdgeInsets.all(8),
+              icon: const TeiliLogo(size: 40),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
+              ),
+            ),
             title: const Text('Teili'),
             actions: [
               IconButton(

@@ -1174,5 +1174,6 @@
   "receiptFilled": "Filled in from the receipt. Please check before saving.",
   "receiptNoTotal": "No total found on this receipt. Try a sharper photo with the whole receipt in view.",
   "receiptCheck": "From the receipt, please check",
-  "receiptNoCamera": "Teili can't use the camera. You can allow it in the Android settings."
+  "receiptNoCamera": "Teili can't use the camera. You can allow it in the Android settings.",
+  "homeAboutTeili": "About Teili"
 }

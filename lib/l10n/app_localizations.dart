@@ -2092,6 +2092,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Teili can\'t use the camera. You can allow it in the Android settings.'**
   String get receiptNoCamera;
+
+  /// No description provided for @homeAboutTeili.
+  ///
+  /// In en, this message translates to:
+  /// **'About Teili'**
+  String get homeAboutTeili;
 }
 
 class _AppLocalizationsDelegate

@@ -1318,4 +1318,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get receiptNoCamera =>
       'Teili kann die Kamera nicht nutzen. Du kannst sie in den Android-Einstellungen erlauben.';
+
+  @override
+  String get homeAboutTeili => 'Über Teili';
 }

@@ -1,0 +1,4 @@
+➕Added the Teili logo at the top left of the main screen, which opens About
+➕Added adding, merging and removing categories on the Categories screen
+➕Added Choose PDF to Scan receipt, which reads an invoice PDF on your phone, also a long e-receipt or one with terms pages after the total
+Older versions keep showing removed categories until they update

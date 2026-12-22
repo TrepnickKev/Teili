@@ -1,0 +1,4 @@
+➕Das Teili-Logo oben links auf dem Startbildschirm, das „Über Teili“ öffnet, hinzugefügt
+➕Hinzufügen, Zusammenführen und Entfernen von Kategorien im Bildschirm „Kategorien“ hinzugefügt
+➕„PDF auswählen“ bei „Beleg scannen“, das eine PDF-Rechnung auf deinem Handy liest, auch einen langen E-Bon oder eine mit AGB-Seiten nach der Summe, hinzugefügt
+Ältere Versionen zeigen entfernte Kategorien weiter an, bis sie aktualisiert werden

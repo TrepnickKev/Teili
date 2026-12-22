@@ -132,9 +132,9 @@ RepoType: git
 Repo: https://github.com/TrepnickKev/Teili.git
 
 Builds:
-  - versionName: 0.5.0
-    versionCode: 61
-    commit: v0.5.0
+  - versionName: 0.5.1
+    versionCode: 71
+    commit: v0.5.1
     sudo:
       - mkdir -p /home/runner/work/Teili
       - chown -R vagrant /home/runner
@@ -177,9 +177,9 @@ Builds:
     ndk: r28c
 
   # Two more entries like the one above:
-  #   versionCode 62, app-arm64-v8a-release.apk, Teili-v%v-arm64-v8a.apk,
+  #   versionCode 72, app-arm64-v8a-release.apk, Teili-v%v-arm64-v8a.apk,
   #     --target-platform=android-arm64
-  #   versionCode 63, app-x86_64-release.apk, Teili-v%v-x86_64.apk,
+  #   versionCode 73, app-x86_64-release.apk, Teili-v%v-x86_64.apk,
   #     --target-platform=android-x64
 
 AllowedAPKSigningKeys: <sha256 of your certificate, lowercase, no colons>
@@ -191,8 +191,8 @@ VercodeOperation:
   - '%c * 10 + 2'
   - '%c * 10 + 3'
 UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: 0.5.0
-CurrentVersionCode: 63
+CurrentVersion: 0.5.1
+CurrentVersionCode: 73
 ```
 
   When Flutter is updated, change `FLUTTER_VERSION` in the workflow and the
@@ -254,14 +254,7 @@ always take the way through the join page.
 Things the next release's changelog has to say, collected as they come up.
 Remove them once they are in a changelog.
 
-- **Removing a category**: older versions don't know the removal. On them
-  the category stays, with its bills in it, until they update. Adding,
-  renaming and merging work the same on every version.
-- Suggested line: "Older versions keep showing removed categories until
-  they update."
-- **Scan receipt reads PDFs**: "Choose PDF" next to the camera and the
-  gallery. Teili reads the first page and then goes back from the last page
-  until it finds the total, at most 5 pages. PDFs with a password get a message instead.
+None at the moment.
 
 ## Changelog style
 

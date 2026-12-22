@@ -268,6 +268,8 @@ space after the emoji.
   no "Geändert", as in "⭐Der Sync-Knopf synchronisiert sofort". 🩹 lines
   start with "Ein Fehler wurde behoben", as in "🩹Ein Fehler wurde behoben,
   durch den Rechnungen doppelt gespeichert wurden".
+- Small cosmetic changes, such as a logo or an icon in a new place, are
+  not listed. Only what changes how Teili is used goes in.
 
 ## Per-release smoke check (release build, R8)
 

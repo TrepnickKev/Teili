@@ -45,7 +45,7 @@ Teili contacts only the following.
 1. **Other members' phones on the same Wi-Fi.** Teili announces itself on the local network via mDNS (`_teili._tcp`) with a random name and a port, and syncs groups directly with other Teili phones. Group data is encrypted with the group key, which only members have.
 2. **Nostr relays** (only for groups set to "Nostr Relay", the default for new groups). The preset relays are `relay.damus.io`, `nos.lol` and `relay.primal.net`. Teili publishes and fetches the group's entries there, encrypted with the group key and filed under a topic derived from it, with an expiry of 90 days. The relays see neither the group's content nor who its members are, but like any server they see your IP address. Groups set to "Wi-Fi only" never use relays.
 3. **`mempool.space`**, only when you tap "Pay with Lightning". Teili fetches the current BTC exchange rate from `https://mempool.space/api/v1/prices`. No identifying information is sent.
-4. **The recipient's Lightning wallet server**, only when you tap "Pay with Lightning". Teili asks the server behind their Lightning address or LNURL-pay for an invoice of the amount you owe. Like any server, it sees your IP address.
+4. **The recipient's Lightning wallet server**, only when you tap "Pay with Lightning". Teili asks the server behind their Lightning address or LNURL-pay for an invoice of the amount you owe. If that server takes a comment, the invoice names the group, as in "Teili · Family", so the recipient knows what it is for. Like any server, it sees your IP address.
 
 If you turn on notifications, Teili checks the Nostr relays of your groups in the background about every 15 minutes. It contacts nothing else for this.
 

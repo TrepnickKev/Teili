@@ -191,6 +191,7 @@ Future<void> payWithLightning(
     target: target,
     minor: t.amount,
     currency: s.currency,
+    groupName: s.name,
   );
   close();
   if (!context.mounted) return;

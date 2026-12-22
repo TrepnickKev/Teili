@@ -254,7 +254,9 @@ always take the way through the join page.
 Things the next release's changelog has to say, collected as they come up.
 Remove them once they are in a changelog.
 
-None at the moment.
+- **Lightning invoices name the group**: when paying with Lightning, the
+  invoice carries the group name as its comment, as in "Teili · Family", if
+  the recipient's wallet server takes comments.
 
 ## Changelog style
 

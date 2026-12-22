@@ -100,6 +100,16 @@ void main() {
     );
   });
 
+  test('a comment fits what the server allows', () {
+    expect(fitComment('Family', null), isNull);
+    expect(fitComment('Family', 0), isNull);
+    expect(fitComment('Family', 'ten'), isNull);
+    expect(fitComment('   ', 10), isNull);
+    expect(fitComment('Family', 3), 'Fam');
+    expect(fitComment('Family', 300), 'Family');
+    expect(groupComment('', 20), 'Teili');
+  });
+
   test('sats are rounded up from cents at the price', () {
     // 40.50 EUR at 100,000 EUR per BTC = 40,500 sats exactly.
     expect(satsFor(4050, 100000), 40500);
@@ -174,6 +184,55 @@ void main() {
 
     final bobLnurl = encodeLnurl(Uri.parse('https://wallet.example/lnurlp/x7'))
         .toLowerCase();
+
+    group('the group name as comment', () {
+      Future<String?> commentSent(Object? allowed, String groupName) async {
+        final bob = answers['https://wallet.example/.well-known/lnurlp/bob']!;
+        if (allowed == null) {
+          bob.remove('commentAllowed');
+        } else {
+          bob['commentAllowed'] = allowed;
+        }
+        asked.clear();
+        final p = await pay().prepare(
+          target: 'bob@wallet.example',
+          minor: 4050,
+          currency: 'EUR',
+          groupName: groupName,
+        );
+        expect(p.withAmount, isTrue);
+        final cb = asked.last;
+        expect(cb.queryParameters['amount'], '40500000');
+        return cb.queryParameters['comment'];
+      }
+
+      test('none when the server takes none', () async {
+        expect(await commentSent(null, 'Family'), isNull);
+        expect(await commentSent(0, 'Family'), isNull);
+      });
+
+      test('with Teili in front when it fits', () async {
+        expect(await commentSent(255, 'Family'), 'Teili · Family');
+        expect(await commentSent(14, 'Family'), 'Teili · Family');
+      });
+
+      test('the name alone when space is short, cut at the end', () async {
+        expect(await commentSent(10, 'Family'), 'Family');
+        expect(await commentSent(5, 'Family trip'), 'Famil');
+        expect(await commentSent(8, 'Ski trip 2027'), 'Ski trip');
+      });
+
+      test('umlauts and emoji are sent whole and encoded', () async {
+        expect(
+          await commentSent(100, 'Größe 🏔️ Tour'),
+          'Teili · Größe 🏔️ Tour',
+        );
+        // The mountain is two UTF-16 units, so it is not cut in half.
+        expect(await commentSent(1, '🏔 Hütte'), isNull);
+        expect(await commentSent(3, '🏔 Hütte'), '🏔');
+        expect(asked.last.toString(), contains('comment=%F0%9F%8F%94'));
+      });
+    });
 
     test('pays an LNURL at its own URL', () async {
       answers['https://wallet.example/lnurlp/x7'] =

@@ -252,11 +252,13 @@ class LightningPay {
 
   /// An invoice for [minor] units of [currency] to [target] (from
   /// [normalizePayTarget]), or the bare target if anything on the way
-  /// fails.
+  /// fails. The invoice names [groupName] in its comment (LUD-12), when
+  /// the recipient's server takes one.
   Future<LightningPayment> prepare({
     required String target,
     required int minor,
     required String currency,
+    String? groupName,
   }) async {
     final bare = LightningPayment.addressOnly(
       Uri.parse('lightning:${isLnurl(target) ? target.toUpperCase() : target}'),
@@ -278,8 +280,17 @@ class LightningPay {
       if (max is num && msat > max) return bare;
       final cb = Uri.parse(callback);
       if (_payUrl(cb) == null) return bare;
+      final note = groupName == null
+          ? null
+          : groupComment(groupName, pay['commentAllowed']);
       final answer = await _getJson(
-        cb.replace(queryParameters: {...cb.queryParameters, 'amount': '$msat'}),
+        cb.replace(
+          queryParameters: {
+            ...cb.queryParameters,
+            'amount': '$msat',
+            'comment': ?note,
+          },
+        ),
       );
       final pr = answer['pr'];
       // The wallet would pay what the invoice says, so it must be exactly
@@ -290,6 +301,35 @@ class LightningPay {
       return bare;
     }
   }
+}
+
+/// [comment] cut to the [allowed] length a pay request names in
+/// commentAllowed (LUD-12), or null when it allows none. Cut between whole
+/// characters, and counted as UTF-16 units too, as many servers count
+/// that way.
+String? fitComment(String comment, Object? allowed) {
+  final text = comment.trim();
+  if (allowed is! num || allowed < 1 || text.isEmpty) return null;
+  final max = allowed.toInt();
+  final out = StringBuffer();
+  for (final r in text.runes) {
+    final c = String.fromCharCode(r);
+    if (out.length + c.length > max) break;
+    out.write(c);
+  }
+  final s = out.toString().trim();
+  return s.isEmpty ? null : s;
+}
+
+/// The comment for a payment in group [groupName], "Teili · " and the name,
+/// or the name alone when the recipient's server allows only [allowed]
+/// characters, so as much of the name as possible shows in their wallet.
+String? groupComment(String groupName, Object? allowed) {
+  final name = groupName.trim();
+  if (name.isEmpty) return fitComment('Teili', allowed);
+  final full = 'Teili · $name';
+  if (allowed is num && full.length <= allowed) return full;
+  return fitComment(name, allowed);
 }
 
 /// The amount of a mainnet BOLT11 invoice in millisats, from its

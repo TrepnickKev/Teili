@@ -1245,5 +1245,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "receiptFromPdf": "Choose PDF",
+  "receiptPdfLocked": "This PDF is protected with a password, so Teili can't read it.",
+  "receiptPdfBroken": "Teili can't open this PDF. It may be damaged."
 }

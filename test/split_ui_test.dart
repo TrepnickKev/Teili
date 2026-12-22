@@ -367,7 +367,8 @@ void main() {
       AddExpenseScreen(
         app: app,
         groupId: g.groupId,
-        scan: (_) async => throw const ReceiptCameraUnavailable(),
+        scan: (_) async =>
+            throw const ReceiptScanError(ReceiptScanProblem.noCamera),
       ),
     );
     await t.tap(find.byTooltip('Scan receipt'));
@@ -379,5 +380,25 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('No total found'), findsNothing);
+  });
+
+  testWidgets('a PDF with a password says so', (t) async {
+    await show(
+      t,
+      AddExpenseScreen(
+        app: app,
+        groupId: g.groupId,
+        scan: (_) async =>
+            throw const ReceiptScanError(ReceiptScanProblem.pdfLocked),
+      ),
+    );
+    await t.tap(find.byTooltip('Scan receipt'));
+    await t.pumpAndSettle();
+    expect(
+      find.text(
+        "This PDF is protected with a password, so Teili can't read it.",
+      ),
+      findsOneWidget,
+    );
   });
 }

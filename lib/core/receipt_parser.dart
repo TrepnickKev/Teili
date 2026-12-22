@@ -19,6 +19,17 @@ class ReceiptGuess {
 /// Reads the total, the shop and the date from a receipt's OCR text, in
 /// German and English. Amounts may be written 12,34, 1.234,56, 12.34 or
 /// 1,234.56, with or without a currency.
+/// Which pages of a PDF with [count] pages are read, counted from 0. A short
+/// one whole, a longer one by its first page, with the shop and the date,
+/// and its last two, where the total is.
+List<int> pdfPagesToRead(int count) => count <= 3
+    ? [for (var i = 0; i < count; i++) i]
+    : [0, count - 2, count - 1];
+
+/// Reads the pages' texts of a PDF as one receipt, in order.
+ReceiptGuess parseReceiptPages(List<String> pages, {DateTime? today}) =>
+    parseReceipt(pages.join('\n'), today: today);
+
 ReceiptGuess parseReceipt(String text, {DateTime? today}) {
   final lines = text
       .split(RegExp(r'\r?\n'))
@@ -37,6 +48,8 @@ ReceiptGuess parseReceipt(String text, {DateTime? today}) {
 const _totalWords = [
   'ZU ZAHLEN',
   'ZAHLBETRAG',
+  'RECHNUNGSBETRAG',
+  'ENDSUMME',
   'GESAMTBETRAG',
   'GESAMTSUMME',
   'GESAMT',
@@ -45,6 +58,7 @@ const _totalWords = [
   'BETRAG',
   'GRAND TOTAL',
   'AMOUNT DUE',
+  'TOTAL AMOUNT',
   'BALANCE DUE',
   'TOTAL',
 ];
@@ -78,6 +92,10 @@ const _neverTotalWords = [
   'SUB TOTAL',
   'RABATT',
   'PFAND',
+  // Carried over from one page of an invoice to the next.
+  'ÜBERTRAG',
+  'UEBERTRAG',
+  'CARRIED FORWARD',
   'GUTSCHEIN',
   ..._changeWords,
 ];

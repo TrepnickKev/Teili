@@ -345,5 +345,8 @@
   "categoryMergeMoves": "{count, plural, =0{{name} hat keine Rechnungen. Die Kategorie geht in {target} auf.} =1{1 Rechnung wandert von {name} zu {target}.} other{{count} Rechnungen wandern von {name} zu {target}.}}",
   "categoryRemove": "Entfernen",
   "categoryRemoveTitle": "{name} entfernen?",
-  "categoryRemoveText": "{count, plural, =0{Keine Rechnung steht unter dieser Kategorie.} =1{Die 1 Rechnung darin bleibt, nur ohne Kategorie.} other{Die {count} Rechnungen darin bleiben, nur ohne Kategorie.}}"
+  "categoryRemoveText": "{count, plural, =0{Keine Rechnung steht unter dieser Kategorie.} =1{Die 1 Rechnung darin bleibt, nur ohne Kategorie.} other{Die {count} Rechnungen darin bleiben, nur ohne Kategorie.}}",
+  "receiptFromPdf": "PDF auswählen",
+  "receiptPdfLocked": "Diese PDF ist mit einem Passwort geschützt, darum kann Teili sie nicht lesen.",
+  "receiptPdfBroken": "Teili kann diese PDF nicht öffnen. Vielleicht ist sie beschädigt."
 }

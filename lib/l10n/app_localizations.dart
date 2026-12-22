@@ -2170,6 +2170,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No bill is in this category.} =1{The 1 bill in it stays, just without a category.} other{The {count} bills in it stay, just without a category.}}'**
   String categoryRemoveText(int count);
+
+  /// No description provided for @receiptFromPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose PDF'**
+  String get receiptFromPdf;
+
+  /// No description provided for @receiptPdfLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF is protected with a password, so Teili can\'t read it.'**
+  String get receiptPdfLocked;
+
+  /// No description provided for @receiptPdfBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Teili can\'t open this PDF. It may be damaged.'**
+  String get receiptPdfBroken;
 }
 
 class _AppLocalizationsDelegate

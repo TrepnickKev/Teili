@@ -293,8 +293,14 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         .then<ReceiptGuess?>(
           (g) => g,
           onError: (Object e) {
-            if (e is! ReceiptCameraUnavailable) throw e;
-            if (mounted) _tell(l.receiptNoCamera);
+            if (e is! ReceiptScanError) throw e;
+            if (mounted) {
+              _tell(switch (e.problem) {
+                ReceiptScanProblem.noCamera => l.receiptNoCamera,
+                ReceiptScanProblem.pdfLocked => l.receiptPdfLocked,
+                ReceiptScanProblem.pdfBroken => l.receiptPdfBroken,
+              });
+            }
             return null;
           },
         );

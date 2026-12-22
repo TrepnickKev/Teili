@@ -1385,4 +1385,15 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get receiptFromPdf => 'PDF auswählen';
+
+  @override
+  String get receiptPdfLocked =>
+      'Diese PDF ist mit einem Passwort geschützt, darum kann Teili sie nicht lesen.';
+
+  @override
+  String get receiptPdfBroken =>
+      'Teili kann diese PDF nicht öffnen. Vielleicht ist sie beschädigt.';
 }

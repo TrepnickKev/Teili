@@ -5,7 +5,7 @@ permalink: /privacy
 
 # Teili — Privacy Policy
 
-*Last updated: 2026-12-21*
+*Last updated: 2026-12-22*
 
 Teili is an open-source app for splitting bills within a group of friends, family or flatmates. It is published by the Teili project on GitHub. This policy describes exactly what data Teili handles, where it goes, and what it does **not** do. The German version, [Datenschutzerklärung](datenschutz), is the binding one.
 
@@ -53,7 +53,7 @@ Invite links start with `https://trepnickkev.github.io/Teili/join/#`, so messeng
 
 Scanning a QR code happens on your device only. Nothing is uploaded.
 
-"Scan receipt" on the bill screen reads a photo of a receipt with Tesseract, an open-source text recognition that runs on your phone. The photo is never uploaded or shared. Teili deletes it right after reading it and keeps only what you save in the bill. A photo from your gallery stays where it is, untouched. Teili does **not** contact any server operated by the Teili project itself.
+"Scan receipt" on the bill screen reads a photo of a receipt with Tesseract, an open-source text recognition that runs on your phone. The photo is never uploaded or shared. Teili deletes it right after reading it and keeps only what you save in the bill. A photo from your gallery stays where it is, untouched. A PDF you choose is read in place, page by page, without being copied or uploaded, and stays as it is. Teili does **not** contact any server operated by the Teili project itself.
 
 ## Legal bases
 

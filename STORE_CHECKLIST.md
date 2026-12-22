@@ -259,6 +259,9 @@ Remove them once they are in a changelog.
   renaming and merging work the same on every version.
 - Suggested line: "Older versions keep showing removed categories until
   they update."
+- **Scan receipt reads PDFs**: "Choose PDF" next to the camera and the
+  gallery. A short PDF is read whole, a longer one by its first page and its
+  last two. PDFs with a password get a message instead.
 
 ## Changelog style
 

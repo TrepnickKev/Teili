@@ -162,4 +162,33 @@ Total                 8.00
       'Eis Café',
     );
   });
+
+  test('a PDF reads its first page and its last two', () {
+    expect(pdfPagesToRead(0), isEmpty);
+    expect(pdfPagesToRead(1), [0]);
+    expect(pdfPagesToRead(3), [0, 1, 2]);
+    expect(pdfPagesToRead(4), [0, 2, 3]);
+    expect(pdfPagesToRead(12), [0, 10, 11]);
+  });
+
+  test('an invoice over several pages', () {
+    final g = parseReceiptPages([
+      '''
+Stadtwerke Musterstadt
+Rechnungsdatum 15.12.2026
+Strom Grundpreis       12,50
+Arbeitspreis          180,40
+Übertrag              192,90
+''',
+      '''
+Übertrag              192,90
+Zählermiete             8,00
+Rechnungsbetrag       200,90
+''',
+    ], today: today);
+    expect(g.amount, 20090);
+    expect(g.title, 'Stadtwerke Musterstadt');
+    expect(g.date, DateTime(2026, 12, 15));
+    expect(parseReceiptPages(const []).isEmpty, isTrue);
+  });
 }

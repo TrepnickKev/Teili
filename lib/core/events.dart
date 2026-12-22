@@ -55,7 +55,8 @@ enum EventType {
   /// A member removes a category, and every category with its name. Bills
   /// in it keep everything else and have no category from then on. Older
   /// versions do not know it and keep showing the category. Body:
-  /// categoryId.
+  /// categoryId, categoryIds (all shown as one with it on the remover's
+  /// phone).
   categoryRemoved,
 }
 

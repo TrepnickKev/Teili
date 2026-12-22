@@ -594,7 +594,12 @@ class AppController extends ChangeNotifier {
   /// Removes category [categoryId] and every category of its name. Its
   /// bills stay and have no category from then on.
   Future<void> removeCategory(GroupReplica g, String categoryId) async {
-    await g.append(me, EventType.categoryRemoved, {'categoryId': categoryId});
+    await g.append(me, EventType.categoryRemoved, {
+      'categoryId': categoryId,
+      // The categories shown as this one here, so a rename or merge from
+      // another phone that comes first does not take another one with it.
+      'categoryIds': g.state.categoryIdsLike(categoryId),
+    });
     await _commit(g);
     _pushChanges(g);
   }

@@ -356,6 +356,16 @@ class GroupState {
     return null;
   }
 
+  /// The ids of every category shown as one with [id], sorted.
+  List<String> categoryIdsLike(String id) {
+    final best = category(id);
+    if (best == null) return const [];
+    return [
+      for (final c in _categories.values)
+        if (category(c.id)?.id == best.id) c.id,
+    ]..sort();
+  }
+
   /// How many bills are filed under category [id].
   int categoryUses(String id) => categoryUsage[category(id)?.id] ?? 0;
 
@@ -382,20 +392,14 @@ class GroupState {
   /// one yet. One whose bills were all moved or deleted is left out.
   List<Category> get categoriesOffered {
     final usage = categoryUsage;
-    final fresh = <String>{};
-    final spent = <String>{};
-    for (final c in _categories.values) {
-      final best = category(c.id);
-      if (best == null) continue;
-      if (c.listed) fresh.add(best.id);
-      if (c.used) spent.add(best.id);
-    }
+    // Only its own bills count, so merging in a category whose bills are
+    // gone does not hide it.
+    final fresh = <String>{
+      for (final c in _categories.values)
+        if (c.listed && !c.used) ?category(c.id)?.id,
+    };
     return categories
-        .where(
-          (c) =>
-              usage.containsKey(c.id) ||
-              (fresh.contains(c.id) && !spent.contains(c.id)),
-        )
+        .where((c) => usage.containsKey(c.id) || fresh.contains(c.id))
         .toList();
   }
 
@@ -737,12 +741,22 @@ class GroupState {
         final c = _categories[b['categoryId']];
         if (c == null || c.removed) return false;
         _categoryName0 = category(c.id)!.name;
-        // Every category sharing its name, as they show as one. Bills keep
-        // pointing at them and so have no category, also ones added later
-        // by a phone that had not seen the removal.
-        final key = categoryKey(c.name);
-        for (final o in _categories.values) {
-          if (categoryKey(o.name) == key) o.removed = true;
+        // The categories the remover saw under its name, as they show as
+        // one. One that another phone merged into it meanwhile stays, and
+        // so does the category this one was merged into meanwhile. Bills
+        // keep pointing at removed ones and so have no category, also ones
+        // added later by a phone that had not seen the removal.
+        final seen = b['categoryIds'];
+        if (seen is List) {
+          c.removed = true;
+          for (final id in seen) {
+            if (id is String) _categories[id]?.removed = true;
+          }
+        } else {
+          final key = categoryKey(c.name);
+          for (final o in _categories.values) {
+            if (categoryKey(o.name) == key) o.removed = true;
+          }
         }
         return true;
       case EventType.expenseAdded:

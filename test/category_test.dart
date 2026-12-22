@@ -170,8 +170,11 @@ void main() {
     expect(a.state.expense('pizza')!.categoryId, isNull);
   });
 
-  Future<void> remove(GroupReplica g, Identity by, String id) =>
-      g.append(by, EventType.categoryRemoved, {'categoryId': id});
+  Future<void> remove(GroupReplica g, Identity by, String id) => g.append(
+    by,
+    EventType.categoryRemoved,
+    {'categoryId': id, 'categoryIds': g.state.categoryIdsLike(id)},
+  );
 
   group('remove', () {
     test('keeps the bills, without a category', () async {
@@ -246,6 +249,46 @@ void main() {
         a.state.categoryOf(a.state.expense('soup')!)?.name,
         b.state.categoryOf(b.state.expense('soup')!)?.name,
       );
+    });
+
+    test('a merge into it at the same time keeps the merged bills', () async {
+      // Alice removes the empty Food while Bob merges Meals into it. In
+      // either order only Food goes, and Soup stays in its category.
+      await category(a, alice, 'food', 'Food');
+      await category(a, alice, 'meals', 'Meals');
+      await bill(a, alice, 'soup', 'Soup', 1000, cat: 'meals');
+      await syncInMemory(a, b);
+      // Two more entries first, so Alice's removal comes after Bob's merge
+      // in every phone's order, the case that went wrong.
+      await category(a, alice, 'x1', 'X1');
+      await category(a, alice, 'x2', 'X2');
+      await remove(a, alice, 'food');
+      await rename(b, bob, 'meals', 'Food');
+      await syncInMemory(a, b);
+      for (final g in [a, b]) {
+        final s = g.state;
+        expect(s.categoryOf(s.expense('soup')!)?.name, 'Food');
+        expect(s.categories.map((c) => c.name), ['Food', 'X1', 'X2']);
+      }
+    });
+
+    test('a rename at the same time removes only that category', () async {
+      await category(a, alice, 'food', 'Food');
+      await category(a, alice, 'groc', 'Groceries');
+      await bill(a, alice, 'milk', 'Milk', 200, cat: 'groc');
+      await syncInMemory(a, b);
+      // Bob's rename merges Food into Groceries, Alice removes Food after
+      // two more entries, so the removal comes after the rename.
+      await rename(b, bob, 'food', 'Groceries');
+      await category(a, alice, 'x1', 'X1');
+      await category(a, alice, 'x2', 'X2');
+      await remove(a, alice, 'food');
+      await syncInMemory(a, b);
+      for (final g in [a, b]) {
+        final s = g.state;
+        expect(s.categories.map((c) => c.name), ['Groceries', 'X1', 'X2']);
+        expect(s.categoryOf(s.expense('milk')!)!.name, 'Groceries');
+      }
     });
 
     test('a second removal or an unknown category changes nothing', () async {

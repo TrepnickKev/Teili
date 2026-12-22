@@ -106,6 +106,8 @@ void main() {
     expect(fitComment('Family', 'ten'), isNull);
     expect(fitComment('   ', 10), isNull);
     expect(fitComment('Family', 3), 'Fam');
+    expect(fitComment('Größenwahn', 10), 'Größenwa');
+    expect(fitComment('Größe', 3), 'Gr');
     expect(fitComment('Family', 300), 'Family');
     expect(groupComment('', 20), 'Teili');
   });
@@ -213,7 +215,9 @@ void main() {
 
       test('with Teili in front when it fits', () async {
         expect(await commentSent(255, 'Family'), 'Teili · Family');
-        expect(await commentSent(14, 'Family'), 'Teili · Family');
+        // 15 bytes, as the dot takes two.
+        expect(await commentSent(15, 'Family'), 'Teili · Family');
+        expect(await commentSent(14, 'Family'), 'Family');
       });
 
       test('the name alone when space is short, cut at the end', () async {
@@ -222,14 +226,80 @@ void main() {
         expect(await commentSent(8, 'Ski trip 2027'), 'Ski trip');
       });
 
+      test('a server that refuses the comment is asked again without', () async {
+        final callbacks = <Uri>[];
+        final refusing = LightningPay(
+          getJson: (uri) async {
+            if (uri.path == '/cb/bob') {
+              callbacks.add(uri);
+              if (uri.queryParameters.containsKey('comment')) {
+                return {'status': 'ERROR', 'reason': 'Comment too long'};
+              }
+            }
+            final a =
+                answers[uri.replace(query: '').toString().replaceAll('?', '')];
+            if (a == null) throw const SocketException('offline');
+            return a;
+          },
+        );
+        answers['https://wallet.example/.well-known/lnurlp/bob']!['commentAllowed'] =
+            50;
+        final p = await refusing.prepare(
+          target: 'bob@wallet.example',
+          minor: 4050,
+          currency: 'EUR',
+          groupName: 'Family',
+        );
+        expect(p.withAmount, isTrue);
+        expect(p.uri.toString(), 'lightning:lnbc405000n1test');
+        expect(callbacks, hasLength(2));
+        expect(callbacks.first.queryParameters['comment'], 'Teili · Family');
+        expect(callbacks.last.queryParameters.containsKey('comment'), isFalse);
+      });
+
+      test('an error status is asked again too, an offline server is not', () async {
+        var calls = 0;
+        LightningPay failing(Object error) => LightningPay(
+          getJson: (uri) async {
+            if (uri.path == '/cb/bob') {
+              calls++;
+              if (uri.queryParameters.containsKey('comment')) throw error;
+            }
+            final a =
+                answers[uri.replace(query: '').toString().replaceAll('?', '')];
+            if (a == null) throw const SocketException('offline');
+            return a;
+          },
+        );
+        answers['https://wallet.example/.well-known/lnurlp/bob']!['commentAllowed'] =
+            50;
+        Future<LightningPayment> go(Object error) => failing(error).prepare(
+          target: 'bob@wallet.example',
+          minor: 4050,
+          currency: 'EUR',
+          groupName: 'Family',
+        );
+        expect((await go(const HttpException('400'))).withAmount, isTrue);
+        expect(calls, 2);
+        calls = 0;
+        expect(
+          (await go(const SocketException('offline'))).withAmount,
+          isFalse,
+        );
+        expect(calls, 1);
+      });
+
       test('umlauts and emoji are sent whole and encoded', () async {
         expect(
           await commentSent(100, 'Größe 🏔️ Tour'),
           'Teili · Größe 🏔️ Tour',
         );
-        // The mountain is two UTF-16 units, so it is not cut in half.
-        expect(await commentSent(1, '🏔 Hütte'), isNull);
-        expect(await commentSent(3, '🏔 Hütte'), '🏔');
+        // Ü takes two bytes, so 5 holds only 4 letters.
+        expect(await commentSent(5, 'Übung'), 'Übun');
+        // The mountain is four bytes, so it is not cut in half.
+        expect(await commentSent(3, '🏔 Hütte'), isNull);
+        expect(await commentSent(4, '🏔 Hütte'), '🏔');
+
         expect(asked.last.toString(), contains('comment=%F0%9F%8F%94'));
       });
     });

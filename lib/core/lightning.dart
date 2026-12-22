@@ -283,19 +283,34 @@ class LightningPay {
       final note = groupName == null
           ? null
           : groupComment(groupName, pay['commentAllowed']);
-      final answer = await _getJson(
-        cb.replace(
-          queryParameters: {
-            ...cb.queryParameters,
-            'amount': '$msat',
-            'comment': ?note,
-          },
-        ),
-      );
-      final pr = answer['pr'];
-      // The wallet would pay what the invoice says, so it must be exactly
-      // what was asked for (LUD-06).
-      if (pr is! String || invoiceMsat(pr) != msat) return bare;
+      Future<String?> invoice({String? comment}) async {
+        final answer = await _getJson(
+          cb.replace(
+            queryParameters: {
+              ...cb.queryParameters,
+              'amount': '$msat',
+              'comment': ?comment,
+            },
+          ),
+        );
+        final pr = answer['pr'];
+        // The wallet would pay what the invoice says, so it must be exactly
+        // what was asked for (LUD-06).
+        return pr is String && invoiceMsat(pr) == msat ? pr : null;
+      }
+
+      String? pr;
+      try {
+        pr = await invoice(comment: note);
+      } on HttpException {
+        // An error answer, handled below like a refusal. A server that
+        // cannot be reached or stalls is not asked again.
+        if (note == null) rethrow;
+      }
+      // A server that refuses the comment is asked once more without it,
+      // so the payment still gets its amount.
+      if (pr == null && note != null) pr = await invoice();
+      if (pr == null) return bare;
       return LightningPayment.invoice(Uri.parse('lightning:$pr'), sats);
     } catch (_) {
       return bare;
@@ -305,16 +320,18 @@ class LightningPay {
 
 /// [comment] cut to the [allowed] length a pay request names in
 /// commentAllowed (LUD-12), or null when it allows none. Cut between whole
-/// characters, and counted as UTF-16 units too, as many servers count
-/// that way.
+/// characters and counted in UTF-8 bytes, which are never fewer than the
+/// characters or UTF-16 units other servers count, so it fits any of them.
 String? fitComment(String comment, Object? allowed) {
   final text = comment.trim();
   if (allowed is! num || allowed < 1 || text.isEmpty) return null;
   final max = allowed.toInt();
   final out = StringBuffer();
+  var bytes = 0;
   for (final r in text.runes) {
     final c = String.fromCharCode(r);
-    if (out.length + c.length > max) break;
+    bytes += utf8.encode(c).length;
+    if (bytes > max) break;
     out.write(c);
   }
   final s = out.toString().trim();
@@ -328,7 +345,7 @@ String? groupComment(String groupName, Object? allowed) {
   final name = groupName.trim();
   if (name.isEmpty) return fitComment('Teili', allowed);
   final full = 'Teili · $name';
-  if (allowed is num && full.length <= allowed) return full;
+  if (allowed is num && utf8.encode(full).length <= allowed) return full;
   return fitComment(name, allowed);
 }
 

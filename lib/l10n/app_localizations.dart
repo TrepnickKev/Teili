@@ -2188,6 +2188,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Teili can\'t open this PDF. It may be damaged.'**
   String get receiptPdfBroken;
+
+  /// No description provided for @receiptNoPicker.
+  ///
+  /// In en, this message translates to:
+  /// **'No app to choose a PDF was found on this phone.'**
+  String get receiptNoPicker;
 }
 
 class _AppLocalizationsDelegate

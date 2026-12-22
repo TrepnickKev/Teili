@@ -20,6 +20,9 @@ enum ReceiptScanProblem {
 
   /// The PDF cannot be opened or is damaged.
   pdfBroken,
+
+  /// The phone has no app to choose a PDF with.
+  noPicker,
 }
 
 /// Thrown by [scanReceipt] with what went wrong.
@@ -29,9 +32,11 @@ class ReceiptScanError implements Exception {
 }
 
 /// The problem behind error [code] of the PDF calls on channel teili/ocr.
-ReceiptScanProblem pdfProblem(String code) => code == 'pdf_locked'
-    ? ReceiptScanProblem.pdfLocked
-    : ReceiptScanProblem.pdfBroken;
+ReceiptScanProblem pdfProblem(String code) => switch (code) {
+  'pdf_locked' => ReceiptScanProblem.pdfLocked,
+  'no_picker' => ReceiptScanProblem.noPicker,
+  _ => ReceiptScanProblem.pdfBroken,
+};
 
 enum _Source { camera, gallery, pdf }
 
@@ -133,18 +138,21 @@ Future<ReceiptGuess?> _scanPdf(BuildContext context) async {
   final String? uri;
   try {
     uri = await _ocr.invokeMethod<String>('pickPdf');
-  } on PlatformException {
-    throw const ReceiptScanError(ReceiptScanProblem.pdfBroken);
+  } on PlatformException catch (e) {
+    throw ReceiptScanError(pdfProblem(e.code));
   }
   if (uri == null || !context.mounted) return null;
   final close = showWaitingDialog(context, l.receiptReading);
   try {
     final count = await _ocr.invokeMethod<int>('pdfPageCount', {'uri': uri});
-    final texts = await _ocr.invokeListMethod<String>('recognizePdf', {
-      'uri': uri,
-      'pages': pdfPagesToRead(count ?? 0),
+    final texts = await readPdfPages(count ?? 0, (page) async {
+      final read = await _ocr.invokeListMethod<String>('recognizePdf', {
+        'uri': uri,
+        'pages': [page],
+      });
+      return read?.firstOrNull ?? '';
     });
-    return parseReceiptPages(texts ?? const []);
+    return parseReceiptPages(texts);
   } on PlatformException catch (e) {
     if (e.code == 'ocr') return const ReceiptGuess();
     throw ReceiptScanError(pdfProblem(e.code));

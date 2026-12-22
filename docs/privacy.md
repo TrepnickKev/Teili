@@ -53,7 +53,7 @@ Invite links start with `https://trepnickkev.github.io/Teili/join/#`, so messeng
 
 Scanning a QR code happens on your device only. Nothing is uploaded.
 
-"Scan receipt" on the bill screen reads a photo of a receipt with Tesseract, an open-source text recognition that runs on your phone. The photo is never uploaded or shared. Teili deletes it right after reading it and keeps only what you save in the bill. A photo from your gallery stays where it is, untouched. A PDF you choose is read in place, page by page, without being copied or uploaded, and stays as it is. Teili does **not** contact any server operated by the Teili project itself.
+"Scan receipt" on the bill screen reads a photo of a receipt with Tesseract, an open-source text recognition that runs on your phone. The photo is never uploaded or shared. Teili deletes it right after reading it and keeps only what you save in the bill. A photo from your gallery stays where it is, untouched. A PDF you choose is read page by page and never uploaded, and it stays as it is. If the app it comes from only hands it over as a stream, Teili copies it to its private cache for reading and deletes the copy right after. Teili does **not** contact any server operated by the Teili project itself.
 
 ## Legal bases
 

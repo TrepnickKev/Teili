@@ -8,6 +8,10 @@ import android.graphics.Matrix
 import android.graphics.pdf.PdfRenderer
 import android.media.ExifInterface
 import android.net.Uri
+import android.os.ParcelFileDescriptor
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import android.os.Handler
 import android.os.Looper
 import com.googlecode.tesseract.android.TessBaseAPI
@@ -78,14 +82,17 @@ class ReceiptOcr(private val context: Context, private val loader: FlutterLoader
 
     private class PdfProblem(val code: String) : Exception(code)
 
-    /// Opens the PDF straight from the document the person picked, without
-    /// a copy, and closes it again.
+    /// Opens the PDF straight from the document the person picked, and
+    /// closes it again. Some apps hand a document over as a stream, which
+    /// PdfRenderer cannot read. Such a one is copied to the cache, opened
+    /// and deleted at once, so the copy is gone when reading ends.
     private fun <T> withPdf(uri: String, use: (PdfRenderer) -> T): T {
-        val fd = try {
+        val picked = try {
             context.contentResolver.openFileDescriptor(Uri.parse(uri), "r")
         } catch (e: Exception) {
             null
         } ?: throw PdfProblem("pdf_broken")
+        val fd = if (seekable(picked)) picked else copied(picked)
         val pdf = try {
             PdfRenderer(fd)
         } catch (e: SecurityException) {
@@ -100,12 +107,50 @@ class ReceiptOcr(private val context: Context, private val loader: FlutterLoader
         return pdf.use(use)
     }
 
-    /// A page at 300 dpi, at most [MAX_SIDE] pixels on its long side, on
-    /// white, as a PDF page is see-through where nothing is drawn.
+    private fun seekable(fd: ParcelFileDescriptor): Boolean = try {
+        Os.lseek(fd.fileDescriptor, 0, OsConstants.SEEK_CUR)
+        true
+    } catch (e: ErrnoException) {
+        false
+    }
+
+    private fun copied(stream: ParcelFileDescriptor): ParcelFileDescriptor {
+        val file = File.createTempFile("receipt", ".pdf", context.cacheDir)
+        try {
+            ParcelFileDescriptor.AutoCloseInputStream(stream).use { input ->
+                file.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    var total = 0L
+                    while (true) {
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        total += n
+                        if (total > MAX_PDF_BYTES) throw PdfProblem("pdf_broken")
+                        output.write(buffer, 0, n)
+                    }
+                }
+            }
+            return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+        } catch (e: PdfProblem) {
+            throw e
+        } catch (e: Exception) {
+            throw PdfProblem("pdf_broken")
+        } finally {
+            // Open files stay readable after being deleted, so nothing is
+            // left behind, also if reading fails.
+            file.delete()
+        }
+    }
+
+    /// A page at 300 dpi, on white, as a PDF page is see-through where
+    /// nothing is drawn. A large page is drawn smaller, to at most
+    /// [MAX_PIXELS] pixels, the memory of a photo, while a long and narrow
+    /// receipt keeps its detail.
     private fun render(page: PdfRenderer.Page): Bitmap {
+        val area = page.width.toFloat() * page.height.toFloat()
         val scale = minOf(
             300f / 72f,
-            MAX_SIDE.toFloat() / maxOf(page.width, page.height),
+            kotlin.math.sqrt(MAX_PIXELS / maxOf(area, 1f)),
         )
         val bitmap = Bitmap.createBitmap(
             maxOf(1, (page.width * scale).toInt()),
@@ -225,5 +270,11 @@ class ReceiptOcr(private val context: Context, private val loader: FlutterLoader
     companion object {
         const val LANGUAGES = "deu+eng"
         const val MAX_SIDE = 2400
+
+        /// About 6 million pixels, as a 2400 × 2400 photo.
+        const val MAX_PIXELS = 2400f * 2400f
+
+        /// A larger PDF is no receipt or invoice.
+        const val MAX_PDF_BYTES = 50L * 1024 * 1024
     }
 }

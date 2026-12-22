@@ -1381,4 +1381,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get receiptPdfBroken =>
       'Teili can\'t open this PDF. It may be damaged.';
+
+  @override
+  String get receiptNoPicker =>
+      'No app to choose a PDF was found on this phone.';
 }

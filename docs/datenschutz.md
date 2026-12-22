@@ -57,7 +57,7 @@ Einladungslinks beginnen mit `https://trepnickkev.github.io/Teili/join/#`, damit
 
 Die Kamera nutzt Teili zum Scannen von QR-Codes (Einladungen, Sync- und Umzugscodes, Lightning-Adressen) und für Fotos von Belegen. Die Erkennung läuft auf dem Handy, Bilder werden weder gespeichert noch hochgeladen.
 
-„Beleg scannen“ auf dem Rechnungsbildschirm liest das Foto eines Belegs mit Tesseract, einer quelloffenen Texterkennung, die auf deinem Handy läuft. Das Foto wird nie hochgeladen oder geteilt. Teili löscht es direkt nach dem Lesen und behält nur, was du in der Rechnung speicherst. Ein Foto aus deiner Galerie bleibt unverändert, wo es ist. Eine PDF, die du auswählst, wird Seite für Seite dort gelesen, wo sie liegt, ohne Kopie und ohne Upload, und bleibt unverändert.
+„Beleg scannen“ auf dem Rechnungsbildschirm liest das Foto eines Belegs mit Tesseract, einer quelloffenen Texterkennung, die auf deinem Handy läuft. Das Foto wird nie hochgeladen oder geteilt. Teili löscht es direkt nach dem Lesen und behält nur, was du in der Rechnung speicherst. Ein Foto aus deiner Galerie bleibt unverändert, wo es ist. Eine PDF, die du auswählst, wird Seite für Seite gelesen, nie hochgeladen und bleibt unverändert. Gibt die App, aus der sie kommt, sie nur als Datenstrom heraus, kopiert Teili sie zum Lesen in seinen privaten Zwischenspeicher und löscht die Kopie direkt danach.
 
 Teili spricht mit **keinem** Server, den wir selbst betreiben.
 

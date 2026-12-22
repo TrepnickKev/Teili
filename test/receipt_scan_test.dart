@@ -16,6 +16,7 @@ void main() {
   test('PDF errors say what is wrong', () {
     expect(pdfProblem('pdf_locked'), ReceiptScanProblem.pdfLocked);
     expect(pdfProblem('pdf_broken'), ReceiptScanProblem.pdfBroken);
-    expect(pdfProblem('no_picker'), ReceiptScanProblem.pdfBroken);
+    expect(pdfProblem('no_picker'), ReceiptScanProblem.noPicker);
+    expect(pdfProblem('ocr'), ReceiptScanProblem.pdfBroken);
   });
 }

@@ -299,6 +299,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                 ReceiptScanProblem.noCamera => l.receiptNoCamera,
                 ReceiptScanProblem.pdfLocked => l.receiptPdfLocked,
                 ReceiptScanProblem.pdfBroken => l.receiptPdfBroken,
+                ReceiptScanProblem.noPicker => l.receiptNoPicker,
               });
             }
             return null;

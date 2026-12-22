@@ -16,20 +16,40 @@ class ReceiptGuess {
   bool get isEmpty => amount == null && title == null && date == null;
 }
 
-/// Reads the total, the shop and the date from a receipt's OCR text, in
-/// German and English. Amounts may be written 12,34, 1.234,56, 12.34 or
-/// 1,234.56, with or without a currency.
-/// Which pages of a PDF with [count] pages are read, counted from 0. A short
-/// one whole, a longer one by its first page, with the shop and the date,
-/// and its last two, where the total is.
-List<int> pdfPagesToRead(int count) => count <= 3
-    ? [for (var i = 0; i < count; i++) i]
-    : [0, count - 2, count - 1];
+/// The most pages of a PDF that are read.
+const pdfMaxPages = 5;
+
+/// Reads the pages of a PDF with [count] pages that matter for the receipt,
+/// with [read] for one page, counted from 0, and answers their texts in
+/// page order. The first page, with the shop and the date, and then from
+/// the last page backwards until one names the total, as terms or other
+/// pages often follow it. At most [pdfMaxPages] pages.
+Future<List<String>> readPdfPages(
+  int count,
+  Future<String> Function(int page) read,
+) async {
+  if (count <= 0) return const [];
+  final texts = <int, String>{0: await read(0)};
+  for (var i = count - 1; i > 0 && texts.length < pdfMaxPages; i--) {
+    final text = await read(i);
+    texts[i] = text;
+    if (namesTotal(text)) break;
+  }
+  return [for (final i in texts.keys.toList()..sort()) texts[i]!];
+}
 
 /// Reads the pages' texts of a PDF as one receipt, in order.
 ReceiptGuess parseReceiptPages(List<String> pages, {DateTime? today}) =>
     parseReceipt(pages.join('\n'), today: today);
 
+/// Whether a line of [text] names the total of the bill.
+bool namesTotal(String text) => text
+    .split('\n')
+    .any((l) => _hasWord(l, _totalWords) && !_hasWord(l, _neverTotalWords));
+
+/// Reads the total, the shop and the date from a receipt's OCR text, in
+/// German and English. Amounts may be written 12,34, 1.234,56, 12.34 or
+/// 1,234.56, with or without a currency.
 ReceiptGuess parseReceipt(String text, {DateTime? today}) {
   final lines = text
       .split(RegExp(r'\r?\n'))

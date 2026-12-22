@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+import 'replace_file.dart';
+
 /// Small JSON files next to the groups. `settings.json` is written by the
 /// app, `notified.json` only by the background check, so the two never
 /// overwrite each other.
@@ -31,7 +33,7 @@ class SettingsStore {
     final f = await _file(name);
     final tmp = File('${f.path}.tmp');
     await tmp.writeAsString(jsonEncode(json), flush: true);
-    await tmp.rename(f.path);
+    await replaceFile(tmp, f.path);
   }
 
   /// The last pending change per file, shared by every store in this

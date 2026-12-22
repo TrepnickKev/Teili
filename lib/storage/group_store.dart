@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 import '../core/group_replica.dart';
+import 'replace_file.dart';
 
 /// One JSON file per group inside the app's private storage. This is the
 /// only copy of the group on this phone; deleting it removes the group here.
@@ -47,7 +48,7 @@ class GroupStore {
       final dir = await _dir();
       final tmp = File('${dir.path}/${r.groupId}.json.tmp');
       await tmp.writeAsString(json, flush: true);
-      await tmp.rename('${dir.path}/${r.groupId}.json');
+      await replaceFile(tmp, '${dir.path}/${r.groupId}.json');
     });
   }
 

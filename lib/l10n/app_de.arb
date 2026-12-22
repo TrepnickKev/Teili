@@ -348,5 +348,6 @@
   "categoryRemoveText": "{count, plural, =0{Keine Rechnung steht unter dieser Kategorie.} =1{Die 1 Rechnung darin bleibt, nur ohne Kategorie.} other{Die {count} Rechnungen darin bleiben, nur ohne Kategorie.}}",
   "receiptFromPdf": "PDF auswählen",
   "receiptPdfLocked": "Diese PDF ist mit einem Passwort geschützt, darum kann Teili sie nicht lesen.",
-  "receiptPdfBroken": "Teili kann diese PDF nicht öffnen. Vielleicht ist sie beschädigt."
+  "receiptPdfBroken": "Teili kann diese PDF nicht öffnen. Vielleicht ist sie beschädigt.",
+  "receiptNoPicker": "Auf diesem Handy wurde keine App gefunden, um eine PDF auszuwählen."
 }

@@ -1248,5 +1248,6 @@
   },
   "receiptFromPdf": "Choose PDF",
   "receiptPdfLocked": "This PDF is protected with a password, so Teili can't read it.",
-  "receiptPdfBroken": "Teili can't open this PDF. It may be damaged."
+  "receiptPdfBroken": "Teili can't open this PDF. It may be damaged.",
+  "receiptNoPicker": "No app to choose a PDF was found on this phone."
 }

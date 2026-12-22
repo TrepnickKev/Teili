@@ -163,12 +163,46 @@ Total                 8.00
     );
   });
 
-  test('a PDF reads its first page and its last two', () {
-    expect(pdfPagesToRead(0), isEmpty);
-    expect(pdfPagesToRead(1), [0]);
-    expect(pdfPagesToRead(3), [0, 1, 2]);
-    expect(pdfPagesToRead(4), [0, 2, 3]);
-    expect(pdfPagesToRead(12), [0, 10, 11]);
+  group('PDF pages', () {
+    // Reads the pages of a PDF whose page [total] names the total, and
+    // answers the pages read.
+    Future<List<int>> pagesRead(int count, {int? total}) async {
+      final read = <int>[];
+      await readPdfPages(count, (page) async {
+        read.add(page);
+        return page == total ? 'Rechnungsbetrag 200,90' : 'AGB';
+      });
+      return read..sort();
+    }
+
+    test('a short one is read whole', () async {
+      expect(await pagesRead(0), isEmpty);
+      expect(await pagesRead(1, total: 0), [0]);
+      expect(await pagesRead(3, total: 2), [0, 2]);
+      expect(await pagesRead(3, total: 1), [0, 1, 2]);
+    });
+
+    test('the first page and backwards until the total', () async {
+      expect(await pagesRead(12, total: 11), [0, 11]);
+      // Two pages of terms after the total.
+      expect(await pagesRead(5, total: 2), [0, 2, 3, 4]);
+    });
+
+    test('at most five pages', () async {
+      expect(await pagesRead(40), [0, 36, 37, 38, 39]);
+      expect(await pagesRead(40, total: 3), [0, 36, 37, 38, 39]);
+    });
+
+    test('the texts come in page order', () async {
+      final texts = await readPdfPages(4, (page) async => 'Seite $page');
+      expect(texts, ['Seite 0', 'Seite 1', 'Seite 2', 'Seite 3']);
+    });
+
+    test('a running total does not count as the total', () {
+      expect(namesTotal('Übertrag 192,90'), isFalse);
+      expect(namesTotal('Zwischensumme 33,30'), isFalse);
+      expect(namesTotal('Rechnungsbetrag 234,60 EUR'), isTrue);
+    });
   });
 
   test('an invoice over several pages', () {

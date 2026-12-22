@@ -249,6 +249,17 @@ ready in `tool/user-site`.
 A debug build is signed with the debug key and is never verified. Its links
 always take the way through the join page.
 
+## Notes for the next changelog
+
+Things the next release's changelog has to say, collected as they come up.
+Remove them once they are in a changelog.
+
+- **Removing a category**: older versions don't know the removal. On them
+  the category stays, with its bills in it, until they update. Adding,
+  renaming and merging work the same on every version.
+- Suggested line: "Older versions keep showing removed categories until
+  they update."
+
 ## Changelog style
 
 The changelogs in `fastlane/metadata/android/*/changelogs` have one line per

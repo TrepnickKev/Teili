@@ -137,13 +137,29 @@ class Expense {
 /// A bill category of a group. Categories whose names only differ in case
 /// or spaces count as one, see [GroupState.categories].
 class Category {
-  Category({required this.id, required this.name, required this.lamport});
+  Category({
+    required this.id,
+    required this.name,
+    required this.lamport,
+    this.listed = false,
+  });
   final String id;
   String name;
 
   /// Lamport time of its creation. The oldest of several same-named
   /// categories stands for all of them.
   final int lamport;
+
+  /// Added on the Categories screen rather than with a bill, so it is
+  /// offered for bills before it has any.
+  final bool listed;
+
+  /// Whether a bill was ever filed under it.
+  bool used = false;
+
+  /// Removed with categoryRemoved. Its bills have no category any more, and
+  /// a new category of the same name is a new one.
+  bool removed = false;
 }
 
 /// Longest category name.
@@ -303,11 +319,11 @@ class GroupState {
   /// two phones that both added "Food" show one category.
   Category? category(String? id) {
     final c = _categories[id];
-    if (c == null) return null;
+    if (c == null || c.removed) return null;
     final key = categoryKey(c.name);
     Category best = c;
     for (final o in _categories.values) {
-      if (categoryKey(o.name) != key) continue;
+      if (o.removed || categoryKey(o.name) != key) continue;
       if (o.lamport < best.lamport ||
           (o.lamport == best.lamport && o.id.compareTo(best.id) < 0)) {
         best = o;
@@ -323,8 +339,8 @@ class GroupState {
   List<Category> get categories {
     final seen = <String, Category>{};
     for (final c in _categories.values) {
-      final best = category(c.id)!;
-      seen[best.id] = best;
+      final best = category(c.id);
+      if (best != null) seen[best.id] = best;
     }
     return seen.values.toList()
       ..sort((a, b) => categoryKey(a.name).compareTo(categoryKey(b.name)));
@@ -335,7 +351,7 @@ class GroupState {
     final key = categoryKey(name);
     if (key.isEmpty) return null;
     for (final c in _categories.values) {
-      if (categoryKey(c.name) == key) return category(c.id);
+      if (!c.removed && categoryKey(c.name) == key) return category(c.id);
     }
     return null;
   }
@@ -359,6 +375,28 @@ class GroupState {
   List<Category> get categoriesInUse {
     final usage = categoryUsage;
     return categories.where((c) => usage.containsKey(c.id)).toList();
+  }
+
+  /// The categories offered for a bill and as filters, sorted by name. Those
+  /// with bills, and those added on the Categories screen that never had
+  /// one yet. One whose bills were all moved or deleted is left out.
+  List<Category> get categoriesOffered {
+    final usage = categoryUsage;
+    final fresh = <String>{};
+    final spent = <String>{};
+    for (final c in _categories.values) {
+      final best = category(c.id);
+      if (best == null) continue;
+      if (c.listed) fresh.add(best.id);
+      if (c.used) spent.add(best.id);
+    }
+    return categories
+        .where(
+          (c) =>
+              usage.containsKey(c.id) ||
+              (fresh.contains(c.id) && !spent.contains(c.id)),
+        )
+        .toList();
   }
 
   /// Bills only, without payments between members.
@@ -672,21 +710,40 @@ class GroupState {
           return false;
         }
         if (_categories.containsKey(id)) return false;
-        _categories[id] = Category(id: id, name: name, lamport: e.lamport);
+        _categories[id] = Category(
+          id: id,
+          name: name,
+          lamport: e.lamport,
+          listed: b['listed'] == true,
+        );
         _categoryName0 = name;
         return true;
       case EventType.categoryRenamed:
         final c = _categories[b['categoryId']];
         final name = _categoryName(b['name']);
-        if (c == null || name == null) return false;
+        // A removed category stays removed, also when a phone that had not
+        // seen the removal renames or merges it.
+        if (c == null || c.removed || name == null) return false;
         _categoryBefore = category(c.id)!.name;
         // Every category sharing the old name is renamed, so same-named
         // ones stay one. Renaming to another category's name merges them.
         final key = categoryKey(c.name);
         for (final o in _categories.values) {
-          if (categoryKey(o.name) == key) o.name = name;
+          if (!o.removed && categoryKey(o.name) == key) o.name = name;
         }
         _categoryName0 = name;
+        return true;
+      case EventType.categoryRemoved:
+        final c = _categories[b['categoryId']];
+        if (c == null || c.removed) return false;
+        _categoryName0 = category(c.id)!.name;
+        // Every category sharing its name, as they show as one. Bills keep
+        // pointing at them and so have no category, also ones added later
+        // by a phone that had not seen the removal.
+        final key = categoryKey(c.name);
+        for (final o in _categories.values) {
+          if (categoryKey(o.name) == key) o.removed = true;
+        }
         return true;
       case EventType.expenseAdded:
         final id = b['expenseId'] as String?;
@@ -694,6 +751,7 @@ class GroupState {
         final exp = _readExpense(id, b, e.author, e.lamport);
         if (exp == null) return false;
         _expenses[id] = exp;
+        _categories[exp.categoryId]?.used = true;
         _after = exp;
         return true;
       case EventType.expenseEdited:
@@ -730,6 +788,7 @@ class GroupState {
           return false;
         }
         _expenses[exp.id] = updated;
+        _categories[updated.categoryId]?.used = true;
         _before = exp;
         _after = updated;
         return true;

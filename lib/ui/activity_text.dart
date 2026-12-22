@@ -106,6 +106,8 @@ String describeActivity(Activity a, GroupState s, AppLocalizations l) {
         a.categoryBefore ?? '',
         a.categoryName ?? '',
       );
+    case EventType.categoryRemoved:
+      return l.activityCategoryRemoved(who, a.categoryName ?? '');
     case EventType.expenseEdited:
       final changes = billChanges(a.before!, a.after!, s, l);
       final title = expenseTitle(a.after!, s, l);

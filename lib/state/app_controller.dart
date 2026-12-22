@@ -557,6 +557,14 @@ class AppController extends ChangeNotifier {
   Future<String?> categoryFor(GroupReplica g, String name) async {
     final existing = g.state.categoryNamed(name);
     if (existing != null) return existing.id;
+    return _createCategory(g, name);
+  }
+
+  Future<String?> _createCategory(
+    GroupReplica g,
+    String name, {
+    bool listed = false,
+  }) async {
     final clean = name.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (clean.isEmpty) return null;
     final id = toHex(SecretKeyData.random(length: 12).bytes);
@@ -565,8 +573,30 @@ class AppController extends ChangeNotifier {
       'name': clean.length > maxCategoryLength
           ? clean.substring(0, maxCategoryLength).trim()
           : clean,
+      // Offered for bills before it has any, see categoriesOffered.
+      if (listed) 'listed': true,
     });
     return id;
+  }
+
+  /// Adds a category called [name] on the Categories screen. Returns its
+  /// id, or null when the name is empty or a category of that name exists,
+  /// in which case nothing is added.
+  Future<String?> addCategory(GroupReplica g, String name) async {
+    if (g.state.categoryNamed(name) != null) return null;
+    final id = await _createCategory(g, name, listed: true);
+    if (id == null) return null;
+    await _commit(g);
+    _pushChanges(g);
+    return id;
+  }
+
+  /// Removes category [categoryId] and every category of its name. Its
+  /// bills stay and have no category from then on.
+  Future<void> removeCategory(GroupReplica g, String categoryId) async {
+    await g.append(me, EventType.categoryRemoved, {'categoryId': categoryId});
+    await _commit(g);
+    _pushChanges(g);
   }
 
   /// Renames category [categoryId] on every bill. A name another category

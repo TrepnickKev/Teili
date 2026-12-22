@@ -134,4 +134,82 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('No bill matches your search.'), findsNothing);
   });
+
+  testWidgets('+ adds a category, but not one that exists', (t) async {
+    await pizza(t);
+    await show(t, CategoriesScreen(app: app, groupId: g.groupId));
+    await t.tap(find.byTooltip('Add category'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), ' fun ');
+    await t.tap(find.text('Create'));
+    await t.runAsync(() => Future<void>.delayed(Duration.zero));
+    await t.pumpAndSettle();
+    expect(find.text('fun'), findsOneWidget);
+    expect(find.text('No bills'), findsNothing);
+    // The same name again, in other case, adds nothing.
+    await t.tap(find.byTooltip('Add category'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'FOOD');
+    await t.tap(find.text('Create'));
+    await t.pumpAndSettle();
+    expect(find.text('There is already a category Food.'), findsOneWidget);
+    expect(g.state.categories.map((c) => c.name), ['Food', 'fun']);
+    // Offered for a bill although it has none yet.
+    await show(t, AddExpenseScreen(app: app, groupId: g.groupId));
+    await t.enterText(
+      find.widgetWithText(TextField, 'Category (optional)'),
+      'f',
+    );
+    await t.pumpAndSettle();
+    expect(find.text('fun'), findsOneWidget);
+    expect(find.text('Food'), findsOneWidget);
+  });
+
+  testWidgets('merge into moves the bills after saying how many', (t) async {
+    await pizza(t);
+    await t.runAsync(() => app.addCategory(g, 'Meals'));
+    await show(t, CategoriesScreen(app: app, groupId: g.groupId));
+    await t.tap(find.byTooltip('More for Food'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Merge into…'));
+    await t.pumpAndSettle();
+    expect(find.text('Merge Food into'), findsOneWidget);
+    await t.tap(
+      find.descendant(
+        of: find.byType(SimpleDialog),
+        matching: find.text('Meals'),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('1 bill moves from Food to Meals.'), findsOneWidget);
+    await t.tap(find.text('Merge'));
+    await t.runAsync(() => Future<void>.delayed(Duration.zero));
+    await t.pumpAndSettle();
+    expect(g.state.categories.map((c) => c.name), ['Meals']);
+    expect(g.state.categoryOf(g.state.bills.single)!.name, 'Meals');
+  });
+
+  testWidgets('remove asks first and keeps the bill', (t) async {
+    await pizza(t);
+    await show(t, CategoriesScreen(app: app, groupId: g.groupId));
+    await t.tap(find.byTooltip('More for Food'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Remove'));
+    await t.pumpAndSettle();
+    expect(find.text('Remove Food?'), findsOneWidget);
+    expect(
+      find.text('The 1 bill in it stays, just without a category.'),
+      findsOneWidget,
+    );
+    await t.tap(find.widgetWithText(FilledButton, 'Remove'));
+    await t.runAsync(() => Future<void>.delayed(Duration.zero));
+    await t.pumpAndSettle();
+    expect(g.state.categories, isEmpty);
+    expect(g.state.bills.single.title, 'Pizza');
+    expect(g.state.categoryOf(g.state.bills.single), isNull);
+    expect(
+      find.text('No categories yet. Add one with + or when you add a bill.'),
+      findsOneWidget,
+    );
+  });
 }

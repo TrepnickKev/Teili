@@ -391,21 +391,22 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
           final typed = categoryKey(value.text);
           final usage = s.categoryUsage;
           final known =
-              s.categoriesInUse
+              s.categoriesOffered
                   .where((c) => categoryKey(c.name).contains(typed))
                   .toList()
                 ..sort((a, b) {
-                  final uses = usage[b.id]!.compareTo(usage[a.id]!);
+                  final uses = (usage[b.id] ?? 0).compareTo(usage[a.id] ?? 0);
                   return uses != 0
                       ? uses
                       : categoryKey(a.name).compareTo(categoryKey(b.name));
                 });
-          // A category without bills is not suggested, only found by its
-          // full name.
+          // One whose bills are all gone is not suggested, only found by
+          // its full name.
           final exact = s.categoryNamed(value.text);
           return [
-            for (final c in known) _CategoryPick(c.name, uses: usage[c.id]!),
-            if (exact != null && !usage.containsKey(exact.id))
+            for (final c in known)
+              _CategoryPick(c.name, uses: usage[c.id] ?? 0),
+            if (exact != null && !known.any((c) => c.id == exact.id))
               _CategoryPick(exact.name),
             if (typed.isNotEmpty && exact == null)
               _CategoryPick(

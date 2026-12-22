@@ -1940,7 +1940,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoriesEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No categories yet. You can add one when you add or change a bill.'**
+  /// **'No categories yet. Add one with + or when you add a bill.'**
   String get categoriesEmpty;
 
   /// No description provided for @categoryRename.
@@ -2098,6 +2098,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'About Teili'**
   String get homeAboutTeili;
+
+  /// No description provided for @activityCategoryRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} removed the category {name}'**
+  String activityCategoryRemoved(String who, String name);
+
+  /// No description provided for @categoryNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get categoryNew;
+
+  /// No description provided for @categoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get categoryName;
+
+  /// No description provided for @categoryExists.
+  ///
+  /// In en, this message translates to:
+  /// **'There is already a category {name}.'**
+  String categoryExists(String name);
+
+  /// No description provided for @categoryActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More for {name}'**
+  String categoryActions(String name);
+
+  /// No description provided for @categoryRenameAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get categoryRenameAction;
+
+  /// No description provided for @categoryMergeInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge into…'**
+  String get categoryMergeInto;
+
+  /// No description provided for @categoryMergePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge {name} into'**
+  String categoryMergePick(String name);
+
+  /// No description provided for @categoryMergeMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{{name} has no bills. It is merged into {target}.} =1{1 bill moves from {name} to {target}.} other{{count} bills move from {name} to {target}.}}'**
+  String categoryMergeMoves(int count, String name, String target);
+
+  /// No description provided for @categoryRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get categoryRemove;
+
+  /// No description provided for @categoryRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String categoryRemoveTitle(String name);
+
+  /// No description provided for @categoryRemoveText.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No bill is in this category.} =1{The 1 bill in it stays, just without a category.} other{The {count} bills in it stay, just without a category.}}'**
+  String categoryRemoveText(int count);
 }
 
 class _AppLocalizationsDelegate

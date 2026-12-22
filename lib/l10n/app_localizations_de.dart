@@ -1223,7 +1223,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get categoriesEmpty =>
-      'Noch keine Kategorien. Du kannst eine anlegen, wenn du eine Rechnung hinzufügst oder änderst.';
+      'Noch keine Kategorien. Leg eine mit + an oder beim Hinzufügen einer Rechnung.';
 
   @override
   String get categoryRename => 'Kategorie umbenennen';
@@ -1321,4 +1321,68 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get homeAboutTeili => 'Über Teili';
+
+  @override
+  String activityCategoryRemoved(String who, String name) {
+    return '$who hat die Kategorie $name entfernt';
+  }
+
+  @override
+  String get categoryNew => 'Kategorie anlegen';
+
+  @override
+  String get categoryName => 'Name';
+
+  @override
+  String categoryExists(String name) {
+    return 'Es gibt schon die Kategorie $name.';
+  }
+
+  @override
+  String categoryActions(String name) {
+    return 'Mehr zu $name';
+  }
+
+  @override
+  String get categoryRenameAction => 'Umbenennen';
+
+  @override
+  String get categoryMergeInto => 'Zusammenführen mit…';
+
+  @override
+  String categoryMergePick(String name) {
+    return '$name zusammenführen mit';
+  }
+
+  @override
+  String categoryMergeMoves(int count, String name, String target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Rechnungen wandern von $name zu $target.',
+      one: '1 Rechnung wandert von $name zu $target.',
+      zero: '$name hat keine Rechnungen. Die Kategorie geht in $target auf.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get categoryRemove => 'Entfernen';
+
+  @override
+  String categoryRemoveTitle(String name) {
+    return '$name entfernen?';
+  }
+
+  @override
+  String categoryRemoveText(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Die $count Rechnungen darin bleiben, nur ohne Kategorie.',
+      one: 'Die 1 Rechnung darin bleibt, nur ohne Kategorie.',
+      zero: 'Keine Rechnung steht unter dieser Kategorie.',
+    );
+    return '$_temp0';
+  }
 }

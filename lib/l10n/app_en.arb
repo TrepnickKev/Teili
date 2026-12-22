@@ -1075,7 +1075,7 @@
   },
   "categoryClear": "Remove category",
   "groupCategories": "Categories",
-  "categoriesEmpty": "No categories yet. You can add one when you add or change a bill.",
+  "categoriesEmpty": "No categories yet. Add one with + or when you add a bill.",
   "categoryRename": "Rename category",
   "categoryMergeTitle": "Merge categories?",
   "categoryMergeText": "There is already a category {name}. The bills of both will then be in {name}.",
@@ -1175,5 +1175,75 @@
   "receiptNoTotal": "No total found on this receipt. Try a sharper photo with the whole receipt in view.",
   "receiptCheck": "From the receipt, please check",
   "receiptNoCamera": "Teili can't use the camera. You can allow it in the Android settings.",
-  "homeAboutTeili": "About Teili"
+  "homeAboutTeili": "About Teili",
+  "activityCategoryRemoved": "{who} removed the category {name}",
+  "@activityCategoryRemoved": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryNew": "Add category",
+  "categoryName": "Name",
+  "categoryExists": "There is already a category {name}.",
+  "@categoryExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryActions": "More for {name}",
+  "@categoryActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryRenameAction": "Rename",
+  "categoryMergeInto": "Merge into…",
+  "categoryMergePick": "Merge {name} into",
+  "@categoryMergePick": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryMergeMoves": "{count, plural, =0{{name} has no bills. It is merged into {target}.} =1{1 bill moves from {name} to {target}.} other{{count} bills move from {name} to {target}.}}",
+  "@categoryMergeMoves": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryRemove": "Remove",
+  "categoryRemoveTitle": "Remove {name}?",
+  "@categoryRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryRemoveText": "{count, plural, =0{No bill is in this category.} =1{The 1 bill in it stays, just without a category.} other{The {count} bills in it stay, just without a category.}}",
+  "@categoryRemoveText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

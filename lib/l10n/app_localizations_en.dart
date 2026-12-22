@@ -1208,7 +1208,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoriesEmpty =>
-      'No categories yet. You can add one when you add or change a bill.';
+      'No categories yet. Add one with + or when you add a bill.';
 
   @override
   String get categoryRename => 'Rename category';
@@ -1306,4 +1306,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeAboutTeili => 'About Teili';
+
+  @override
+  String activityCategoryRemoved(String who, String name) {
+    return '$who removed the category $name';
+  }
+
+  @override
+  String get categoryNew => 'Add category';
+
+  @override
+  String get categoryName => 'Name';
+
+  @override
+  String categoryExists(String name) {
+    return 'There is already a category $name.';
+  }
+
+  @override
+  String categoryActions(String name) {
+    return 'More for $name';
+  }
+
+  @override
+  String get categoryRenameAction => 'Rename';
+
+  @override
+  String get categoryMergeInto => 'Merge into…';
+
+  @override
+  String categoryMergePick(String name) {
+    return 'Merge $name into';
+  }
+
+  @override
+  String categoryMergeMoves(int count, String name, String target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills move from $name to $target.',
+      one: '1 bill moves from $name to $target.',
+      zero: '$name has no bills. It is merged into $target.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get categoryRemove => 'Remove';
+
+  @override
+  String categoryRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String categoryRemoveText(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The $count bills in it stay, just without a category.',
+      one: 'The 1 bill in it stays, just without a category.',
+      zero: 'No bill is in this category.',
+    );
+    return '$_temp0';
+  }
 }

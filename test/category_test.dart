@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teili/core/events.dart';
 import 'package:teili/core/group_replica.dart';
+import 'package:teili/core/group_state.dart';
 import 'package:teili/core/identity.dart';
 import 'package:teili/l10n/app_localizations_en.dart';
 import 'package:teili/ui/bill_search.dart';
@@ -168,6 +169,134 @@ void main() {
     });
     expect(a.state.expense('pizza')!.categoryId, isNull);
   });
+
+  Future<void> remove(GroupReplica g, Identity by, String id) =>
+      g.append(by, EventType.categoryRemoved, {'categoryId': id});
+
+  group('remove', () {
+    test('keeps the bills, without a category', () async {
+      await category(a, alice, 'food', 'Food');
+      await bill(a, alice, 'pizza', 'Pizza', 3000, cat: 'food');
+      await remove(a, alice, 'food');
+      final s = a.state;
+      expect(s.categories, isEmpty);
+      expect(s.expense('pizza')!.amount, 3000);
+      expect(s.categoryOf(s.expense('pizza')!), isNull);
+      expect(
+        s.history
+            .where((h) => h.type == EventType.categoryRemoved)
+            .single
+            .categoryName,
+        'Food',
+      );
+      // The name is free for a new category, which starts empty.
+      await category(a, alice, 'food2', 'Food');
+      expect(a.state.categoryUses('food2'), 0);
+      expect(a.state.categoryNamed('food')!.id, 'food2');
+    });
+
+    test('takes every category of the same name with it', () async {
+      await category(a, alice, 'food', 'Food');
+      await category(b, bob, 'food-b', 'food ');
+      await syncInMemory(a, b);
+      await remove(a, alice, 'food-b');
+      expect(a.state.categories, isEmpty);
+    });
+
+    test('a bill added concurrently with it has none either', () async {
+      await category(a, alice, 'food', 'Food');
+      await syncInMemory(a, b);
+      await remove(a, alice, 'food');
+      await bill(b, bob, 'soup', 'Soup', 1000, cat: 'food');
+      await syncInMemory(a, b);
+      for (final g in [a, b]) {
+        expect(g.state.categoryOf(g.state.expense('soup')!), isNull);
+        expect(g.state.categories, isEmpty);
+      }
+    });
+
+    test('a concurrent rename or merge does not bring it back', () async {
+      await category(a, alice, 'food', 'Food');
+      await category(a, alice, 'fun', 'Fun');
+      await bill(a, alice, 'pizza', 'Pizza', 3000, cat: 'food');
+      await syncInMemory(a, b);
+      await remove(a, alice, 'food');
+      await rename(b, bob, 'food', 'Fun');
+      await syncInMemory(a, b);
+      for (final g in [a, b]) {
+        expect(g.state.categories.map((c) => c.name), ['Fun']);
+        expect(g.state.categoryOf(g.state.expense('pizza')!), isNull);
+      }
+    });
+
+    test('a merge into a category removed meanwhile ends the same', () async {
+      await category(a, alice, 'food', 'Food');
+      await category(a, alice, 'meals', 'Meals');
+      await bill(a, alice, 'soup', 'Soup', 1000, cat: 'meals');
+      await syncInMemory(a, b);
+      await remove(a, alice, 'food');
+      await rename(b, bob, 'meals', 'Food');
+      await syncInMemory(a, b);
+      // Whatever the order, every phone shows the same.
+      expect(
+        a.state.categories.map((c) => c.name),
+        b.state.categories.map((c) => c.name),
+      );
+      expect(
+        a.state.categoryOf(a.state.expense('soup')!)?.name,
+        b.state.categoryOf(b.state.expense('soup')!)?.name,
+      );
+    });
+
+    test('a second removal or an unknown category changes nothing', () async {
+      await category(a, alice, 'food', 'Food');
+      await syncInMemory(a, b);
+      await remove(a, alice, 'food');
+      await remove(b, bob, 'food');
+      await remove(a, alice, 'nope');
+      await syncInMemory(a, b);
+      expect(
+        a.state.history.where((h) => h.type == EventType.categoryRemoved),
+        hasLength(1),
+      );
+    });
+
+    test('an older version ignores it and keeps the category', () async {
+      await category(a, alice, 'food', 'Food');
+      await bill(a, alice, 'pizza', 'Pizza', 3000, cat: 'food');
+      await remove(a, alice, 'food');
+      // An older version knows no categoryRemoved and drops it on reading.
+      final removal = a.events.firstWhere(
+        (e) => e.type == EventType.categoryRemoved,
+      );
+      final json = removal.toJson()..['type'] = 'somethingNewer';
+      expect(GroupEvent.tryFromJson(json), isNull);
+      final old = GroupState.fold(
+        a.groupId,
+        a.events.where((e) => e.type != EventType.categoryRemoved),
+      );
+      expect(old.categoryOf(old.expense('pizza')!)!.name, 'Food');
+    });
+  });
+
+  test(
+    'a category added on the Categories screen is offered until used',
+    () async {
+      await a.append(alice, EventType.categoryCreated, {
+        'categoryId': 'fun',
+        'name': 'Fun',
+        'listed': true,
+      });
+      await category(a, alice, 'misc', 'Misc');
+      expect(a.state.categoriesOffered.map((c) => c.name), ['Fun']);
+      expect(a.state.categoriesInUse, isEmpty);
+      await bill(a, alice, 'kino', 'Cinema', 2000, cat: 'fun');
+      expect(a.state.categoriesOffered.map((c) => c.name), ['Fun']);
+      // Once its bills are gone it is hidden like any other.
+      await a.append(alice, EventType.expenseDeleted, {'expenseId': 'kino'});
+      expect(a.state.categoriesOffered, isEmpty);
+    },
+  );
 
   group('search', () {
     setUp(() async {

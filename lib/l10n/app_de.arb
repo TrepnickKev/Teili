@@ -307,7 +307,7 @@
   "categoryAdd": "Kategorie „{name}“ hinzufügen",
   "categoryClear": "Kategorie entfernen",
   "groupCategories": "Kategorien",
-  "categoriesEmpty": "Noch keine Kategorien. Du kannst eine anlegen, wenn du eine Rechnung hinzufügst oder änderst.",
+  "categoriesEmpty": "Noch keine Kategorien. Leg eine mit + an oder beim Hinzufügen einer Rechnung.",
   "categoryRename": "Kategorie umbenennen",
   "categoryMergeTitle": "Kategorien zusammenführen?",
   "categoryMergeText": "Es gibt schon die Kategorie {name}. Die Rechnungen beider Kategorien stehen dann unter {name}.",
@@ -333,5 +333,17 @@
   "receiptNoTotal": "Auf diesem Beleg war keine Summe zu finden. Versuch ein schärferes Foto, auf dem der ganze Beleg zu sehen ist.",
   "receiptCheck": "Aus dem Beleg, bitte prüfen",
   "receiptNoCamera": "Teili kann die Kamera nicht nutzen. Du kannst sie in den Android-Einstellungen erlauben.",
-  "homeAboutTeili": "Über Teili"
+  "homeAboutTeili": "Über Teili",
+  "activityCategoryRemoved": "{who} hat die Kategorie {name} entfernt",
+  "categoryNew": "Kategorie anlegen",
+  "categoryName": "Name",
+  "categoryExists": "Es gibt schon die Kategorie {name}.",
+  "categoryActions": "Mehr zu {name}",
+  "categoryRenameAction": "Umbenennen",
+  "categoryMergeInto": "Zusammenführen mit…",
+  "categoryMergePick": "{name} zusammenführen mit",
+  "categoryMergeMoves": "{count, plural, =0{{name} hat keine Rechnungen. Die Kategorie geht in {target} auf.} =1{1 Rechnung wandert von {name} zu {target}.} other{{count} Rechnungen wandern von {name} zu {target}.}}",
+  "categoryRemove": "Entfernen",
+  "categoryRemoveTitle": "{name} entfernen?",
+  "categoryRemoveText": "{count, plural, =0{Keine Rechnung steht unter dieser Kategorie.} =1{Die 1 Rechnung darin bleibt, nur ohne Kategorie.} other{Die {count} Rechnungen darin bleiben, nur ohne Kategorie.}}"
 }

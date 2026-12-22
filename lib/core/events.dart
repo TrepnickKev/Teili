@@ -51,6 +51,12 @@ enum EventType {
   /// A member renames a category, which renames it on every bill. Body:
   /// categoryId, name.
   categoryRenamed,
+
+  /// A member removes a category, and every category with its name. Bills
+  /// in it keep everything else and have no category from then on. Older
+  /// versions do not know it and keep showing the category. Body:
+  /// categoryId.
+  categoryRemoved,
 }
 
 /// One signed entry in a group's log.

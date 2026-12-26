@@ -544,18 +544,14 @@ class AppController extends ChangeNotifier {
       creatorName: displayName,
       currency: currency,
       lightningAddress: lightningAddress,
+      type: type,
+      color: color,
     );
     // Remote sync is on by default, so invites carry the relays and members
     // who are not nearby still get every bill. It can be turned off per group.
     await g.append(me, EventType.groupSettings, {
       'nostrRelays': NostrSync.defaultRelays,
     });
-    if (type != GroupType.other || color != null) {
-      await g.append(me, EventType.groupStyled, {
-        'type': type.name,
-        'color': ?color?.name,
-      });
-    }
     await _commit(g);
     return g;
   }

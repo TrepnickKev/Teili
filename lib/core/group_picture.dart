@@ -119,3 +119,47 @@ Uint8List? assemblePicture(String hash, Iterable<Object?> chunks) {
   }
   return bytes;
 }
+
+/// What this phone knows about the group picture on one relay: which
+/// picture, when it last put it there, saw it there or tried to, and how
+/// often in a row the relay refused it. Local only, never synced.
+class PictureOnRelay {
+  const PictureOnRelay(this.hash, this.at, {this.failures = 0});
+
+  /// The picture's hash, so a record never counts for a newer picture.
+  final String hash;
+
+  /// Milliseconds since 1970.
+  final int at;
+
+  /// Refused or unconfirmed uploads in a row, 0 once it is there.
+  final int failures;
+
+  /// How long to leave the relay alone after [at]: the refresh time once
+  /// the picture is there, a day after the first refusal and the refresh
+  /// time after more.
+  Duration wait(Duration refresh) => switch (failures) {
+    0 => refresh,
+    1 => const Duration(days: 1),
+    _ => refresh,
+  };
+
+  /// True if the relay should be left alone for [hash] at [now].
+  bool covers(String hash, int now, Duration refresh) =>
+      this.hash == hash && now - at < wait(refresh).inMilliseconds;
+
+  Map<String, Object?> toJson() => {
+    'hash': hash,
+    'at': at,
+    if (failures > 0) 'failures': failures,
+  };
+
+  static PictureOnRelay? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final hash = json['hash'];
+    final at = json['at'];
+    final failures = json['failures'] ?? 0;
+    if (hash is! String || at is! int || failures is! int) return null;
+    return PictureOnRelay(hash, at, failures: failures);
+  }
+}

@@ -19,6 +19,13 @@ class FakeRelay {
 
   /// False to never confirm published entries with OK.
   bool sendOk = true;
+
+  /// Entries with more content than this are refused, like a relay with a
+  /// lower size limit.
+  int? maxContent;
+
+  /// Requests for these tags get no answer at all.
+  final Set<String> silentTags = {};
   late final HttpServer _server;
 
   String get url => 'ws://127.0.0.1:${_server.port}';
@@ -42,7 +49,9 @@ class FakeRelay {
           );
           final ok =
               id == ev['id'] &&
-              schnorr.verify(ev['pubkey'] as String, id, ev['sig'] as String);
+              schnorr.verify(ev['pubkey'] as String, id, ev['sig'] as String) &&
+              (maxContent == null ||
+                  (ev['content'] as String).length <= maxContent!);
           if (ok) stored.add(ev);
           if (sendOk) {
             ws.add(jsonEncode(['OK', ev['id'], ok, ok ? '' : 'invalid']));
@@ -50,6 +59,7 @@ class FakeRelay {
         } else if (m[0] == 'REQ') {
           final filter = m[2] as Map;
           final topics = (filter['#t'] as List).cast<String>();
+          if (topics.any(silentTags.contains)) return;
           final until = filter['until'] as int?;
           var limit = filter['limit'] as int? ?? 1 << 30;
           if (cap != null && cap! < limit) limit = cap!;

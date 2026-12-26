@@ -591,6 +591,11 @@ class GroupState {
         creator = e.author;
         name = b['name'] as String? ?? '';
         currency = b['currency'] as String? ?? 'EUR';
+        // A new group carries its kind and colour here, so it needs no
+        // groupStyled entry that older versions would drop. Later
+        // groupStyled entries still change them.
+        type = GroupType.named(b['type']);
+        pickedColor = GroupColor.named(b['color']);
         members[e.author] = Member(
           id: e.author,
           name: b['memberName'] as String? ?? '',

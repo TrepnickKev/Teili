@@ -191,12 +191,13 @@ void main() {
       () async {
         final pic = photo(6000);
         await a.setPicture(alice, pic);
-        a.pictureOnRelays['wss://relay'] = 42;
+        a.pictureOnRelays['wss://relay'] = PictureOnRelay(pictureHash(pic), 42);
         final copy = GroupReplica.fromJson(
           jsonDecode(jsonEncode(a.toJson())) as Map<String, Object?>,
         );
         expect(copy.picture, pic);
-        expect(copy.pictureOnRelays, {'wss://relay': 42});
+        expect(copy.pictureOnRelays['wss://relay']!.at, 42);
+        expect(copy.pictureOnRelays['wss://relay']!.hash, pictureHash(pic));
         await b.merge(a.events);
         await b.append(bob, EventType.groupPictureRemoved, {});
         await a.merge(b.events);
@@ -251,13 +252,71 @@ void main() {
       final nostr = NostrSync(timeout: const Duration(seconds: 3));
       await a.setPicture(alice, photo(1000));
       await nostr.sync(a, [relay.url]);
-      a.pictureOnRelays[relay.url] =
-          a.pictureOnRelays[relay.url]! -
-          NostrSync.pictureRefresh.inMilliseconds -
-          1;
+      final r = a.pictureOnRelays[relay.url]!;
+      a.pictureOnRelays[relay.url] = PictureOnRelay(
+        r.hash,
+        r.at - NostrSync.pictureRefresh.inMilliseconds - 1,
+      );
       final before = relay.stored.length;
       expect((await nostr.sync(a, [relay.url])).picture, isTrue);
       expect(relay.stored.length, before + 1);
+    });
+
+    test('a relay that refuses it is asked again after a day', () async {
+      final nostr = NostrSync(timeout: const Duration(seconds: 3));
+      relay.maxContent = 50 * 1024;
+      await a.setPicture(alice, photo(1000));
+      await a.setPicture(alice, photo(60 * 1024, 9));
+      final hash = pictureHash(photo(60 * 1024, 9));
+      expect((await nostr.sync(a, [relay.url])).picture, isTrue);
+      expect(a.pictureOnRelays[relay.url]!.failures, 1);
+      // Not on every round.
+      final tag = await NostrSync.pictureTagFor(a.groupKey, hash);
+      bool hasTag(Map<String, Object?> ev) =>
+          (ev['tags'] as List).any((t) => (t as List)[1] == tag);
+      expect((await nostr.sync(a, [relay.url])).picture, isFalse);
+      // A day later it tries again, and after that waits the full time.
+      final r = a.pictureOnRelays[relay.url]!;
+      a.pictureOnRelays[relay.url] = PictureOnRelay(
+        r.hash,
+        r.at - const Duration(days: 1).inMilliseconds - 1,
+        failures: r.failures,
+      );
+      await nostr.sync(a, [relay.url]);
+      expect(a.pictureOnRelays[relay.url]!.failures, 2);
+      expect(
+        a.pictureOnRelays[relay.url]!.wait(NostrSync.pictureRefresh),
+        NostrSync.pictureRefresh,
+      );
+      // The small chunk got through each time, the big ones never.
+      expect(relay.stored.where(hasTag), hasLength(2));
+    });
+
+    test(
+      'a record for an older picture does not hold back a new one',
+      () async {
+        final nostr = NostrSync(timeout: const Duration(seconds: 3));
+        await a.setPicture(alice, photo(1000));
+        await nostr.sync(a, [relay.url]);
+        await a.setPicture(alice, photo(1000, 7));
+        final before = relay.stored.length;
+        expect((await nostr.sync(a, [relay.url])).picture, isTrue);
+        expect(relay.stored.length, before + 2);
+      },
+    );
+
+    test('no answer about the picture leaves the bills synced', () async {
+      final nostr = NostrSync(timeout: const Duration(milliseconds: 500));
+      final pic = photo(1000);
+      await a.setPicture(alice, pic);
+      await nostr.sync(a, [relay.url]);
+      relay.silentTags.add(
+        await NostrSync.pictureTagFor(a.groupKey, pictureHash(pic)),
+      );
+      final r = await nostr.sync(b, [relay.url]);
+      expect(r.received, greaterThan(0));
+      expect(r.picture, isFalse);
+      expect(b.pictureMissing, isTrue);
     });
   });
 }

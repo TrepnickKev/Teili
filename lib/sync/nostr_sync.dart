@@ -171,7 +171,14 @@ class NostrSync {
       ]);
 
       // 3. The picture, after the bills, so it never holds them up.
-      return (accepted, await _syncPicture(ws, messages, replica, url));
+      var picture = false;
+      try {
+        picture = await _syncPicture(ws, messages, replica, url);
+      } on TimeoutException {
+        // A slow answer about the picture leaves the bills above as they
+        // are. The picture is tried again next time.
+      }
+      return (accepted, picture);
     } finally {
       await messages.cancel();
       await ws.close();
@@ -243,19 +250,26 @@ class NostrSync {
       ws.add(jsonEncode(['CLOSE', subId]));
       final got = assemblePicture(want.hash, chunks);
       if (got == null || !replica.offerPicture(got)) return false;
-      replica.pictureOnRelays[url] = now;
+      replica.pictureOnRelays[url] = PictureOnRelay(want.hash, now);
       return true;
     }
-    final last = replica.pictureOnRelays[url];
-    if (last != null && now - last < pictureRefresh.inMilliseconds) {
+    final known = replica.pictureOnRelays[url];
+    if (known != null && known.covers(want.hash, now, pictureRefresh)) {
       return false;
     }
     final chunks = pictureChunks(bytes);
     final accepted = await _publish(ws, messages, [
       for (final c in chunks) await _wrap(replica.groupKey, tag, jsonEncode(c)),
     ]);
-    if (accepted < chunks.length) return false;
-    replica.pictureOnRelays[url] = now;
+    // Recorded for the picture sent, which may no longer be the group's if
+    // a new one was chosen meanwhile. That one then still goes out.
+    replica.pictureOnRelays[url] = accepted < chunks.length
+        ? PictureOnRelay(
+            want.hash,
+            now,
+            failures: known?.hash == want.hash ? known!.failures + 1 : 1,
+          )
+        : PictureOnRelay(want.hash, now);
     return true;
   }
 

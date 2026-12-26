@@ -1,9 +1,15 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teili/core/events.dart';
 import 'package:teili/core/group_replica.dart';
 import 'package:teili/core/group_state.dart';
 import 'package:teili/core/group_stats.dart';
 import 'package:teili/core/identity.dart';
+import 'package:teili/state/app_controller.dart';
+import 'package:teili/storage/group_store.dart';
+import 'package:teili/storage/identity_store.dart';
+import 'package:teili/storage/settings_store.dart';
 import 'package:teili/ui/group_look.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -106,6 +112,34 @@ void main() {
       await syncInMemory(a, b);
       expect(b.state.type, GroupType.trip);
       expect(b.state.color, GroupColor.teal);
+    });
+
+    test('a new group carries its kind in the creation entry', () async {
+      final dir = await Directory.systemTemp.createTemp('teili_kind');
+      addTearDown(() => dir.delete(recursive: true));
+      final app = AppController(
+        identityStore: const IdentityStore(),
+        groupStore: GroupStore(dir),
+        settingsStore: SettingsStore(dir),
+        backgroundSync: false,
+      )..me = alice;
+      final g = await app.createGroup(
+        'Lisbon',
+        'EUR',
+        type: GroupType.travel,
+        color: GroupColor.pink,
+      );
+      expect(g.state.type, GroupType.travel);
+      expect(g.state.color, GroupColor.pink);
+      // No entry a phone on 0.5.1 would drop, so no gap in the history.
+      expect(
+        g.events.map((e) => e.type),
+        isNot(contains(EventType.groupStyled)),
+      );
+      // A later change still wins.
+      await app.styleGroup(g, GroupType.food, null);
+      expect(g.state.type, GroupType.food);
+      expect(g.state.pickedColor, isNull);
     });
 
     test('existing groups are Other with a colour from their id', () async {

@@ -25,7 +25,7 @@ class GroupReplica {
     Iterable<String> bootstrapRelays = const [],
     int? lastActivity,
     Uint8List? pictureBytes,
-    Map<String, int> pictureOnRelays = const {},
+    Map<String, PictureOnRelay> pictureOnRelays = const {},
   }) : // The parameter keeps a public name for callers.
        // ignore: prefer_initializing_formals
        _pictureBytes = pictureBytes,
@@ -119,10 +119,10 @@ class GroupReplica {
   /// True if the log names a picture whose bytes are not here yet.
   bool get pictureMissing => state.picture != null && picture == null;
 
-  /// When this phone last put the current picture on each relay or saw it
-  /// there, in milliseconds since 1970, keyed by relay address. Local only,
-  /// never synced, and cleared when the picture changes.
-  final Map<String, int> pictureOnRelays;
+  /// What this phone knows about the picture on each relay, keyed by relay
+  /// address. Each record names its picture, so one for an older picture
+  /// never holds back a newer one. Local only, never synced.
+  final Map<String, PictureOnRelay> pictureOnRelays;
 
   /// Keeps [bytes] if they are the picture the log asks for. Returns true if
   /// that filled a missing picture.
@@ -160,7 +160,6 @@ class GroupReplica {
   void _keepPicture(Uint8List bytes) {
     _pictureBytes = bytes;
     _pictureBytesHash = pictureHash(bytes);
-    pictureOnRelays.clear();
   }
 
   final Map<String, GroupEvent> _events = {};
@@ -174,6 +173,8 @@ class GroupReplica {
     required String creatorName,
     String currency = 'EUR',
     String? lightningAddress,
+    GroupType type = GroupType.other,
+    GroupColor? color,
   }) async {
     final replica = GroupReplica(
       groupId: toHex(SecretKeyData.random(length: 16).bytes),
@@ -184,6 +185,9 @@ class GroupReplica {
       'currency': currency,
       'memberName': creatorName,
       'lightningAddress': ?lightningAddress,
+      // Older versions read none of these two and show the group as before.
+      if (type != GroupType.other) 'type': type.name,
+      'color': ?color?.name,
     });
     return replica;
   }
@@ -351,7 +355,10 @@ class GroupReplica {
     // Only the picture the log asks for is kept, an old one is dropped.
     if (picture case final bytes?) 'picture': base64.encode(bytes),
     if (picture != null && pictureOnRelays.isNotEmpty)
-      'pictureOnRelays': pictureOnRelays,
+      'pictureOnRelays': {
+        for (final MapEntry(:key, :value) in pictureOnRelays.entries)
+          key: value.toJson(),
+      },
   };
 
   static GroupReplica fromJson(Map<String, Object?> json) => GroupReplica(
@@ -378,7 +385,7 @@ class GroupReplica {
     pictureOnRelays: {
       for (final MapEntry(:key, :value)
           in ((json['pictureOnRelays'] as Map?) ?? const {}).entries)
-        if (key is String && value is int) key: value,
+        if (key is String) key: ?PictureOnRelay.fromJson(value),
     },
   );
 }

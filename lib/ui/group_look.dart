@@ -13,6 +13,10 @@ import '../state/app_controller.dart';
 /// Makes a picture small enough to share, see PictureShrink.kt.
 const _picture = MethodChannel('teili/picture');
 
+/// Whether this phone can choose a group picture, which needs
+/// PictureShrink. Replaceable in tests.
+bool canSharePictures = Platform.isAndroid;
+
 IconData groupTypeIcon(GroupType t) => switch (t) {
   GroupType.travel => Icons.flight,
   GroupType.trip => Icons.directions_car,
@@ -197,11 +201,17 @@ class GroupTypePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final ownColor = type.defaultColor ?? GroupColor.fromId(groupId);
+    // Other takes its colour from the group's id. A group not made yet has
+    // none, so its swatch shows no colour rather than a wrong one.
+    final ownColor =
+        type.defaultColor ??
+        (groupId.isEmpty ? null : GroupColor.fromId(groupId));
     Widget swatch(GroupColor? c) {
       final shown = c ?? ownColor;
       final selected = c == color;
-      final tint = GroupTint.ofContext(context, shown);
+      final tint = shown == null ? null : GroupTint.ofContext(context, shown);
+      final fill = tint?.tint ?? theme.colorScheme.surfaceContainerHighest;
+      final on = tint?.onTint ?? theme.colorScheme.onSurfaceVariant;
       return Semantics(
         button: true,
         selected: selected,
@@ -216,7 +226,7 @@ class GroupTypePicker extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: tint.tint,
+                color: fill,
                 shape: BoxShape.circle,
                 // Soft tints need an edge on the page.
                 border: Border.all(
@@ -227,9 +237,9 @@ class GroupTypePicker extends StatelessWidget {
                 ),
               ),
               child: c == null
-                  ? Icon(Icons.auto_awesome, size: 18, color: tint.onTint)
+                  ? Icon(Icons.auto_awesome, size: 18, color: on)
                   : selected
-                  ? Icon(Icons.check, size: 20, color: tint.onTint)
+                  ? Icon(Icons.check, size: 20, color: on)
                   : null,
             ),
           ),
@@ -318,20 +328,24 @@ class _GroupLookScreenState extends State<GroupLookScreen> {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 8),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.photo_library_outlined),
-              title: Text(l.receiptFromGallery),
-              enabled: !_picking,
-              onTap: () => _pick(g, ImageSource.gallery),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: Text(l.receiptTakePhoto),
-              enabled: !_picking,
-              onTap: () => _pick(g, ImageSource.camera),
-            ),
+            // Only Android can make a picture small enough to share. On
+            // other phones a picture set by a member still shows.
+            if (canSharePictures) ...[
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.photo_library_outlined),
+                title: Text(l.receiptFromGallery),
+                enabled: !_picking,
+                onTap: () => _pick(g, ImageSource.gallery),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.photo_camera_outlined),
+                title: Text(l.receiptTakePhoto),
+                enabled: !_picking,
+                onTap: () => _pick(g, ImageSource.camera),
+              ),
+            ],
             if (picture != null)
               ListTile(
                 contentPadding: EdgeInsets.zero,

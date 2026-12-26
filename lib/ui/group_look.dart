@@ -13,82 +13,11 @@ import '../state/app_controller.dart';
 /// Makes a picture small enough to share, see PictureShrink.kt.
 const _picture = MethodChannel('teili/picture');
 
-/// The icon of a kind of group, sized and coloured like an [Icon]. Family
-/// is drawn here, as mother, father and child, because Material's own
-/// family icon looks like a restroom sign.
-class GroupTypeIcon extends StatelessWidget {
-  const GroupTypeIcon(this.type, {super.key, this.size, this.color});
-
-  final GroupType type;
-  final double? size;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    if (type != GroupType.family) {
-      return Icon(groupTypeIcon(type), size: size, color: color);
-    }
-    final theme = IconTheme.of(context);
-    final s = size ?? theme.size ?? 24;
-    return SizedBox.square(
-      dimension: s,
-      child: CustomPaint(
-        painter: _FamilyPainter(
-          color ?? theme.color ?? const Color(0xFF000000),
-        ),
-      ),
-    );
-  }
-}
-
-/// Father, a smaller child and mother with a bun, filled and rounded like
-/// the Material icons, on their 24 by 24 grid.
-class _FamilyPainter extends CustomPainter {
-  const _FamilyPainter(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 24, size.height / 24);
-    final p = Paint()
-      ..color = color
-      ..isAntiAlias = true;
-    RRect body(double l, double t, double r, double top) =>
-        RRect.fromLTRBAndCorners(
-          l,
-          t,
-          r,
-          21.5,
-          topLeft: Radius.circular(top),
-          topRight: Radius.circular(top),
-          bottomLeft: const Radius.circular(1.2),
-          bottomRight: const Radius.circular(1.2),
-        );
-    // Father, the tallest.
-    canvas.drawCircle(const Offset(5.8, 4.6), 2.5, p);
-    canvas.drawRRect(body(2.4, 8.2, 9.2, 3.2), p);
-    // Child, in the middle.
-    canvas.drawCircle(const Offset(12, 11.6), 1.8, p);
-    canvas.drawRRect(body(10.2, 14.6, 13.8, 1.8), p);
-    // Mother, a little shorter, with a bun.
-    canvas.drawCircle(const Offset(18.2, 5.6), 2.4, p);
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(20.4, 3.6), width: 2.2, height: 2.6),
-      p,
-    );
-    canvas.drawRRect(body(14.8, 9.2, 21.6, 3.2), p);
-  }
-
-  @override
-  bool shouldRepaint(_FamilyPainter old) => old.color != color;
-}
-
 IconData groupTypeIcon(GroupType t) => switch (t) {
   GroupType.travel => Icons.flight,
   GroupType.trip => Icons.directions_car,
   GroupType.home => Icons.home,
   GroupType.couple => Icons.favorite,
-  // Drawn by [GroupTypeIcon] instead, see _FamilyPainter.
   GroupType.family => Icons.family_restroom,
   GroupType.friends => Icons.groups,
   GroupType.party => Icons.celebration,
@@ -196,7 +125,7 @@ class GroupMark extends StatelessWidget {
           colors: [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
           stops: [0.35, 1],
         ).createShader(rect),
-        child: GroupTypeIcon(type, size: size, color: color),
+        child: Icon(groupTypeIcon(type), size: size, color: color),
       ),
     ),
   );
@@ -238,7 +167,11 @@ class GroupAvatar extends StatelessWidget {
                 ),
         ),
         child: picture == null
-            ? GroupTypeIcon(state.type, size: size * 0.55, color: tint.onTint)
+            ? Icon(
+                groupTypeIcon(state.type),
+                size: size * 0.55,
+                color: tint.onTint,
+              )
             : null,
       ),
     );
@@ -316,7 +249,7 @@ class GroupTypePicker extends StatelessWidget {
           children: [
             for (final t in GroupType.values)
               ChoiceChip(
-                avatar: GroupTypeIcon(t, size: 18),
+                avatar: Icon(groupTypeIcon(t), size: 18),
                 showCheckmark: false,
                 label: Text(groupTypeName(t, l)),
                 selected: t == type,

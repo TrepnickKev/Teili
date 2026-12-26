@@ -444,9 +444,9 @@ class _GroupCard extends StatelessWidget {
           children: [
             if (picture == null)
               PositionedDirectional(
-                end: -28,
-                bottom: -40,
-                child: GroupMark(type: s.type, size: 150, color: tint.mark),
+                end: -12,
+                bottom: -30,
+                child: GroupMark(type: s.type, size: 124, color: tint.mark),
               ),
             InkWell(
               onTap: () {

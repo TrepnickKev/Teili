@@ -78,7 +78,7 @@ class GroupHeader extends StatelessWidget {
                 ),
               ),
               PositionedDirectional(
-                end: -36,
+                end: -16,
                 bottom: _tabsHeight - 44,
                 child: GroupMark(type: s.type, size: 230, color: tint.mark),
               ),

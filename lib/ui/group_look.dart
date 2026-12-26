@@ -50,25 +50,56 @@ String groupColorName(GroupColor c, AppLocalizations l) => switch (c) {
   GroupColor.purple => l.groupColorPurple,
 };
 
-final _schemes = <(GroupColor, Brightness), ColorScheme>{};
+/// How a group's colour is painted in one theme. The way the text colour is
+/// found follows Caravella's GroupLook (MIT, see [GroupColor]).
+class GroupTint {
+  const GroupTint._(this.tint, this.onTint, this.faded);
 
-/// The tones of [c] for light or dark mode, from Material's own colour
-/// system, so text on them always reads well.
-ColorScheme groupScheme(GroupColor c, Brightness brightness) =>
-    _schemes[(c, brightness)] ??= ColorScheme.fromSeed(
-      seedColor: Color(c.seed),
-      brightness: brightness,
-      // Close to the seed, so the colours stay apart from each other.
-      dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
-    );
+  /// The soft tint itself, where the colour is strongest.
+  final Color tint;
 
-/// The tone of a group's large background icon on [scheme]'s container
-/// colour, the text colour made faint. Faint enough that text on top of it reads in both themes.
-Color groupMarkColor(ColorScheme scheme) =>
-    scheme.onPrimaryContainer.withValues(alpha: 0.16);
+  /// Text and icons on [tint] and [faded]: a deep or a very light shade of
+  /// the same hue, at least 4.5 to 1 on both.
+  final Color onTint;
 
-/// The icon of a group's kind, large and tilted, in the background of its
-/// card and header. Decorative only, so screen readers skip it.
+  /// Where the colour fades out, most of the way to [surface].
+  final Color faded;
+
+  /// The large icon in the background, the text colour made faint.
+  Color get mark => onTint.withValues(alpha: 0.14);
+
+  /// From [tint] at the start to [faded] at the end.
+  LinearGradient fade({
+    AlignmentGeometry begin = AlignmentDirectional.topStart,
+    AlignmentGeometry end = AlignmentDirectional.bottomEnd,
+  }) => LinearGradient(begin: begin, end: end, colors: [tint, faded]);
+
+  static final _cache = <(GroupColor, Brightness, Color), GroupTint>{};
+
+  static GroupTint of(GroupColor c, Brightness brightness, Color surface) =>
+      _cache[(c, brightness, surface)] ??= _make(c, brightness, surface);
+
+  static GroupTint _make(GroupColor c, Brightness brightness, Color surface) {
+    final dark = brightness == Brightness.dark;
+    final tint = Color(dark ? c.dark : c.light);
+    final hsl = HSLColor.fromColor(tint);
+    final onTint = hsl
+        .withSaturation(hsl.saturation.clamp(0.0, 0.5))
+        .withLightness(dark ? 0.92 : 0.15)
+        .toColor();
+    return GroupTint._(tint, onTint, Color.lerp(tint, surface, 0.6)!);
+  }
+
+  /// The tint of [c] in the theme of [context].
+  static GroupTint ofContext(BuildContext context, GroupColor c) {
+    final theme = Theme.of(context);
+    return of(c, theme.brightness, theme.colorScheme.surface);
+  }
+}
+
+/// The icon of a group's kind, large and fading out towards the bottom, in
+/// the background of its card and header. Decorative only, so screen
+/// readers skip it.
 class GroupMark extends StatelessWidget {
   const GroupMark({
     super.key,
@@ -82,18 +113,20 @@ class GroupMark extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    return IgnorePointer(
-      child: ExcludeSemantics(
-        child: Transform.rotate(
-          // Leans towards the middle of the card on either side.
-          angle: rtl ? 0.22 : -0.22,
-          child: Icon(groupTypeIcon(type), size: size, color: color),
-        ),
+  Widget build(BuildContext context) => IgnorePointer(
+    child: ExcludeSemantics(
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) => const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+          stops: [0.35, 1],
+        ).createShader(rect),
+        child: Icon(groupTypeIcon(type), size: size, color: color),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// A group's round badge: its picture, or the icon of its kind
@@ -112,14 +145,14 @@ class GroupAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = groupScheme(state.color, Theme.of(context).brightness);
+    final tint = GroupTint.ofContext(context, state.color);
     final dpr = MediaQuery.devicePixelRatioOf(context);
     return ExcludeSemantics(
       child: Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: scheme.primaryContainer,
+          gradient: picture == null ? tint.fade() : null,
           borderRadius: BorderRadius.circular(size * 0.3),
           image: picture == null
               ? null
@@ -135,7 +168,7 @@ class GroupAvatar extends StatelessWidget {
             ? Icon(
                 groupTypeIcon(state.type),
                 size: size * 0.55,
-                color: scheme.onPrimaryContainer,
+                color: tint.onTint,
               )
             : null,
       ),
@@ -166,7 +199,7 @@ class GroupTypePicker extends StatelessWidget {
     Widget swatch(GroupColor? c) {
       final shown = c ?? ownColor;
       final selected = c == color;
-      final scheme = groupScheme(shown, theme.brightness);
+      final tint = GroupTint.ofContext(context, shown);
       return Semantics(
         button: true,
         selected: selected,
@@ -181,19 +214,20 @@ class GroupTypePicker extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: scheme.primary,
+                color: tint.tint,
                 shape: BoxShape.circle,
+                // Soft tints need an edge on the page.
                 border: Border.all(
                   color: selected
                       ? theme.colorScheme.onSurface
-                      : Colors.transparent,
-                  width: 3,
+                      : theme.colorScheme.outlineVariant,
+                  width: selected ? 3 : 1,
                 ),
               ),
               child: c == null
-                  ? Icon(Icons.auto_awesome, size: 18, color: scheme.onPrimary)
+                  ? Icon(Icons.auto_awesome, size: 18, color: tint.onTint)
                   : selected
-                  ? Icon(Icons.check, size: 20, color: scheme.onPrimary)
+                  ? Icon(Icons.check, size: 20, color: tint.onTint)
                   : null,
             ),
           ),

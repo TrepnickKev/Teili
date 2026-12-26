@@ -424,101 +424,109 @@ class _GroupCard extends StatelessWidget {
     final s = group.state;
     final range = s.billDateRange;
     final picture = app.pictureOf(group.groupId);
-    final scheme = groupScheme(s.color, theme.brightness);
-    final fg = scheme.onPrimaryContainer;
+    final tint = GroupTint.ofContext(context, s.color);
+    final fg = tint.onTint;
     return Card(
       elevation: 0,
-      color: scheme.primaryContainer,
+      color: tint.faded,
       margin: const EdgeInsets.symmetric(vertical: 5),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: Stack(
-        children: [
-          if (picture == null)
-            PositionedDirectional(
-              end: -28,
-              bottom: -40,
-              child: GroupMark(
-                type: s.type,
-                size: 150,
-                color: groupMarkColor(scheme),
-              ),
-            ),
-          InkWell(
-            onTap: () {
-              // Fetch the latest changes while the group opens.
-              app.syncGroupInBackground(group).ignore();
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => GroupScreen(app: app, groupId: group.groupId),
-                ),
-              );
-            },
-            child: Padding(
-              // Room at the end, so the text mostly stays off the icon.
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 72, 14),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (picture != null) ...[
-                    GroupAvatar(state: s, picture: picture, size: 52),
-                    const SizedBox(width: 16),
-                  ],
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          s.name.isEmpty ? l.groupJoining : s.name,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: fg,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          !joined
-                              ? l.homeWaitingForSync
-                              : '${l.memberCount(s.activeMembers.length)} · '
-                                    '${l.billCount(s.bills.length)}'
-                                    '${range == null ? '' : '\n${formatDateRange(range.$1, range.$2, l)}'}',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: fg.withValues(alpha: 0.8),
-                          ),
-                        ),
-                        if (joined && (s.settledUp || owed > 0))
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: s.settledUp
-                                ? Chip(
-                                    avatar: Icon(
-                                      Icons.check,
-                                      size: 16,
-                                      color: fg,
-                                    ),
-                                    label: Text(
-                                      l.homeSettledUp,
-                                      style: TextStyle(color: fg),
-                                    ),
-                                    backgroundColor: fg.withValues(alpha: 0.1),
-                                    side: BorderSide.none,
-                                    visualDensity: VisualDensity.compact,
-                                  )
-                                : _OweChip(
-                                    l.homeYouOwe(
-                                      formatMoney(owed, s.currency, l),
-                                    ),
-                                    '\u2212${formatMoney(owed, s.currency, l)}',
-                                  ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+      // The tint fades out towards the end of the card.
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: tint.fade(
+            begin: AlignmentDirectional.centerStart,
+            end: AlignmentDirectional.centerEnd,
           ),
-        ],
+        ),
+        child: Stack(
+          children: [
+            if (picture == null)
+              PositionedDirectional(
+                end: -28,
+                bottom: -40,
+                child: GroupMark(type: s.type, size: 150, color: tint.mark),
+              ),
+            InkWell(
+              onTap: () {
+                // Fetch the latest changes while the group opens.
+                app.syncGroupInBackground(group).ignore();
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        GroupScreen(app: app, groupId: group.groupId),
+                  ),
+                );
+              },
+              child: Padding(
+                // Room at the end, so the text mostly stays off the icon.
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 72, 14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (picture != null) ...[
+                      GroupAvatar(state: s, picture: picture, size: 52),
+                      const SizedBox(width: 16),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            s.name.isEmpty ? l.groupJoining : s.name,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: fg,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            !joined
+                                ? l.homeWaitingForSync
+                                : '${l.memberCount(s.activeMembers.length)} · '
+                                      '${l.billCount(s.bills.length)}'
+                                      '${range == null ? '' : '\n${formatDateRange(range.$1, range.$2, l)}'}',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: fg.withValues(alpha: 0.8),
+                            ),
+                          ),
+                          if (joined && (s.settledUp || owed > 0))
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: s.settledUp
+                                  ? Chip(
+                                      avatar: Icon(
+                                        Icons.check,
+                                        size: 16,
+                                        color: fg,
+                                      ),
+                                      label: Text(
+                                        l.homeSettledUp,
+                                        style: TextStyle(color: fg),
+                                      ),
+                                      backgroundColor: fg.withValues(
+                                        alpha: 0.1,
+                                      ),
+                                      side: BorderSide.none,
+                                      visualDensity: VisualDensity.compact,
+                                    )
+                                  : _OweChip(
+                                      l.homeYouOwe(
+                                        formatMoney(owed, s.currency, l),
+                                      ),
+                                      '\u2212${formatMoney(owed, s.currency, l)}',
+                                    ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

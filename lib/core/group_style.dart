@@ -22,22 +22,30 @@ enum GroupType {
       values.where((t) => t.name == name).firstOrNull ?? other;
 }
 
-/// The colours a group can have. Each is a seed the app turns into tones
-/// that read well in light and dark mode.
+/// The colours a group can have: soft tints, pastel in the light theme and
+/// deep and muted in the dark theme. Only the name is synced, so every
+/// phone shows the tint that fits its own theme.
+///
+/// The tints are adapted from Caravella's group palette
+/// (https://github.com/calca/caravella, MIT License, Copyright (c) 2025
+/// Gianluigi Calcaterra).
 enum GroupColor {
-  blue(0xFF3F6FD8),
-  teal(0xFF00897B),
-  green(0xFF43A047),
-  amber(0xFFF9A825),
-  orange(0xFFF4511E),
-  red(0xFFE53935),
-  pink(0xFFD81B60),
-  purple(0xFF7E57C2);
+  blue(0xFFAFC3F0, 0xFF34497A),
+  teal(0xFFA9D8D0, 0xFF2F5F59),
+  green(0xFFC3DDB0, 0xFF45603A),
+  amber(0xFFF0DF96, 0xFF6A5D1E),
+  orange(0xFFF7CB9B, 0xFF765020),
+  red(0xFFF4B6A6, 0xFF7A4035),
+  pink(0xFFEDB6C4, 0xFF74404E),
+  purple(0xFFC9C3EE, 0xFF4C4777);
 
-  const GroupColor(this.seed);
+  const GroupColor(this.light, this.dark);
 
-  /// ARGB.
-  final int seed;
+  /// ARGB in the light theme.
+  final int light;
+
+  /// ARGB in the dark theme.
+  final int dark;
 
   /// The colour of that name, or null for none or an unknown one.
   static GroupColor? named(Object? name) =>

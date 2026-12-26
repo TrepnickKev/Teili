@@ -1447,10 +1447,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupColorOrange => 'Orange';
 
   @override
-  String get groupColorRed => 'Red';
+  String get groupColorRed => 'Coral';
 
   @override
-  String get groupColorPink => 'Pink';
+  String get groupColorPink => 'Rose';
 
   @override
   String get groupColorPurple => 'Purple';

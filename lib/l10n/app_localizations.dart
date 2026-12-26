@@ -2306,13 +2306,13 @@ abstract class AppLocalizations {
   /// No description provided for @groupColorRed.
   ///
   /// In en, this message translates to:
-  /// **'Red'**
+  /// **'Coral'**
   String get groupColorRed;
 
   /// No description provided for @groupColorPink.
   ///
   /// In en, this message translates to:
-  /// **'Pink'**
+  /// **'Rose'**
   String get groupColorPink;
 
   /// No description provided for @groupColorPurple.

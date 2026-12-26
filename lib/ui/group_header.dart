@@ -35,12 +35,10 @@ class GroupHeader extends StatelessWidget {
     final s = app.group(groupId)!.state;
     final picture = app.pictureOf(groupId);
     final withPicture = picture != null;
-    final scheme = groupScheme(
-      s.color,
-      withPicture ? Brightness.dark : theme.brightness,
-    );
-    final bg = scheme.primaryContainer;
-    final fg = withPicture ? Colors.white : scheme.onPrimaryContainer;
+    final tint = GroupTint.ofContext(context, s.color);
+    // With a picture, the dark tint under white text once folded away.
+    final bg = withPicture ? Color(s.color.dark) : tint.tint;
+    final fg = withPicture ? Colors.white : tint.onTint;
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
     final tiles = 24 + 40 * scale;
     final stats = joined
@@ -70,14 +68,19 @@ class GroupHeader extends StatelessWidget {
                 gaplessPlayback: true,
               )
             else ...[
+              // The tint fades out towards the page below.
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: tint.fade(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                ),
+              ),
               PositionedDirectional(
                 end: -36,
                 bottom: _tabsHeight - 44,
-                child: GroupMark(
-                  type: s.type,
-                  size: 230,
-                  color: groupMarkColor(scheme),
-                ),
+                child: GroupMark(type: s.type, size: 230, color: tint.mark),
               ),
               PositionedDirectional(
                 start: 16,

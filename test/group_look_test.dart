@@ -4,6 +4,8 @@ import 'package:teili/core/group_replica.dart';
 import 'package:teili/core/group_state.dart';
 import 'package:teili/core/group_stats.dart';
 import 'package:teili/core/identity.dart';
+import 'package:teili/ui/group_look.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'replica_test.dart' show inviteFrom, joinFromInvite, syncInMemory;
 
@@ -29,6 +31,34 @@ void main() {
 
   Future<void> style(GroupReplica g, Identity by, Object? type, [Object? c]) =>
       g.append(by, EventType.groupStyled, {'type': type, 'color': ?c});
+
+  group('tints', () {
+    double contrast(Color a, Color b) {
+      final la = a.computeLuminance(), lb = b.computeLuminance();
+      return ((la > lb ? la : lb) + 0.05) / ((la > lb ? lb : la) + 0.05);
+    }
+
+    test('text reads on every tint in both themes, also where it fades', () {
+      for (final (brightness, surface) in [
+        (Brightness.light, ThemeData(brightness: Brightness.light)),
+        (Brightness.dark, ThemeData(brightness: Brightness.dark)),
+      ]) {
+        for (final c in GroupColor.values) {
+          final t = GroupTint.of(c, brightness, surface.colorScheme.surface);
+          expect(
+            contrast(t.onTint, t.tint),
+            greaterThanOrEqualTo(4.5),
+            reason: '$c $brightness',
+          );
+          expect(
+            contrast(t.onTint, t.faded),
+            greaterThanOrEqualTo(4.5),
+            reason: '$c $brightness faded',
+          );
+        }
+      }
+    });
+  });
 
   group('kind and colour', () {
     test('every member sees what one sets', () async {

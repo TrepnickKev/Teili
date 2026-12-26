@@ -1462,7 +1462,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groupColorOrange => 'Orange';
 
   @override
-  String get groupColorRed => 'Rot';
+  String get groupColorRed => 'Koralle';
 
   @override
   String get groupColorPink => 'Rosa';

@@ -2194,6 +2194,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No app to choose a PDF was found on this phone.'**
   String get receiptNoPicker;
+
+  /// No description provided for @activityGroupStyled.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} changed the look of the group'**
+  String activityGroupStyled(String who);
+
+  /// No description provided for @groupTypeTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get groupTypeTravel;
+
+  /// No description provided for @groupTypeHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get groupTypeHome;
+
+  /// No description provided for @groupTypeCouple.
+  ///
+  /// In en, this message translates to:
+  /// **'Couple'**
+  String get groupTypeCouple;
+
+  /// No description provided for @groupTypeFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get groupTypeFamily;
+
+  /// No description provided for @groupTypeFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get groupTypeFriends;
+
+  /// No description provided for @groupTypeParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Party'**
+  String get groupTypeParty;
+
+  /// No description provided for @groupTypeFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get groupTypeFood;
+
+  /// No description provided for @groupTypeSports.
+  ///
+  /// In en, this message translates to:
+  /// **'Sports'**
+  String get groupTypeSports;
+
+  /// No description provided for @groupTypeWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get groupTypeWork;
+
+  /// No description provided for @groupTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get groupTypeOther;
+
+  /// No description provided for @groupColorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get groupColorBlue;
+
+  /// No description provided for @groupColorTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get groupColorTeal;
+
+  /// No description provided for @groupColorGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get groupColorGreen;
+
+  /// No description provided for @groupColorAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get groupColorAmber;
+
+  /// No description provided for @groupColorOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get groupColorOrange;
+
+  /// No description provided for @groupColorRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get groupColorRed;
+
+  /// No description provided for @groupColorPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get groupColorPink;
+
+  /// No description provided for @groupColorPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get groupColorPurple;
+
+  /// No description provided for @groupLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look and picture'**
+  String get groupLook;
+
+  /// No description provided for @groupLookType.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of group'**
+  String get groupLookType;
+
+  /// No description provided for @groupLookColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get groupLookColor;
+
+  /// No description provided for @groupLookColorOfType.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour of the kind'**
+  String get groupLookColorOfType;
+
+  /// No description provided for @groupPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Background picture'**
+  String get groupPicture;
+
+  /// No description provided for @groupPictureOnlyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this phone. The picture is never sent to anyone.'**
+  String get groupPictureOnlyHere;
+
+  /// No description provided for @groupPictureRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove picture'**
+  String get groupPictureRemove;
+
+  /// No description provided for @groupStatTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get groupStatTotal;
+
+  /// No description provided for @groupStatToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get groupStatToday;
+
+  /// No description provided for @groupStatYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe'**
+  String get groupStatYouOwe;
+
+  /// No description provided for @groupStatOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'You get'**
+  String get groupStatOwed;
 }
 
 class _AppLocalizationsDelegate

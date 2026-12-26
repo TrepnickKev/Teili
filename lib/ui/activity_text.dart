@@ -108,6 +108,8 @@ String describeActivity(Activity a, GroupState s, AppLocalizations l) {
       );
     case EventType.categoryRemoved:
       return l.activityCategoryRemoved(who, a.categoryName ?? '');
+    case EventType.groupStyled:
+      return l.activityGroupStyled(who);
     case EventType.expenseEdited:
       final changes = billChanges(a.before!, a.after!, s, l);
       final title = expenseTitle(a.after!, s, l);

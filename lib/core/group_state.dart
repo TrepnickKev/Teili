@@ -6,6 +6,9 @@ import 'bytes.dart';
 import 'events.dart';
 import 'lightning.dart';
 import 'split.dart';
+import 'group_style.dart';
+
+export 'group_style.dart';
 
 class Member {
   Member({
@@ -249,6 +252,18 @@ class GroupState {
   String? creator;
   String name = '';
   String currency = 'EUR';
+
+  /// What kind of group it is, as last set by a member.
+  GroupType type = GroupType.other;
+
+  /// The colour a member picked, or null for the default of [type].
+  GroupColor? pickedColor;
+
+  /// The group's colour: the one picked, or the default of its type. Groups
+  /// of the type Other without one get a colour from their id, so they
+  /// don't all look the same.
+  GroupColor get color =>
+      pickedColor ?? type.defaultColor ?? GroupColor.fromId(groupId);
 
   /// Relays for Nostr Relay sync; empty means Wi-Fi only.
   List<String> nostrRelays = const [];
@@ -609,6 +624,10 @@ class GroupState {
     switch (e.type) {
       case EventType.groupRenamed:
         name = b['name'] as String? ?? name;
+        return true;
+      case EventType.groupStyled:
+        type = GroupType.named(b['type']);
+        pickedColor = GroupColor.named(b['color']);
         return true;
       case EventType.groupSettings:
         final relays = b['nostrRelays'];

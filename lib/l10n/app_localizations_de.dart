@@ -1400,4 +1400,97 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get receiptNoPicker =>
       'Auf diesem Handy wurde keine App gefunden, um eine PDF auszuwählen.';
+
+  @override
+  String activityGroupStyled(String who) {
+    return '$who hat das Aussehen der Gruppe geändert';
+  }
+
+  @override
+  String get groupTypeTravel => 'Reise';
+
+  @override
+  String get groupTypeHome => 'Zuhause';
+
+  @override
+  String get groupTypeCouple => 'Paar';
+
+  @override
+  String get groupTypeFamily => 'Familie';
+
+  @override
+  String get groupTypeFriends => 'Freunde';
+
+  @override
+  String get groupTypeParty => 'Feier';
+
+  @override
+  String get groupTypeFood => 'Essen';
+
+  @override
+  String get groupTypeSports => 'Sport';
+
+  @override
+  String get groupTypeWork => 'Projekt';
+
+  @override
+  String get groupTypeOther => 'Sonstiges';
+
+  @override
+  String get groupColorBlue => 'Blau';
+
+  @override
+  String get groupColorTeal => 'Türkis';
+
+  @override
+  String get groupColorGreen => 'Grün';
+
+  @override
+  String get groupColorAmber => 'Gelb';
+
+  @override
+  String get groupColorOrange => 'Orange';
+
+  @override
+  String get groupColorRed => 'Rot';
+
+  @override
+  String get groupColorPink => 'Rosa';
+
+  @override
+  String get groupColorPurple => 'Lila';
+
+  @override
+  String get groupLook => 'Aussehen und Bild';
+
+  @override
+  String get groupLookType => 'Art der Gruppe';
+
+  @override
+  String get groupLookColor => 'Farbe';
+
+  @override
+  String get groupLookColorOfType => 'Farbe der Art';
+
+  @override
+  String get groupPicture => 'Hintergrundbild';
+
+  @override
+  String get groupPictureOnlyHere =>
+      'Nur auf diesem Handy. Das Bild wird nie an jemanden gesendet.';
+
+  @override
+  String get groupPictureRemove => 'Bild entfernen';
+
+  @override
+  String get groupStatTotal => 'Gesamt';
+
+  @override
+  String get groupStatToday => 'Heute';
+
+  @override
+  String get groupStatYouOwe => 'Du schuldest';
+
+  @override
+  String get groupStatOwed => 'Du bekommst';
 }

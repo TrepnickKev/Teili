@@ -58,6 +58,12 @@ enum EventType {
   /// categoryId, categoryIds (all shown as one with it on the remover's
   /// phone).
   categoryRemoved,
+
+  /// A member sets what kind of group it is and its colour, as shown in
+  /// the group list and its header. Older versions do not know it and show
+  /// every group alike. Body: type (a [GroupType] name), color (a
+  /// [GroupColor] name, or none for the type's own).
+  groupStyled,
 }
 
 /// One signed entry in a group's log.

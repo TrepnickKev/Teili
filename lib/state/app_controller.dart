@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
@@ -21,6 +22,8 @@ import '../sync/nostr_sync.dart';
 import '../sync/sync_session.dart';
 
 import 'package:cryptography/cryptography.dart';
+
+import '../storage/group_pictures.dart';
 
 /// The stored title of a payment recorded by [AppController.recordSettlement].
 /// It travels to other members as is; screens show it translated.
@@ -93,10 +96,43 @@ class AppController extends ChangeNotifier {
     IdentityStore? identityStore,
     GroupStore? groupStore,
     SettingsStore? settingsStore,
+    GroupPictures? pictures,
     this.backgroundSync = true,
   }) : _identityStore = identityStore ?? const IdentityStore(),
        _groupStore = groupStore ?? GroupStore(),
-       _settings = settingsStore ?? SettingsStore();
+       _settings = settingsStore ?? SettingsStore(),
+       _pictures = pictures ?? GroupPictures();
+
+  final GroupPictures _pictures;
+
+  /// The background picture of [groupId] on this phone, if it has one.
+  File? pictureOf(String groupId) => _pictures.of(groupId);
+
+  /// Makes [photo] the background picture of [groupId], on this phone only.
+  Future<void> setPicture(String groupId, File photo) async {
+    await _pictures.set(groupId, photo);
+    notifyListeners();
+  }
+
+  Future<void> removePicture(String groupId) async {
+    await _pictures.remove(groupId);
+    notifyListeners();
+  }
+
+  /// Sets what kind of group [g] is and its colour, for every member.
+  /// [color] null means the type's own.
+  Future<void> styleGroup(
+    GroupReplica g,
+    GroupType type,
+    GroupColor? color,
+  ) async {
+    if (g.state.type == type && g.state.pickedColor == color) return;
+    await g.append(me, EventType.groupStyled, {
+      'type': type.name,
+      'color': ?color?.name,
+    });
+    await _commit(g);
+  }
 
   /// Whether groups sync with nearby phones and the relays on their own.
   /// Tests turn it off, so nothing writes to their folder after they end.
@@ -184,6 +220,11 @@ class AppController extends ChangeNotifier {
     await loadAppearance();
     for (final g in await _groupStore.loadAll()) {
       _groups[g.groupId] = g;
+    }
+    try {
+      await _pictures.load();
+    } on FileSystemException {
+      // Groups show their icon instead.
     }
     ready = true;
     notifyListeners();
@@ -491,7 +532,12 @@ class AppController extends ChangeNotifier {
     }
   }
 
-  Future<GroupReplica> createGroup(String name, String currency) async {
+  Future<GroupReplica> createGroup(
+    String name,
+    String currency, {
+    GroupType type = GroupType.other,
+    GroupColor? color,
+  }) async {
     final g = await GroupReplica.found(
       creator: me,
       name: name.trim(),
@@ -504,6 +550,12 @@ class AppController extends ChangeNotifier {
     await g.append(me, EventType.groupSettings, {
       'nostrRelays': NostrSync.defaultRelays,
     });
+    if (type != GroupType.other || color != null) {
+      await g.append(me, EventType.groupStyled, {
+        'type': type.name,
+        'color': ?color?.name,
+      });
+    }
     await _commit(g);
     return g;
   }
@@ -760,6 +812,7 @@ class AppController extends ChangeNotifier {
     _deleted.add(groupId);
     _groups.remove(groupId);
     await _groupStore.delete(groupId);
+    await _pictures.remove(groupId);
     notifyListeners();
   }
 

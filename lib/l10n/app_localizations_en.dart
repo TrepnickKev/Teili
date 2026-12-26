@@ -1385,4 +1385,97 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get receiptNoPicker =>
       'No app to choose a PDF was found on this phone.';
+
+  @override
+  String activityGroupStyled(String who) {
+    return '$who changed the look of the group';
+  }
+
+  @override
+  String get groupTypeTravel => 'Travel';
+
+  @override
+  String get groupTypeHome => 'Home';
+
+  @override
+  String get groupTypeCouple => 'Couple';
+
+  @override
+  String get groupTypeFamily => 'Family';
+
+  @override
+  String get groupTypeFriends => 'Friends';
+
+  @override
+  String get groupTypeParty => 'Party';
+
+  @override
+  String get groupTypeFood => 'Food';
+
+  @override
+  String get groupTypeSports => 'Sports';
+
+  @override
+  String get groupTypeWork => 'Project';
+
+  @override
+  String get groupTypeOther => 'Other';
+
+  @override
+  String get groupColorBlue => 'Blue';
+
+  @override
+  String get groupColorTeal => 'Teal';
+
+  @override
+  String get groupColorGreen => 'Green';
+
+  @override
+  String get groupColorAmber => 'Yellow';
+
+  @override
+  String get groupColorOrange => 'Orange';
+
+  @override
+  String get groupColorRed => 'Red';
+
+  @override
+  String get groupColorPink => 'Pink';
+
+  @override
+  String get groupColorPurple => 'Purple';
+
+  @override
+  String get groupLook => 'Look and picture';
+
+  @override
+  String get groupLookType => 'Kind of group';
+
+  @override
+  String get groupLookColor => 'Colour';
+
+  @override
+  String get groupLookColorOfType => 'Colour of the kind';
+
+  @override
+  String get groupPicture => 'Background picture';
+
+  @override
+  String get groupPictureOnlyHere =>
+      'Only on this phone. The picture is never sent to anyone.';
+
+  @override
+  String get groupPictureRemove => 'Remove picture';
+
+  @override
+  String get groupStatTotal => 'Total';
+
+  @override
+  String get groupStatToday => 'Today';
+
+  @override
+  String get groupStatYouOwe => 'You owe';
+
+  @override
+  String get groupStatOwed => 'You get';
 }

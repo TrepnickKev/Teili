@@ -1,0 +1,6 @@
+➕Added group kinds such as Travel, Trip, Family or Food, each with its own icon and a soft colour, shared with the members
+➕Added a group header with the total, today's spending and what you owe
+➕Added a background picture for a group, sent encrypted to every member
+➕Added the group name as the comment of Lightning invoices
+⭐Changed the groups list to cards, sorted by latest activity
+Older versions show no picture and every group alike

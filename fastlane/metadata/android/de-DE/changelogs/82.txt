@@ -1,0 +1,6 @@
+➕Gruppenarten wie Reise, Ausflug, Familie oder Essen, mit eigenem Symbol und sanfter Farbe für alle Mitglieder hinzugefügt
+➕Ein Gruppenkopf mit Gesamtsumme, heutigen Ausgaben und deinen Schulden hinzugefügt
+➕Ein Hintergrundbild für eine Gruppe, verschlüsselt an alle Mitglieder gesendet, hinzugefügt
+➕Der Gruppenname als Kommentar von Lightning-Rechnungen hinzugefügt
+⭐Die Gruppenliste zeigt Karten, sortiert nach letzter Aktivität
+Ältere Versionen zeigen kein Bild und alle Gruppen gleich

@@ -132,9 +132,9 @@ RepoType: git
 Repo: https://github.com/TrepnickKev/Teili.git
 
 Builds:
-  - versionName: 0.5.1
-    versionCode: 71
-    commit: v0.5.1
+  - versionName: 0.5.2
+    versionCode: 81
+    commit: v0.5.2
     sudo:
       - mkdir -p /home/runner/work/Teili
       - chown -R vagrant /home/runner
@@ -177,9 +177,9 @@ Builds:
     ndk: r28c
 
   # Two more entries like the one above:
-  #   versionCode 72, app-arm64-v8a-release.apk, Teili-v%v-arm64-v8a.apk,
+  #   versionCode 82, app-arm64-v8a-release.apk, Teili-v%v-arm64-v8a.apk,
   #     --target-platform=android-arm64
-  #   versionCode 73, app-x86_64-release.apk, Teili-v%v-x86_64.apk,
+  #   versionCode 83, app-x86_64-release.apk, Teili-v%v-x86_64.apk,
   #     --target-platform=android-x64
 
 AllowedAPKSigningKeys: <sha256 of your certificate, lowercase, no colons>
@@ -191,8 +191,8 @@ VercodeOperation:
   - '%c * 10 + 2'
   - '%c * 10 + 3'
 UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: 0.5.1
-CurrentVersionCode: 73
+CurrentVersion: 0.5.2
+CurrentVersionCode: 83
 ```
 
   When Flutter is updated, change `FLUTTER_VERSION` in the workflow and the
@@ -253,17 +253,6 @@ always take the way through the join page.
 
 Things the next release's changelog has to say, collected as they come up.
 Remove them once they are in a changelog.
-
-- **Group look**: each group has a kind (Travel, Home, Couple, Family,
-  Friends, Party, Food, Sports, Project, Other) and a colour, shared with the
-  members. The group screen has a header with the total, today's bills and
-  what you owe, and an optional background picture that every member sees,
-  made smaller and sent encrypted like the bills. Older versions show every
-  group alike and no picture. The store screenshots show the old
-  look and should be taken again.
-- **Lightning invoices name the group**: when paying with Lightning, the
-  invoice carries the group name as its comment, as in "Teili · Family", if
-  the recipient's wallet server takes comments.
 
 ## Changelog style
 

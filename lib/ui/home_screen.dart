@@ -87,109 +87,14 @@ class HomeScreen extends StatelessWidget {
                         builder: (context) {
                           final s = g.state;
                           final joined = s.isActiveMember(app.me.publicKeyHex);
-                          final range = s.billDateRange;
                           final owed = joined
                               ? amountYouOwe(s, app.me.publicKeyHex)
                               : 0;
-                          return Card(
-                            elevation: 0,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .surfaceContainerLow,
-                            margin: const EdgeInsets.symmetric(vertical: 4),
-                            clipBehavior: Clip.antiAlias,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: InkWell(
-                              onTap: () {
-                                // Fetch the latest changes while the group opens.
-                                app.syncGroupInBackground(g).ignore();
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => GroupScreen(
-                                      app: app,
-                                      groupId: g.groupId,
-                                    ),
-                                  ),
-                                );
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    GroupAvatar(
-                                      state: s,
-                                      picture: app.pictureOf(g.groupId),
-                                      size: 52,
-                                    ),
-                                    const SizedBox(width: 16),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            s.name.isEmpty
-                                                ? l.groupJoining
-                                                : s.name,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium,
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            !joined
-                                                ? l.homeWaitingForSync
-                                                : '${l.memberCount(s.activeMembers.length)} · '
-                                                      '${l.billCount(s.bills.length)}'
-                                                      '${range == null ? '' : '\n${formatDateRange(range.$1, range.$2, l)}'}',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                  color: Theme.of(context)
-                                                      .colorScheme
-                                                      .onSurfaceVariant,
-                                                ),
-                                          ),
-                                          if (joined &&
-                                              (s.settledUp || owed > 0))
-                                            Padding(
-                                              padding: const EdgeInsets.only(
-                                                top: 6,
-                                              ),
-                                              child: s.settledUp
-                                                  ? Chip(
-                                                      avatar: const Icon(
-                                                        Icons.check,
-                                                        size: 16,
-                                                      ),
-                                                      label: Text(
-                                                        l.homeSettledUp,
-                                                      ),
-                                                      visualDensity:
-                                                          VisualDensity.compact,
-                                                    )
-                                                  : _OweChip(
-                                                      l.homeYouOwe(
-                                                        formatMoney(
-                                                          owed,
-                                                          s.currency,
-                                                          l,
-                                                        ),
-                                                      ),
-                                                      '\u2212${formatMoney(owed, s.currency, l)}',
-                                                    ),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                          return _GroupCard(
+                            app: app,
+                            group: g,
+                            joined: joined,
+                            owed: owed,
                           );
                         },
                       ),
@@ -496,6 +401,129 @@ int amountYouOwe(GroupState s, String me) {
 /// What you owe in a group, such as "You owe 53.60 EUR". Where that would
 /// take too much of the row, on a narrow screen or with large text, it
 /// shows only "−53.60 EUR", and screen readers still hear the whole text.
+/// One group in the list, on its colour. Without a picture, the icon of its
+/// kind stands large and faint at the end of the card. With one, the
+/// picture shows as a badge at the start.
+class _GroupCard extends StatelessWidget {
+  const _GroupCard({
+    required this.app,
+    required this.group,
+    required this.joined,
+    required this.owed,
+  });
+
+  final AppController app;
+  final GroupReplica group;
+  final bool joined;
+  final int owed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final s = group.state;
+    final range = s.billDateRange;
+    final picture = app.pictureOf(group.groupId);
+    final scheme = groupScheme(s.color, theme.brightness);
+    final fg = scheme.onPrimaryContainer;
+    return Card(
+      elevation: 0,
+      color: scheme.primaryContainer,
+      margin: const EdgeInsets.symmetric(vertical: 5),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: Stack(
+        children: [
+          if (picture == null)
+            PositionedDirectional(
+              end: -28,
+              bottom: -40,
+              child: GroupMark(
+                type: s.type,
+                size: 150,
+                color: groupMarkColor(scheme),
+              ),
+            ),
+          InkWell(
+            onTap: () {
+              // Fetch the latest changes while the group opens.
+              app.syncGroupInBackground(group).ignore();
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => GroupScreen(app: app, groupId: group.groupId),
+                ),
+              );
+            },
+            child: Padding(
+              // Room at the end, so the text mostly stays off the icon.
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 72, 14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (picture != null) ...[
+                    GroupAvatar(state: s, picture: picture, size: 52),
+                    const SizedBox(width: 16),
+                  ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          s.name.isEmpty ? l.groupJoining : s.name,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: fg,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          !joined
+                              ? l.homeWaitingForSync
+                              : '${l.memberCount(s.activeMembers.length)} · '
+                                    '${l.billCount(s.bills.length)}'
+                                    '${range == null ? '' : '\n${formatDateRange(range.$1, range.$2, l)}'}',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: fg.withValues(alpha: 0.8),
+                          ),
+                        ),
+                        if (joined && (s.settledUp || owed > 0))
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: s.settledUp
+                                ? Chip(
+                                    avatar: Icon(
+                                      Icons.check,
+                                      size: 16,
+                                      color: fg,
+                                    ),
+                                    label: Text(
+                                      l.homeSettledUp,
+                                      style: TextStyle(color: fg),
+                                    ),
+                                    backgroundColor: fg.withValues(alpha: 0.1),
+                                    side: BorderSide.none,
+                                    visualDensity: VisualDensity.compact,
+                                  )
+                                : _OweChip(
+                                    l.homeYouOwe(
+                                      formatMoney(owed, s.currency, l),
+                                    ),
+                                    '\u2212${formatMoney(owed, s.currency, l)}',
+                                  ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _OweChip extends StatelessWidget {
   const _OweChip(this.text, this.short);
   final String text;

@@ -62,6 +62,40 @@ ColorScheme groupScheme(GroupColor c, Brightness brightness) =>
       dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
     );
 
+/// The tone of a group's large background icon on [scheme]'s container
+/// colour, the text colour made faint. Faint enough that text on top of it reads in both themes.
+Color groupMarkColor(ColorScheme scheme) =>
+    scheme.onPrimaryContainer.withValues(alpha: 0.16);
+
+/// The icon of a group's kind, large and tilted, in the background of its
+/// card and header. Decorative only, so screen readers skip it.
+class GroupMark extends StatelessWidget {
+  const GroupMark({
+    super.key,
+    required this.type,
+    required this.size,
+    required this.color,
+  });
+
+  final GroupType type;
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: Transform.rotate(
+          // Leans towards the middle of the card on either side.
+          angle: rtl ? 0.22 : -0.22,
+          child: Icon(groupTypeIcon(type), size: size, color: color),
+        ),
+      ),
+    );
+  }
+}
+
 /// A group's round badge: its picture, or the icon of its kind
 /// on its colour.
 class GroupAvatar extends StatelessWidget {

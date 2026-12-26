@@ -7,7 +7,7 @@ import 'format.dart';
 import 'group_look.dart';
 
 /// The top of a group: its background picture with a dark
-/// fade, or the icon of its kind on its colour, then what was spent in
+/// fade, or the icon of its kind large and faint on its colour, then what was spent in
 /// total and today and what you owe. It folds away to the bar with the
 /// name and the tabs as the list scrolls.
 class GroupHeader extends StatelessWidget {
@@ -49,7 +49,7 @@ class GroupHeader extends StatelessWidget {
 
     return SliverAppBar(
       pinned: true,
-      expandedHeight: kToolbarHeight + _tabsHeight + 24 + tiles + 72,
+      expandedHeight: kToolbarHeight + _tabsHeight + 24 + tiles + 56,
       backgroundColor: bg,
       foregroundColor: fg,
       iconTheme: IconThemeData(color: fg),
@@ -69,38 +69,31 @@ class GroupHeader extends StatelessWidget {
                 excludeFromSemantics: true,
                 gaplessPlayback: true,
               )
-            else
-              Positioned(
-                left: 16,
-                right: 16,
-                bottom: _tabsHeight + 24 + tiles,
-                child: Row(
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: scheme.primary,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Icon(
-                        groupTypeIcon(s.type),
-                        color: scheme.onPrimary,
-                        size: 28,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Flexible(
-                      child: Text(
-                        groupTypeName(s.type, l),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(color: fg),
-                      ),
-                    ),
-                  ],
+            else ...[
+              PositionedDirectional(
+                end: -36,
+                bottom: _tabsHeight - 44,
+                child: GroupMark(
+                  type: s.type,
+                  size: 230,
+                  color: groupMarkColor(scheme),
                 ),
               ),
+              PositionedDirectional(
+                start: 16,
+                end: 16,
+                bottom: _tabsHeight + 24 + tiles,
+                child: Text(
+                  groupTypeName(s.type, l),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: fg,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
             if (withPicture)
               // Dark at the top for the bar and at the bottom for the
               // figures, so both read on any picture.
@@ -120,9 +113,9 @@ class GroupHeader extends StatelessWidget {
                 ),
               ),
             if (stats != null)
-              Positioned(
-                left: 16,
-                right: 16,
+              PositionedDirectional(
+                start: 16,
+                end: 16,
                 bottom: _tabsHeight + 12,
                 child: Row(
                   children: [

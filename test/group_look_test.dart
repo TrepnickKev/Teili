@@ -1,16 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teili/core/events.dart';
 import 'package:teili/core/group_replica.dart';
 import 'package:teili/core/group_state.dart';
 import 'package:teili/core/group_stats.dart';
 import 'package:teili/core/identity.dart';
-import 'package:teili/state/app_controller.dart';
-import 'package:teili/storage/group_pictures.dart';
-import 'package:teili/storage/group_store.dart';
-import 'package:teili/storage/identity_store.dart';
-import 'package:teili/storage/settings_store.dart';
 
 import 'replica_test.dart' show inviteFrom, joinFromInvite, syncInMemory;
 
@@ -152,56 +145,6 @@ void main() {
       expect(st.total, 3000);
       expect(st.today, 3000);
       expect(st.balance, -1000);
-    });
-  });
-
-  group('background picture', () {
-    late Directory dir;
-    setUp(() async {
-      dir = await Directory.systemTemp.createTemp('teili_pictures');
-    });
-    tearDown(() async {
-      if (await dir.exists()) await dir.delete(recursive: true);
-    });
-
-    Future<File> photo(String name) async =>
-        File('${dir.path}/$name')..writeAsBytesSync([1, 2, 3]);
-
-    List<String> saved() => [
-      for (final f in Directory('${dir.path}/pictures').listSync())
-        f.uri.pathSegments.last,
-    ]..sort();
-
-    test('a new one replaces the old, and it can be removed', () async {
-      final p = GroupPictures(dir);
-      await p.set('g1', await photo('a.jpg'), now: 1);
-      await p.set('g2', await photo('b.jpg'), now: 1);
-      await p.set('g1', await photo('c.jpg'), now: 2);
-      expect(saved(), ['g1-2.jpg', 'g2-1.jpg']);
-      expect(p.of('g1')!.path, endsWith('g1-2.jpg'));
-      final again = GroupPictures(dir);
-      await again.load();
-      expect(again.of('g1')!.path, endsWith('g1-2.jpg'));
-      await again.remove('g1');
-      expect(saved(), ['g2-1.jpg']);
-      expect(again.of('g1'), isNull);
-    });
-
-    test('it goes when the group is deleted from the phone', () async {
-      final app = AppController(
-        identityStore: const IdentityStore(),
-        groupStore: GroupStore(dir),
-        settingsStore: SettingsStore(dir),
-        pictures: GroupPictures(dir),
-        backgroundSync: false,
-      )..me = alice;
-      final g = await app.createGroup('Trip', 'EUR', type: GroupType.travel);
-      expect(g.state.type, GroupType.travel);
-      await app.setPicture(g.groupId, await photo('x.jpg'));
-      expect(app.pictureOf(g.groupId), isNotNull);
-      await app.deleteGroupLocally(g.groupId);
-      expect(app.pictureOf(g.groupId), isNull);
-      expect(saved(), isEmpty);
     });
   });
 }

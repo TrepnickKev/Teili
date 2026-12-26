@@ -4,10 +4,14 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/group_picture.dart' show maxPictureBytes;
 import '../core/group_replica.dart';
 import '../core/group_state.dart';
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
+
+/// Makes a picture small enough to share, see PictureShrink.kt.
+const _picture = MethodChannel('teili/picture');
 
 IconData groupTypeIcon(GroupType t) => switch (t) {
   GroupType.travel => Icons.flight,
@@ -58,7 +62,7 @@ ColorScheme groupScheme(GroupColor c, Brightness brightness) =>
       dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
     );
 
-/// A group's round badge: its picture on this phone, or the icon of its kind
+/// A group's round badge: its picture, or the icon of its kind
 /// on its colour.
 class GroupAvatar extends StatelessWidget {
   const GroupAvatar({
@@ -69,7 +73,7 @@ class GroupAvatar extends StatelessWidget {
   });
 
   final GroupState state;
-  final File? picture;
+  final Uint8List? picture;
   final double size;
 
   @override
@@ -87,7 +91,7 @@ class GroupAvatar extends StatelessWidget {
               ? null
               : DecorationImage(
                   image: ResizeImage(
-                    FileImage(picture!),
+                    MemoryImage(picture!),
                     width: (size * dpr * 2).round(),
                   ),
                   fit: BoxFit.cover,
@@ -240,7 +244,7 @@ class _GroupLookScreenState extends State<GroupLookScreen> {
             Text(l.groupPicture, style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 4),
             Text(
-              l.groupPictureOnlyHere,
+              l.groupPictureShared,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 8),
@@ -276,24 +280,37 @@ class _GroupLookScreenState extends State<GroupLookScreen> {
     setState(() => _picking = true);
     XFile? photo;
     try {
-      // Small enough for a header, a few hundred KB at most.
       photo = await ImagePicker().pickImage(
         source: source,
-        maxWidth: 1280,
-        maxHeight: 1280,
-        imageQuality: 80,
+        maxWidth: 1920,
+        maxHeight: 1920,
         requestFullMetadata: false,
       );
-      if (photo != null) {
-        await widget.app.setPicture(g.groupId, File(photo.path));
+      if (photo == null) return;
+      final bytes = await _picture.invokeMethod<Uint8List>('shrink', {
+        'path': photo.path,
+      });
+      if (bytes == null || bytes.isEmpty || bytes.length > maxPictureBytes) {
+        if (mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(l.groupPictureTooBig)));
+        }
+        return;
       }
-    } on PlatformException {
-      if (mounted && source == ImageSource.camera) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l.receiptNoCamera)));
-      }
+      await widget.app.setPicture(g.groupId, bytes);
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            source == ImageSource.camera && e.code != 'unreadable'
+                ? l.receiptNoCamera
+                : l.groupPictureTooBig,
+          ),
+        ),
+      );
     } finally {
-      // The picker's copy in the cache. Teili keeps its own.
+      // The picker's copy in the cache. The group keeps the small one.
       if (photo != null) {
         try {
           await File(photo.path).delete();

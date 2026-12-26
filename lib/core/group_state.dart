@@ -6,8 +6,10 @@ import 'bytes.dart';
 import 'events.dart';
 import 'lightning.dart';
 import 'split.dart';
+import 'group_picture.dart';
 import 'group_style.dart';
 
+export 'group_picture.dart' show GroupPicture;
 export 'group_style.dart';
 
 class Member {
@@ -258,6 +260,9 @@ class GroupState {
 
   /// The colour a member picked, or null for the default of [type].
   GroupColor? pickedColor;
+
+  /// The background picture all members see, or null for the type's icon.
+  GroupPicture? picture;
 
   /// The group's colour: the one picked, or the default of its type. Groups
   /// of the type Other without one get a colour from their id, so they
@@ -628,6 +633,13 @@ class GroupState {
       case EventType.groupStyled:
         type = GroupType.named(b['type']);
         pickedColor = GroupColor.named(b['color']);
+        return true;
+      case EventType.groupPictureSet:
+        // One that is too big or broken leaves the picture as it was.
+        picture = GroupPicture.fromBody(b) ?? picture;
+        return true;
+      case EventType.groupPictureRemoved:
+        picture = null;
         return true;
       case EventType.groupSettings:
         final relays = b['nostrRelays'];

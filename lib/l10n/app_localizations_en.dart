@@ -1392,6 +1392,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String activityGroupPictureSet(String who) {
+    return '$who changed the group picture';
+  }
+
+  @override
+  String activityGroupPictureRemoved(String who) {
+    return '$who removed the group picture';
+  }
+
+  @override
   String get groupTypeTravel => 'Travel';
 
   @override
@@ -1461,8 +1471,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupPicture => 'Background picture';
 
   @override
-  String get groupPictureOnlyHere =>
-      'Only on this phone. The picture is never sent to anyone.';
+  String get groupPictureShared =>
+      'Everyone in the group sees this picture. It is made smaller and sent encrypted, like the bills.';
+
+  @override
+  String get groupPictureTooBig =>
+      'This picture could not be made small enough. Please choose another one.';
 
   @override
   String get groupPictureRemove => 'Remove picture';

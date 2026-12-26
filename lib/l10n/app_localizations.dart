@@ -2201,6 +2201,18 @@ abstract class AppLocalizations {
   /// **'{who} changed the look of the group'**
   String activityGroupStyled(String who);
 
+  /// No description provided for @activityGroupPictureSet.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} changed the group picture'**
+  String activityGroupPictureSet(String who);
+
+  /// No description provided for @activityGroupPictureRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} removed the group picture'**
+  String activityGroupPictureRemoved(String who);
+
   /// No description provided for @groupTypeTravel.
   ///
   /// In en, this message translates to:
@@ -2339,11 +2351,17 @@ abstract class AppLocalizations {
   /// **'Background picture'**
   String get groupPicture;
 
-  /// No description provided for @groupPictureOnlyHere.
+  /// No description provided for @groupPictureShared.
   ///
   /// In en, this message translates to:
-  /// **'Only on this phone. The picture is never sent to anyone.'**
-  String get groupPictureOnlyHere;
+  /// **'Everyone in the group sees this picture. It is made smaller and sent encrypted, like the bills.'**
+  String get groupPictureShared;
+
+  /// No description provided for @groupPictureTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture could not be made small enough. Please choose another one.'**
+  String get groupPictureTooBig;
 
   /// No description provided for @groupPictureRemove.
   ///

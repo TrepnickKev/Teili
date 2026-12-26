@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cryptography/cryptography.dart';
 
 import 'bytes.dart';
+import 'group_picture.dart' show GroupPicture;
 import 'canonical_json.dart';
 import 'identity.dart';
 
@@ -64,6 +65,14 @@ enum EventType {
   /// every group alike. Body: type (a [GroupType] name), color (a
   /// [GroupColor] name, or none for the type's own).
   groupStyled,
+
+  /// A member set the group's background picture. Only its hash, type and
+  /// size are in the log, the picture travels beside it (see
+  /// [GroupPicture]). Older versions do not know it. Body: hash, mime, size.
+  groupPictureSet,
+
+  /// A member removed the group's background picture. Body: empty.
+  groupPictureRemoved,
 }
 
 /// One signed entry in a group's log.

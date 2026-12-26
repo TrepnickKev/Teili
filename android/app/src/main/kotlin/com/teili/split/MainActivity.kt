@@ -8,7 +8,8 @@ import io.flutter.plugin.common.MethodChannel
 
 /// Hands invite links that open Teili (teili:// or the https join page) to
 /// Flutter, opens the system share sheet for an invite link, and reads
-/// receipt photos and PDFs with on-device OCR (see ReceiptOcr).
+/// receipt photos and PDFs with on-device OCR (see ReceiptOcr) and makes
+/// group pictures small enough to share (see PictureShrink).
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var initialLink: String? = null
@@ -19,6 +20,14 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val ocr = ReceiptOcr(applicationContext, FlutterInjector.instance().flutterLoader())
+        val shrink = PictureShrink()
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "teili/picture")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "shrink" -> shrink.shrink(call.argument<String>("path")!!, result)
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "teili/ocr")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

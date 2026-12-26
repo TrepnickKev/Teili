@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
@@ -22,8 +22,6 @@ import '../sync/nostr_sync.dart';
 import '../sync/sync_session.dart';
 
 import 'package:cryptography/cryptography.dart';
-
-import '../storage/group_pictures.dart';
 
 /// The stored title of a payment recorded by [AppController.recordSettlement].
 /// It travels to other members as is; screens show it translated.
@@ -96,27 +94,32 @@ class AppController extends ChangeNotifier {
     IdentityStore? identityStore,
     GroupStore? groupStore,
     SettingsStore? settingsStore,
-    GroupPictures? pictures,
     this.backgroundSync = true,
   }) : _identityStore = identityStore ?? const IdentityStore(),
        _groupStore = groupStore ?? GroupStore(),
-       _settings = settingsStore ?? SettingsStore(),
-       _pictures = pictures ?? GroupPictures();
+       _settings = settingsStore ?? SettingsStore();
 
-  final GroupPictures _pictures;
+  /// The background picture of [groupId], once it is on this phone. Null
+  /// while the group has none or it has not arrived yet.
+  Uint8List? pictureOf(String groupId) => _groups[groupId]?.picture;
 
-  /// The background picture of [groupId] on this phone, if it has one.
-  File? pictureOf(String groupId) => _pictures.of(groupId);
-
-  /// Makes [photo] the background picture of [groupId], on this phone only.
-  Future<void> setPicture(String groupId, File photo) async {
-    await _pictures.set(groupId, photo);
-    notifyListeners();
+  /// Makes [bytes], already made small (see [maxPictureBytes]), the
+  /// background picture of [groupId] for every member.
+  Future<void> setPicture(String groupId, Uint8List bytes) async {
+    final g = _groups[groupId];
+    if (g == null) return;
+    await g.setPicture(me, bytes);
+    await _commit(g);
+    _pushChanges(g);
   }
 
+  /// Removes the background picture of [groupId] for every member.
   Future<void> removePicture(String groupId) async {
-    await _pictures.remove(groupId);
-    notifyListeners();
+    final g = _groups[groupId];
+    if (g == null || g.state.picture == null) return;
+    await g.append(me, EventType.groupPictureRemoved, {});
+    await _commit(g);
+    _pushChanges(g);
   }
 
   /// Sets what kind of group [g] is and its colour, for every member.
@@ -132,6 +135,7 @@ class AppController extends ChangeNotifier {
       'color': ?color?.name,
     });
     await _commit(g);
+    _pushChanges(g);
   }
 
   /// Whether groups sync with nearby phones and the relays on their own.
@@ -220,11 +224,6 @@ class AppController extends ChangeNotifier {
     await loadAppearance();
     for (final g in await _groupStore.loadAll()) {
       _groups[g.groupId] = g;
-    }
-    try {
-      await _pictures.load();
-    } on FileSystemException {
-      // Groups show their icon instead.
     }
     ready = true;
     notifyListeners();
@@ -357,7 +356,8 @@ class AppController extends ChangeNotifier {
           addr.$2,
           connectTimeout: const Duration(seconds: 3),
         );
-        lanReceived += r.received;
+        // A picture that came in goes on to the relays too.
+        lanReceived += r.received + (r.picture ? 1 : 0);
         pass.reached = true;
       } catch (_) {
         // That phone is off, asleep, on another network or not in the group.
@@ -367,7 +367,7 @@ class AppController extends ChangeNotifier {
     Future<void> relay(String url) async {
       try {
         final r = await _nostr.sync(g, [url]);
-        if (r.received > 0) await _commit(g);
+        if (r.received > 0 || r.picture) await _commit(g);
         pass.reached = true;
       } catch (_) {
         // Offline or the relay is down; next round.
@@ -812,7 +812,6 @@ class AppController extends ChangeNotifier {
     _deleted.add(groupId);
     _groups.remove(groupId);
     await _groupStore.delete(groupId);
-    await _pictures.remove(groupId);
     notifyListeners();
   }
 
@@ -827,7 +826,7 @@ class AppController extends ChangeNotifier {
           lookup: _groupByLanTag,
           onSynced: (g, r, peerAddress) {
             final newPeer = peerAddress != null && g.rememberPeer(peerAddress);
-            if (r.received > 0 || newPeer) _commit(g);
+            if (r.received > 0 || r.picture || newPeer) _commit(g);
           },
         ).then(
           (s) => _server = s,
@@ -991,7 +990,7 @@ class AppController extends ChangeNotifier {
       connectTimeout: connectTimeout,
     );
     final newPeer = g.rememberPeer('$host:$port');
-    if (r.received > 0 || newPeer) await _commit(g);
+    if (r.received > 0 || r.picture || newPeer) await _commit(g);
     return r;
   }
 

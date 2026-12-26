@@ -6,7 +6,7 @@ import '../state/app_controller.dart';
 import 'format.dart';
 import 'group_look.dart';
 
-/// The top of a group: its background picture on this phone with a dark
+/// The top of a group: its background picture with a dark
 /// fade, or the icon of its kind on its colour, then what was spent in
 /// total and today and what you owe. It folds away to the bar with the
 /// name and the tabs as the list scrolls.
@@ -62,14 +62,12 @@ class GroupHeader extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (withPicture)
-              Image.file(
+              // At most 960 pixels wide, see PictureShrink.
+              Image.memory(
                 picture,
                 fit: BoxFit.cover,
                 excludeFromSemantics: true,
-                cacheWidth:
-                    (MediaQuery.sizeOf(context).width *
-                            MediaQuery.devicePixelRatioOf(context))
-                        .round(),
+                gaplessPlayback: true,
               )
             else
               Positioned(

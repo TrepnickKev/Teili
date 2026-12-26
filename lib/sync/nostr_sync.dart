@@ -8,6 +8,7 @@ import 'package:cryptography/cryptography.dart';
 import '../core/bytes.dart';
 import '../core/crypto_box.dart' as box;
 import '../core/events.dart';
+import '../core/group_picture.dart';
 import '../core/group_replica.dart';
 import 'sync_session.dart';
 
@@ -22,6 +23,11 @@ import 'sync_session.dart';
 /// - a NIP-40 expiry, after which relays may drop the event.
 /// Any member who syncs re-publishes expired events, so the data stays
 /// available while the group is in use and fades once everyone deletes it.
+///
+/// The group picture goes in events of its own, under a tag made from the
+/// group key and the picture's hash, so the regular fetch never downloads
+/// it. A member fetches it once when it is missing, and puts it on each
+/// relay again every [pictureRefresh], before it expires.
 class NostrSync {
   NostrSync({
     this.timeout = const Duration(seconds: 10),
@@ -53,6 +59,10 @@ class NostrSync {
   /// Fewer entries than this in a page means the relay had no more.
   static const minRelayCap = 100;
 
+  /// How often a member puts the group picture on a relay again. Well
+  /// within [retention], so a member who joins late still finds it.
+  static const pictureRefresh = Duration(days: 30);
+
   /// Syncs [replica] with every relay in [relays]. A relay that fails is
   /// skipped; the result adds up all relays that worked. `received` counts
   /// every entry merged, even from a relay that failed later on, so callers
@@ -61,11 +71,14 @@ class NostrSync {
     final topic = await topicFor(replica.groupKey);
     final before = replica.events.length;
     var sent = 0;
+    var picture = false;
     Object? lastError;
     var anyOk = false;
     for (final url in relays) {
       try {
-        sent += await _syncOne(url, replica, topic);
+        final (n, p) = await _syncOne(url, replica, topic);
+        sent += n;
+        picture |= p;
         anyOk = true;
       } catch (e) {
         lastError = e;
@@ -75,7 +88,7 @@ class NostrSync {
     if (!anyOk && relays.isNotEmpty && received == 0) {
       throw SyncException('No relay reachable: $lastError');
     }
-    return SyncResult(sent: sent, received: received);
+    return SyncResult(sent: sent, received: received, picture: picture);
   }
 
   /// Fetches the group's entries from [relays] without merging or publishing
@@ -122,8 +135,24 @@ class NostrSync {
     return toHex(h.bytes);
   }
 
-  /// Returns how many entries the relay accepted.
-  Future<int> _syncOne(String url, GroupReplica replica, String topic) async {
+  /// Tag of the relay events that carry the picture with [hash]. Only
+  /// holders of the group key can compute it.
+  static Future<String> pictureTagFor(List<int> groupKey, String hash) async {
+    final h = await Sha256().hash([
+      ...utf8.encode('teili-picture-v1'),
+      ...groupKey,
+      ...utf8.encode(hash),
+    ]);
+    return toHex(h.bytes);
+  }
+
+  /// Returns how many entries the relay accepted, and whether anything
+  /// about the group picture changed.
+  Future<(int, bool)> _syncOne(
+    String url,
+    GroupReplica replica,
+    String topic,
+  ) async {
     final ws = await _connect(url).timeout(timeout);
     final messages = StreamIterator(ws.map((m) => jsonDecode(m as String)));
     try {
@@ -136,30 +165,98 @@ class NostrSync {
       final missing = replica.events
           .where((e) => !onRelay.contains(e.id))
           .toList();
-      final pending = <String>{};
-      for (final e in missing) {
-        final ev = await _wrap(replica.groupKey, topic, e);
-        pending.add(ev['id'] as String);
-        ws.add(jsonEncode(['EVENT', ev]));
-      }
-      var accepted = 0;
-      try {
-        while (pending.isNotEmpty &&
-            await messages.moveNext().timeout(timeout)) {
-          final m = messages.current;
-          if (m is List && m.length >= 3 && m[0] == 'OK') {
-            if (pending.remove(m[1]) && m[2] == true) accepted++;
-          }
-        }
-      } on TimeoutException {
-        // Some relays do not confirm every entry. What was merged above
-        // still counts; unconfirmed entries go out again next time.
-      }
-      return accepted;
+      final accepted = await _publish(ws, messages, [
+        for (final e in missing)
+          await _wrap(replica.groupKey, topic, jsonEncode(e.toJson())),
+      ]);
+
+      // 3. The picture, after the bills, so it never holds them up.
+      return (accepted, await _syncPicture(ws, messages, replica, url));
     } finally {
       await messages.cancel();
       await ws.close();
     }
+  }
+
+  /// Sends [events] and returns how many the relay confirmed.
+  Future<int> _publish(
+    WebSocket ws,
+    StreamIterator<Object?> messages,
+    List<Map<String, Object?>> events,
+  ) async {
+    final pending = <String>{};
+    for (final ev in events) {
+      pending.add(ev['id'] as String);
+      ws.add(jsonEncode(['EVENT', ev]));
+    }
+    var accepted = 0;
+    try {
+      while (pending.isNotEmpty && await messages.moveNext().timeout(timeout)) {
+        final m = messages.current;
+        if (m is List && m.length >= 3 && m[0] == 'OK') {
+          if (pending.remove(m[1]) && m[2] == true) accepted++;
+        }
+      }
+    } on TimeoutException {
+      // Some relays do not confirm every entry. What was merged above
+      // still counts; unconfirmed entries go out again next time.
+    }
+    return accepted;
+  }
+
+  /// Fetches the group picture from the relay when it is missing here, or
+  /// puts it there when this phone has not done so for [pictureRefresh].
+  /// Returns true if the picture or the record of where it is changed.
+  Future<bool> _syncPicture(
+    WebSocket ws,
+    StreamIterator<Object?> messages,
+    GroupReplica replica,
+    String url,
+  ) async {
+    final want = replica.state.picture;
+    if (want == null) return false;
+    final tag = await pictureTagFor(replica.groupKey, want.hash);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final bytes = replica.picture;
+    if (bytes == null) {
+      final subId = toHex(SecretKeyData.random(length: 8).bytes);
+      ws.add(
+        jsonEncode([
+          'REQ',
+          subId,
+          {
+            'kinds': [kind],
+            '#t': [tag],
+            // Room for a few copies put there by several members.
+            'limit': maxPictureChunks * 8,
+          },
+        ]),
+      );
+      final chunks = <Object?>[];
+      while (await messages.moveNext().timeout(timeout)) {
+        final m = messages.current;
+        if (m is! List || m.length < 2 || m[1] != subId) continue;
+        if (m[0] == 'EOSE' || m[0] == 'CLOSED') break;
+        if (m[0] != 'EVENT' || m.length < 3) continue;
+        chunks.add(await _openJson(replica.groupKey, m[2]));
+      }
+      ws.add(jsonEncode(['CLOSE', subId]));
+      final got = assemblePicture(want.hash, chunks);
+      if (got == null || !replica.offerPicture(got)) return false;
+      replica.pictureOnRelays[url] = now;
+      return true;
+    }
+    final last = replica.pictureOnRelays[url];
+    if (last != null && now - last < pictureRefresh.inMilliseconds) {
+      return false;
+    }
+    final chunks = pictureChunks(bytes);
+    final accepted = await _publish(ws, messages, [
+      for (final c in chunks) await _wrap(replica.groupKey, tag, jsonEncode(c)),
+    ]);
+    if (accepted < chunks.length) return false;
+    replica.pictureOnRelays[url] = now;
+    return true;
   }
 
   /// Asks the relay for every entry under [topic] and decrypts them.
@@ -221,14 +318,12 @@ class NostrSync {
   Future<Map<String, Object?>> _wrap(
     List<int> groupKey,
     String topic,
-    GroupEvent e,
+    String plain,
   ) async {
     final secret = toHex(SecretKeyData.random(length: 32).bytes);
     final pubkey = schnorr.getPublicKey(secret);
     final createdAt = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    final content = base64.encode(
-      await box.seal(groupKey, utf8.encode(jsonEncode(e.toJson()))),
-    );
+    final content = base64.encode(await box.seal(groupKey, utf8.encode(plain)));
     final tags = [
       ['t', topic],
       ['expiration', '${createdAt + retention.inSeconds}'],
@@ -248,11 +343,15 @@ class NostrSync {
 
   /// Decrypts a relay event. Anything that does not open with the group key
   /// is ignored; the inner event's own signature is checked on merge.
-  static Future<GroupEvent?> _open(List<int> groupKey, Object? raw) async {
+  static Future<GroupEvent?> _open(List<int> groupKey, Object? raw) async =>
+      GroupEvent.tryFromJson(await _openJson(groupKey, raw));
+
+  /// Decrypts the content of a relay event, or null.
+  static Future<Object?> _openJson(List<int> groupKey, Object? raw) async {
     try {
       final content = (raw as Map)['content'] as String;
       final plain = await box.open(groupKey, base64.decode(content));
-      return GroupEvent.tryFromJson(jsonDecode(utf8.decode(plain)));
+      return jsonDecode(utf8.decode(plain));
     } catch (_) {
       return null;
     }

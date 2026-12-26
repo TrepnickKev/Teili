@@ -1,7 +1,11 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:cryptography/cryptography.dart';
 
 import 'bytes.dart';
 import 'events.dart';
+import 'group_picture.dart';
 import 'group_state.dart';
 import 'identity.dart';
 
@@ -20,7 +24,13 @@ class GroupReplica {
     Iterable<String> peerAddresses = const [],
     Iterable<String> bootstrapRelays = const [],
     int? lastActivity,
-  }) : handledJoinPrompts = {...handledJoinPrompts},
+    Uint8List? pictureBytes,
+    Map<String, int> pictureOnRelays = const {},
+  }) : // The parameter keeps a public name for callers.
+       // ignore: prefer_initializing_formals
+       _pictureBytes = pictureBytes,
+       pictureOnRelays = {...pictureOnRelays},
+       handledJoinPrompts = {...handledJoinPrompts},
        peerAddresses = [...peerAddresses],
        bootstrapRelays = List.unmodifiable(bootstrapRelays) {
     for (final e in events) {
@@ -89,6 +99,68 @@ class GroupReplica {
       peerAddresses.removeRange(maxPeerAddresses, peerAddresses.length);
     }
     return true;
+  }
+
+  Uint8List? _pictureBytes;
+  String? _pictureBytesHash;
+
+  /// The group's background picture, once its bytes are on this phone and
+  /// match the hash in the log. Null while there is none or it has not
+  /// arrived yet. Stays the same object until the picture changes, so the
+  /// image cache keeps it.
+  Uint8List? get picture {
+    final want = state.picture;
+    final bytes = _pictureBytes;
+    if (want == null || bytes == null) return null;
+    _pictureBytesHash ??= pictureHash(bytes);
+    return _pictureBytesHash == want.hash ? bytes : null;
+  }
+
+  /// True if the log names a picture whose bytes are not here yet.
+  bool get pictureMissing => state.picture != null && picture == null;
+
+  /// When this phone last put the current picture on each relay or saw it
+  /// there, in milliseconds since 1970, keyed by relay address. Local only,
+  /// never synced, and cleared when the picture changes.
+  final Map<String, int> pictureOnRelays;
+
+  /// Keeps [bytes] if they are the picture the log asks for. Returns true if
+  /// that filled a missing picture.
+  bool offerPicture(Uint8List bytes) {
+    final want = state.picture;
+    if (want == null || picture != null) return false;
+    if (bytes.length > maxPictureBytes || pictureHash(bytes) != want.hash) {
+      return false;
+    }
+    _keepPicture(bytes);
+    return true;
+  }
+
+  /// Sets a new picture for everyone, written by [me]. Returns the event.
+  Future<GroupEvent> setPicture(
+    Identity me,
+    Uint8List bytes, {
+    String mime = 'image/jpeg',
+  }) {
+    if (bytes.isEmpty || bytes.length > maxPictureBytes) {
+      throw ArgumentError('Picture of ${bytes.length} bytes');
+    }
+    _keepPicture(bytes);
+    return append(
+      me,
+      EventType.groupPictureSet,
+      GroupPicture(
+        hash: _pictureBytesHash!,
+        mime: mime,
+        size: bytes.length,
+      ).toBody(),
+    );
+  }
+
+  void _keepPicture(Uint8List bytes) {
+    _pictureBytes = bytes;
+    _pictureBytesHash = pictureHash(bytes);
+    pictureOnRelays.clear();
   }
 
   final Map<String, GroupEvent> _events = {};
@@ -276,6 +348,10 @@ class GroupReplica {
     'peerAddresses': peerAddresses,
     if (bootstrapRelays.isNotEmpty) 'bootstrapRelays': bootstrapRelays,
     'lastActivity': lastActivity,
+    // Only the picture the log asks for is kept, an old one is dropped.
+    if (picture case final bytes?) 'picture': base64.encode(bytes),
+    if (picture != null && pictureOnRelays.isNotEmpty)
+      'pictureOnRelays': pictureOnRelays,
   };
 
   static GroupReplica fromJson(Map<String, Object?> json) => GroupReplica(
@@ -295,5 +371,14 @@ class GroupReplica {
       ...((json['bootstrapRelays'] as List?) ?? const []).whereType<String>(),
     ],
     lastActivity: (json['lastActivity'] as num?)?.toInt(),
+    pictureBytes: switch (json['picture']) {
+      final String b64 => base64.decode(b64),
+      _ => null,
+    },
+    pictureOnRelays: {
+      for (final MapEntry(:key, :value)
+          in ((json['pictureOnRelays'] as Map?) ?? const {}).entries)
+        if (key is String && value is int) key: value,
+    },
   );
 }

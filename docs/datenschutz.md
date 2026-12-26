@@ -5,7 +5,7 @@ permalink: /datenschutz
 
 # Teili — Datenschutzerklärung
 
-*Stand: 22. Dezember 2026*
+*Stand: 26. Dezember 2026*
 
 Teili ist eine Open-Source-App, mit der du Rechnungen in einer Gruppe aufteilst, mit Freunden, Familie oder der WG. Hier steht genau, welche Daten Teili verarbeitet, wohin sie gehen und was Teili **nicht** tut. Diese deutsche Fassung ist die maßgebliche. Eine englische Fassung gibt es unter [Privacy Policy](privacy).
 
@@ -34,7 +34,8 @@ Vorab das Wichtigste. Fast alles, was unten beschrieben ist, passiert auf deinem
 |---|---|
 | Dein Identitätsschlüssel (Ed25519) | Unterschreibt jeden deiner Einträge, damit niemand deine Rechnungen verändern kann. Liegt im Android-Keystore (über `flutter_secure_storage`) |
 | Dein Anzeigename und, falls du sie einträgst, deine Lightning-Adresse oder dein LNURL-pay | Werden den Mitgliedern deiner Gruppen angezeigt |
-| Deine Gruppen: Name, Währung, Mitglieder, Rechnungen, Zahlungen und der Gruppenschlüssel | Das eigentliche Aufteilen. Liegt im privaten Speicher der App |
+| Deine Gruppen: Name, Art, Farbe, Währung, Mitglieder, Rechnungen, Zahlungen und der Gruppenschlüssel | Das eigentliche Aufteilen. Liegt im privaten Speicher der App |
+| Ein Hintergrundbild, das du für eine Gruppe auswählst | Wird oben in der Gruppe angezeigt. Liegt nur im privaten Speicher der App auf diesem Handy und wird an niemanden gesendet, auch nicht an die Mitglieder. Wird mit der Gruppe gelöscht oder wenn du es entfernst |
 | Adressen von Handys anderer Mitglieder, die Teili im WLAN getroffen hat, und die Relays jeder Gruppe | Um später wieder zu synchronisieren |
 | Sprache, Darstellung, Benachrichtigungs-Einstellung und welche Änderungen dir schon gemeldet wurden | Einstellungen der App |
 
@@ -55,7 +56,7 @@ Wenn du Benachrichtigungen einschaltest, fragt Teili im Hintergrund etwa alle 15
 
 Einladungslinks beginnen mit `https://trepnickkev.github.io/Teili/join/#`, damit Messenger sie anklickbar machen. Öffnet Android so einen Link im Browser statt in Teili, lädt der Browser eine kleine Seite von GitHub Pages, die wie jeder Server deine IP-Adresse sieht. Die Einladung selbst steht hinter dem `#`, und diesen Teil schicken Browser nie an einen Server. Die Seite liest ihn auf deinem Handy, gibt ihn an Teili weiter und lädt sonst nichts.
 
-Die Kamera nutzt Teili zum Scannen von QR-Codes (Einladungen, Sync- und Umzugscodes, Lightning-Adressen) und für Fotos von Belegen. Die Erkennung läuft auf dem Handy, Bilder werden weder gespeichert noch hochgeladen.
+Die Kamera nutzt Teili zum Scannen von QR-Codes (Einladungen, Sync- und Umzugscodes, Lightning-Adressen) und für Fotos von Belegen und Gruppenbildern. Die Erkennung läuft auf dem Handy. Belegfotos werden weder gespeichert noch hochgeladen, ein Gruppenbild bleibt nur auf deinem Handy.
 
 „Beleg scannen“ auf dem Rechnungsbildschirm liest das Foto eines Belegs mit Tesseract, einer quelloffenen Texterkennung, die auf deinem Handy läuft. Das Foto wird nie hochgeladen oder geteilt. Teili löscht es direkt nach dem Lesen und behält nur, was du in der Rechnung speicherst. Ein Foto aus deiner Galerie bleibt unverändert, wo es ist. Eine PDF, die du auswählst, wird Seite für Seite gelesen, nie hochgeladen und bleibt unverändert. Gibt die App, aus der sie kommt, sie nur als Datenstrom heraus, kopiert Teili sie zum Lesen in seinen privaten Zwischenspeicher und löscht die Kopie direkt danach.
 
@@ -78,7 +79,7 @@ Unter deinem Avatar → Deine Identität → Auf ein neues Handy umziehen zeigt 
 | `INTERNET` | Sync mit Handys der Mitglieder und den Nostr-Relays, Lightning-Abfragen |
 | `ACCESS_NETWORK_STATE` | Erkennen, ob ein WLAN verbunden ist, bevor in der Nähe synchronisiert wird |
 | `CHANGE_WIFI_MULTICAST_STATE` | Handys anderer Mitglieder im selben WLAN finden (mDNS) |
-| `CAMERA` | QR-Codes scannen und Belege fotografieren |
+| `CAMERA` | QR-Codes scannen, Belege fotografieren und Gruppenbilder aufnehmen |
 | `POST_NOTIFICATIONS` | Optionale Benachrichtigungen über neue Rechnungen und Mitglieder |
 | `VIBRATE` | Eine Benachrichtigung vibrieren lassen, wie in Android eingestellt |
 | `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` | Die Prüfung im Hintergrund zu Ende bringen und nach einem Neustart weiter planen |

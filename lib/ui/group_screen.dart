@@ -15,6 +15,8 @@ import 'categories_screen.dart';
 import 'close_route.dart';
 import 'earlier_bills_dialog.dart';
 import 'format.dart';
+import 'group_header.dart';
+import 'group_look.dart';
 import 'paste_code_dialog.dart';
 import 'payment_screen.dart';
 import 'qr_scan_screen.dart';
@@ -86,105 +88,121 @@ class GroupScreen extends StatelessWidget {
       return DefaultTabController(
         length: 3,
         child: Scaffold(
-          appBar: AppBar(
-            title: Text(s.name.isEmpty ? l.groupJoining : s.name),
-            actions: [
-              ValueListenableBuilder(
-                valueListenable: _syncing,
-                builder: (context, syncing, _) => IconButton(
-                  tooltip: l.groupSyncNow,
-                  icon: syncing.contains(groupId)
-                      ? const SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.sync),
-                  onPressed: syncing.contains(groupId)
-                      ? null
-                      : () => _syncNow(context),
-                ),
-              ),
-              PopupMenuButton<String>(
-                onSelected: (v) => switch (v) {
-                  'invite' => _invite(context),
-                  'payment' => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => PaymentScreen(app: app, groupId: groupId),
+          body: NestedScrollView(
+            headerSliverBuilder: (context, _) => [
+              GroupHeader(
+                app: app,
+                groupId: groupId,
+                joined: joined,
+                actions: [
+                  ValueListenableBuilder(
+                    valueListenable: _syncing,
+                    builder: (context, syncing, _) => IconButton(
+                      tooltip: l.groupSyncNow,
+                      icon: syncing.contains(groupId)
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.sync),
+                      onPressed: syncing.contains(groupId)
+                          ? null
+                          : () => _syncNow(context),
                     ),
                   ),
-                  'remote' => _remoteSync(context),
-                  'code' => _syncWithCode(context),
-                  'categories' => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          CategoriesScreen(app: app, groupId: groupId),
-                    ),
+                  PopupMenuButton<String>(
+                    onSelected: (v) => switch (v) {
+                      'invite' => _invite(context),
+                      'payment' => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              PaymentScreen(app: app, groupId: groupId),
+                        ),
+                      ),
+                      'remote' => _remoteSync(context),
+                      'code' => _syncWithCode(context),
+                      'categories' => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              CategoriesScreen(app: app, groupId: groupId),
+                        ),
+                      ),
+                      'look' => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              GroupLookScreen(app: app, groupId: groupId),
+                        ),
+                      ),
+                      'delete' => _delete(context),
+                      _ => null,
+                    },
+                    itemBuilder: (_) => [
+                      if (joined)
+                        PopupMenuItem(
+                          value: 'invite',
+                          child: Text(l.groupInvite),
+                        ),
+                      if (joined)
+                        PopupMenuItem(
+                          value: 'payment',
+                          child: Text(l.paymentTitle),
+                        ),
+                      if (joined)
+                        PopupMenuItem(value: 'look', child: Text(l.groupLook)),
+                      if (joined)
+                        PopupMenuItem(
+                          value: 'categories',
+                          child: Text(l.groupCategories),
+                        ),
+                      if (joined)
+                        PopupMenuItem(
+                          value: 'remote',
+                          child: Text(l.groupSyncMode),
+                        ),
+                      if (joined)
+                        PopupMenuItem(
+                          value: 'code',
+                          child: Text(l.groupSyncWithCode),
+                        ),
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Text(l.groupDeleteFromPhone),
+                      ),
+                    ],
                   ),
-                  'delete' => _delete(context),
-                  _ => null,
-                },
-                itemBuilder: (_) => [
-                  if (joined)
-                    PopupMenuItem(value: 'invite', child: Text(l.groupInvite)),
-                  if (joined)
-                    PopupMenuItem(
-                      value: 'payment',
-                      child: Text(l.paymentTitle),
-                    ),
-                  if (joined)
-                    PopupMenuItem(
-                      value: 'categories',
-                      child: Text(l.groupCategories),
-                    ),
-                  if (joined)
-                    PopupMenuItem(
-                      value: 'remote',
-                      child: Text(l.groupSyncMode),
-                    ),
-                  if (joined)
-                    PopupMenuItem(
-                      value: 'code',
-                      child: Text(l.groupSyncWithCode),
-                    ),
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Text(l.groupDeleteFromPhone),
-                  ),
+                ],
+                tabs: [
+                  Tab(text: l.groupTabBills),
+                  Tab(text: l.groupTabBalances),
+                  Tab(text: l.groupTabMembers),
                 ],
               ),
             ],
-            bottom: TabBar(
-              tabs: [
-                Tab(text: l.groupTabBills),
-                Tab(text: l.groupTabBalances),
-                Tab(text: l.groupTabMembers),
-              ],
-            ),
-          ),
-          body: !joined
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Text(switch (s.refusedTakeover(
-                      app.me.publicKeyHex,
-                    )) {
-                      null => l.groupNotJoinedYet,
-                      final e
-                          when s.wasTakenOver(
-                            e.body['memberId'] as String? ?? '',
-                          ) =>
-                        l.claimTaken,
-                      _ => l.claimCodeInvalid,
-                    }, textAlign: TextAlign.center),
+            body: !joined
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Text(switch (s.refusedTakeover(
+                        app.me.publicKeyHex,
+                      )) {
+                        null => l.groupNotJoinedYet,
+                        final e
+                            when s.wasTakenOver(
+                              e.body['memberId'] as String? ?? '',
+                            ) =>
+                          l.claimTaken,
+                        _ => l.claimCodeInvalid,
+                      }, textAlign: TextAlign.center),
+                    ),
+                  )
+                : TabBarView(
+                    children: [
+                      _Bills(app: app, groupId: groupId, state: s),
+                      _Balances(app: app, groupId: groupId, state: s),
+                      _Members(app: app, groupId: groupId, state: s),
+                    ],
                   ),
-                )
-              : TabBarView(
-                  children: [
-                    _Bills(app: app, groupId: groupId, state: s),
-                    _Balances(app: app, groupId: groupId, state: s),
-                    _Members(app: app, groupId: groupId, state: s),
-                  ],
-                ),
+          ),
           floatingActionButton: joined
               ? Builder(
                   // Below the tab controller, so it follows the tab shown.

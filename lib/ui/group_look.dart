@@ -15,9 +15,11 @@ const _picture = MethodChannel('teili/picture');
 
 IconData groupTypeIcon(GroupType t) => switch (t) {
   GroupType.travel => Icons.flight,
+  GroupType.trip => Icons.directions_car,
   GroupType.home => Icons.home,
   GroupType.couple => Icons.favorite,
-  GroupType.family => Icons.family_restroom,
+  // A grown-up with a child by the hand.
+  GroupType.family => Icons.escalator_warning,
   GroupType.friends => Icons.groups,
   GroupType.party => Icons.celebration,
   GroupType.food => Icons.restaurant,
@@ -28,6 +30,7 @@ IconData groupTypeIcon(GroupType t) => switch (t) {
 
 String groupTypeName(GroupType t, AppLocalizations l) => switch (t) {
   GroupType.travel => l.groupTypeTravel,
+  GroupType.trip => l.groupTypeTrip,
   GroupType.home => l.groupTypeHome,
   GroupType.couple => l.groupTypeCouple,
   GroupType.family => l.groupTypeFamily,

@@ -1420,6 +1420,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groupTypeTravel => 'Reise';
 
   @override
+  String get groupTypeTrip => 'Ausflug';
+
+  @override
   String get groupTypeHome => 'Zuhause';
 
   @override

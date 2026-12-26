@@ -2219,6 +2219,12 @@ abstract class AppLocalizations {
   /// **'Travel'**
   String get groupTypeTravel;
 
+  /// No description provided for @groupTypeTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get groupTypeTrip;
+
   /// No description provided for @groupTypeHome.
   ///
   /// In en, this message translates to:

@@ -354,6 +354,7 @@
   "activityGroupPictureSet": "{who} hat das Gruppenbild geändert",
   "activityGroupPictureRemoved": "{who} hat das Gruppenbild entfernt",
   "groupTypeTravel": "Reise",
+  "groupTypeTrip": "Ausflug",
   "groupTypeHome": "Zuhause",
   "groupTypeCouple": "Paar",
   "groupTypeFamily": "Familie",

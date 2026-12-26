@@ -1,6 +1,7 @@
 /// Kinds of group, each with an icon and a default colour in the app.
 enum GroupType {
   travel(GroupColor.blue),
+  trip(GroupColor.teal),
   home(GroupColor.green),
   couple(GroupColor.pink),
   family(GroupColor.orange),

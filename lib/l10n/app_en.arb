@@ -1257,6 +1257,7 @@
   "activityGroupPictureRemoved": "{who} removed the group picture",
   "@activityGroupPictureRemoved": {"placeholders": {"who": {"type": "String"}}},
   "groupTypeTravel": "Travel",
+  "groupTypeTrip": "Trip",
   "groupTypeHome": "Home",
   "groupTypeCouple": "Couple",
   "groupTypeFamily": "Family",

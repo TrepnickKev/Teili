@@ -88,6 +88,7 @@ void main() {
     });
 
     test('unknown kinds and colours from newer versions fall back', () async {
+      // A kind an older version does not know yet, as trip was before.
       await style(a, alice, 'spaceship', 'ultraviolet');
       expect(a.state.type, GroupType.other);
       expect(a.state.pickedColor, isNull);
@@ -98,6 +99,13 @@ void main() {
       await style(c, carol, 'party', 'amber');
       await a.merge(c.events);
       expect(a.state.type, GroupType.other);
+    });
+
+    test('a trip is its own kind with a car-trip tint', () async {
+      await style(a, alice, 'trip');
+      await syncInMemory(a, b);
+      expect(b.state.type, GroupType.trip);
+      expect(b.state.color, GroupColor.teal);
     });
 
     test('existing groups are Other with a colour from their id', () async {

@@ -1405,6 +1405,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupTypeTravel => 'Travel';
 
   @override
+  String get groupTypeTrip => 'Trip';
+
+  @override
   String get groupTypeHome => 'Home';
 
   @override

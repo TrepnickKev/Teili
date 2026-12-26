@@ -19,12 +19,37 @@ class GroupReplica {
     Iterable<String> handledJoinPrompts = const [],
     Iterable<String> peerAddresses = const [],
     Iterable<String> bootstrapRelays = const [],
+    int? lastActivity,
   }) : handledJoinPrompts = {...handledJoinPrompts},
        peerAddresses = [...peerAddresses],
        bootstrapRelays = List.unmodifiable(bootstrapRelays) {
     for (final e in events) {
       _insert(e);
     }
+    // A new or just joined group counts from now.
+    this.lastActivity =
+        lastActivity ?? (_events.isEmpty ? now() : _latestTimestamp());
+  }
+
+  /// Clock for [lastActivity], replaceable in tests.
+  static int Function() now = () => DateTime.now().millisecondsSinceEpoch;
+
+  /// When this phone last wrote or received an event of the group, in
+  /// milliseconds since 1970. The groups are listed by it, newest first.
+  /// Taken from this phone's own clock, so a member whose clock is wrong
+  /// cannot move a group to the top on other phones. Local only, never
+  /// synced.
+  late int lastActivity;
+
+  // For a copy saved before lastActivity existed, the newest time an event
+  // claims, but never later than now.
+  int _latestTimestamp() {
+    final latest = _events.values.fold(
+      0,
+      (m, e) => e.timestamp > m ? e.timestamp : m,
+    );
+    final n = now();
+    return latest > n ? n : latest;
   }
 
   final String groupId;
@@ -143,6 +168,7 @@ class GroupReplica {
       return _append(me, type, body, minLamport: minLamport);
     }
     _insert(event);
+    lastActivity = now();
     return event;
   }
 
@@ -155,6 +181,7 @@ class GroupReplica {
 
   /// Verifies and adds events from a peer. Returns how many were new.
   Future<int> merge(Iterable<GroupEvent> incoming) async {
+    final first = _events.isEmpty;
     var added = 0;
     for (final e in incoming) {
       if (e.groupId != groupId || _events.containsKey(e.id)) continue;
@@ -168,6 +195,16 @@ class GroupReplica {
       if (!await e.verify()) continue;
       _insert(e);
       added++;
+    }
+    if (added > 0) {
+      // The first history of a group, as after moving to a new phone, is
+      // not news. It counts from its newest entry, and a group joined just
+      // now keeps its join time.
+      lastActivity = first
+          ? (_latestTimestamp() > lastActivity
+                ? _latestTimestamp()
+                : lastActivity)
+          : now();
     }
     return added;
   }
@@ -238,6 +275,7 @@ class GroupReplica {
     'handledJoinPrompts': handledJoinPrompts.toList(),
     'peerAddresses': peerAddresses,
     if (bootstrapRelays.isNotEmpty) 'bootstrapRelays': bootstrapRelays,
+    'lastActivity': lastActivity,
   };
 
   static GroupReplica fromJson(Map<String, Object?> json) => GroupReplica(
@@ -256,5 +294,6 @@ class GroupReplica {
     bootstrapRelays: [
       ...((json['bootstrapRelays'] as List?) ?? const []).whereType<String>(),
     ],
+    lastActivity: (json['lastActivity'] as num?)?.toInt(),
   );
 }

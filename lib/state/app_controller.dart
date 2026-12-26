@@ -159,9 +159,9 @@ class AppController extends ChangeNotifier {
     await _settings.setTheme(value == ThemeMode.system ? null : value.name);
   }
 
-  List<GroupReplica> get groups =>
-      _groups.values.toList()
-        ..sort((a, b) => b.maxLamport.compareTo(a.maxLamport));
+  /// The groups by their latest activity on this phone, newest first, and
+  /// by name where that is the same.
+  List<GroupReplica> get groups => sortGroups(_groups.values);
 
   GroupReplica? group(String id) => _groups[id];
 
@@ -484,6 +484,8 @@ class AppController extends ChangeNotifier {
           peerAddresses: m.peerAddresses,
           handledJoinPrompts: m.handledJoinPrompts,
           bootstrapRelays: m.relays.where((r) => r.startsWith('wss://')),
+          // Its history decides, once it arrives.
+          lastActivity: 0,
         ),
       );
     }
@@ -983,3 +985,15 @@ class _SyncPass {
   /// Whether a phone or relay answered.
   bool reached = false;
 }
+
+/// [groups] by [GroupReplica.lastActivity], newest first, then by name and
+/// id, so the order never depends on how they were loaded.
+List<GroupReplica> sortGroups(Iterable<GroupReplica> groups) =>
+    groups.toList()..sort((a, b) {
+      final byTime = b.lastActivity.compareTo(a.lastActivity);
+      if (byTime != 0) return byTime;
+      final byName = a.state.name.toLowerCase().compareTo(
+        b.state.name.toLowerCase(),
+      );
+      return byName != 0 ? byName : a.groupId.compareTo(b.groupId);
+    });

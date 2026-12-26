@@ -33,7 +33,7 @@ Almost everything below happens on your phone or between the phones of your grou
 | Your identity key (Ed25519) | Signs every entry you make, so nobody can change your bills. Stored in the Android Keystore via `flutter_secure_storage` |
 | Your display name and, optionally, your Lightning address or LNURL-pay | Shown to the members of your groups |
 | Your groups: name, kind, colour, currency, members, bills, payments and the group key | The bill split itself. Stored in the app's private storage |
-| A background picture you choose for a group | Shown at the top of the group. Kept only in the app's private storage on this phone and never sent to anyone, not even the members. Deleted with the group or when you remove it |
+| A background picture chosen for a group | Shown at the top of the group to every member. Made smaller on the phone first, without its metadata such as where it was taken, then sent encrypted with the group key like the bills, over the Wi-Fi and the group's relays. Relays only see ciphertext. Removed for everyone when a member removes it |
 | Addresses of members' phones met on the Wi-Fi, and the relays of each group | To sync again later |
 | Language, appearance, notification setting and which changes you were already told about | UI preferences |
 
@@ -44,7 +44,7 @@ These values are deleted when you uninstall the app. A group is gone for good on
 Teili contacts only the following.
 
 1. **Other members' phones on the same Wi-Fi.** Teili announces itself on the local network via mDNS (`_teili._tcp`) with a random name and a port, and syncs groups directly with other Teili phones. Group data is encrypted with the group key, which only members have.
-2. **Nostr relays** (only for groups set to "Nostr Relay", the default for new groups). The preset relays are `relay.damus.io`, `nos.lol` and `relay.primal.net`. Teili publishes and fetches the group's entries there, encrypted with the group key and filed under a topic derived from it, with an expiry of 90 days. The relays see neither the group's content nor who its members are, but like any server they see your IP address. Groups set to "Wi-Fi only" never use relays.
+2. **Nostr relays** (only for groups set to "Nostr Relay", the default for new groups). The preset relays are `relay.damus.io`, `nos.lol` and `relay.primal.net`. Teili publishes and fetches the group's entries there, encrypted with the group key and filed under a topic derived from it, with an expiry of 90 days. A group picture is split into a few entries of its own, filed under a second topic derived from the group key and the picture, and put there again every 30 days while the group is in use. The relays see neither the group's content nor who its members are, but like any server they see your IP address. Groups set to "Wi-Fi only" never use relays.
 3. **`mempool.space`**, only when you tap "Pay with Lightning". Teili fetches the current BTC exchange rate from `https://mempool.space/api/v1/prices`. No identifying information is sent.
 4. **The recipient's Lightning wallet server**, only when you tap "Pay with Lightning". Teili asks the server behind their Lightning address or LNURL-pay for an invoice of the amount you owe. If that server takes a comment, the invoice names the group, as in "Teili · Family", so the recipient knows what it is for. Like any server, it sees your IP address.
 

@@ -257,8 +257,9 @@ Remove them once they are in a changelog.
 - **Group look**: each group has a kind (Travel, Home, Couple, Family,
   Friends, Party, Food, Sports, Project, Other) and a colour, shared with the
   members. The group screen has a header with the total, today's bills and
-  what you owe, and an optional background picture that stays on the phone.
-  Older versions show every group alike. The store screenshots show the old
+  what you owe, and an optional background picture that every member sees,
+  made smaller and sent encrypted like the bills. Older versions show every
+  group alike and no picture. The store screenshots show the old
   look and should be taken again.
 - **Lightning invoices name the group**: when paying with Lightning, the
   invoice carries the group name as its comment, as in "Teili · Family", if

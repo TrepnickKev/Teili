@@ -132,9 +132,9 @@ RepoType: git
 Repo: https://github.com/TrepnickKev/Teili.git
 
 Builds:
-  - versionName: 0.5.2
-    versionCode: 81
-    commit: v0.5.2
+  - versionName: 0.6.0
+    versionCode: 91
+    commit: v0.6.0
     sudo:
       - mkdir -p /home/runner/work/Teili
       - chown -R vagrant /home/runner
@@ -177,9 +177,9 @@ Builds:
     ndk: r28c
 
   # Two more entries like the one above:
-  #   versionCode 82, app-arm64-v8a-release.apk, Teili-v%v-arm64-v8a.apk,
+  #   versionCode 92, app-arm64-v8a-release.apk, Teili-v%v-arm64-v8a.apk,
   #     --target-platform=android-arm64
-  #   versionCode 83, app-x86_64-release.apk, Teili-v%v-x86_64.apk,
+  #   versionCode 93, app-x86_64-release.apk, Teili-v%v-x86_64.apk,
   #     --target-platform=android-x64
 
 AllowedAPKSigningKeys: <sha256 of your certificate, lowercase, no colons>
@@ -191,8 +191,8 @@ VercodeOperation:
   - '%c * 10 + 2'
   - '%c * 10 + 3'
 UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: 0.5.2
-CurrentVersionCode: 83
+CurrentVersion: 0.6.0
+CurrentVersionCode: 93
 ```
 
   When Flutter is updated, change `FLUTTER_VERSION` in the workflow and the
@@ -253,14 +253,6 @@ always take the way through the join page.
 
 Things the next release's changelog has to say, collected as they come up.
 Remove them once they are in a changelog.
-
-- **Statistics tab**: each group has a Statistics tab with the total, the
-  number of bills and the average bill, spending by day or by month, by
-  category and by person, with each person's share and what they paid.
-- **Group cards**: the cards on the main screen all have the same height,
-  show what you owe or Settled up as a slim line under the details, and use
-  the group's picture as their background in place of the icon. The header
-  in a group no longer shows the name of the kind.
 
 ## Changelog style
 

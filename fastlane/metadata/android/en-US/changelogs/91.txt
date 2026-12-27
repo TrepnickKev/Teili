@@ -1,0 +1,4 @@
+➕Added a Statistics tab with the average per day, the most expensive day and spending by day, category and person
+➕Added the group's picture as the background of its card
+⭐Changed the group cards to one height, with a slim line for what you owe or Settled up
+🩹Fixed a crash when showing or editing bills with an unusual date

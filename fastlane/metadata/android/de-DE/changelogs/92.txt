@@ -1,0 +1,4 @@
+➕Ein Statistik-Tab mit Durchschnitt pro Tag, teuerstem Tag und Ausgaben nach Tag, Kategorie und Person hinzugefügt
+➕Das Gruppenbild als Hintergrund der Gruppenkarte hinzugefügt
+⭐Die Gruppenkarten sind gleich hoch und zeigen deine Schulden oder Quitt in einer schmalen Zeile
+🩹Ein Fehler wurde behoben, durch den Rechnungen mit ungewöhnlichem Datum die App abstürzen ließen

@@ -83,9 +83,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     super.initState();
     final e = widget.existing;
     _payer = e?.payer ?? widget.app.me.publicKeyHex;
-    _date = e == null
-        ? DateTime.now()
-        : DateTime.fromMillisecondsSinceEpoch(e.date);
+    _date = e == null ? DateTime.now() : safeTime(e.date);
     _participants =
         e?.participants.toSet() ??
         _state.activeMembers.map((m) => m.id).toSet();
@@ -277,7 +275,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
           exactAmounts: exact,
           weights: weights,
         ),
-        'date': _date.millisecondsSinceEpoch,
+        'date': _keptDate(e),
         'category': category,
       });
     }
@@ -343,12 +341,25 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     );
   }
 
+  /// The stored date when it was not changed, so a date that shows as the
+  /// nearest one DateTime can hold is saved as it was.
+  int _keptDate(Expense e) =>
+      _date == safeTime(e.date) ? e.date : _date.millisecondsSinceEpoch;
+
   Future<void> _pickDate() async {
+    final first = DateTime(2000);
+    final last = DateTime.now().add(const Duration(days: 365));
     final picked = await showDatePicker(
       context: context,
-      initialDate: _date,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      // A date from another phone may lie outside what can be picked,
+      // the picker then opens at the nearest day it offers.
+      initialDate: _date.isBefore(first)
+          ? first
+          : _date.isAfter(last)
+          ? last
+          : _date,
+      firstDate: first,
+      lastDate: last,
     );
     if (picked == null) return;
     _fromReceipt.remove('date');
@@ -733,7 +744,7 @@ List<Widget> billHistory(
   final entries = s.historyOf(id).reversed.toList();
   if (entries.isEmpty) return const [];
   String when(int ms) {
-    final t = DateTime.fromMillisecondsSinceEpoch(ms);
+    final t = safeTime(ms);
     return l.dateWithTime(formatDay(t, l), formatTime(t));
   }
 

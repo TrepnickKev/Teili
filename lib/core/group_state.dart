@@ -2,13 +2,16 @@ import 'dart:convert';
 
 import 'package:cryptography/dart.dart';
 
+import 'bill_date.dart';
 import 'bytes.dart';
 import 'events.dart';
 import 'lightning.dart';
 import 'split.dart';
 import 'group_picture.dart';
+import 'group_replica.dart';
 import 'group_style.dart';
 
+export 'bill_date.dart';
 export 'group_picture.dart' show GroupPicture;
 export 'group_style.dart';
 
@@ -429,11 +432,17 @@ class GroupState {
   /// Payments recorded to settle up.
   List<Expense> get payments => expenses.where((e) => e.settlement).toList();
 
-  /// First and last bill date; payments do not count.
-  (DateTime, DateTime)? get billDateRange {
-    final bills = this.bills;
-    if (bills.isEmpty) return null;
-    final dates = bills.map((e) => e.date);
+  /// First and last bill date, payments do not count. Bills dated more
+  /// than [plausibleYears] from [now], the app's clock when left out, are
+  /// left out too, null when none remain.
+  (DateTime, DateTime)? billDateRange({DateTime? now}) {
+    final today =
+        now ?? DateTime.fromMillisecondsSinceEpoch(GroupReplica.now());
+    final dates = [
+      for (final b in bills)
+        if (isPlausibleDate(b.date, today)) b.date,
+    ];
+    if (dates.isEmpty) return null;
     return (
       DateTime.fromMillisecondsSinceEpoch(
         dates.reduce((a, b) => a < b ? a : b),

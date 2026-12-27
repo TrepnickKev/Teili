@@ -57,12 +57,6 @@ class GroupSpending {
   /// left out of [periods], [average] and [topDay].
   final int unusualDates;
 
-  /// Bills further from today than this are left out of the chart.
-  static const plausibleYears = 10;
-
-  // DateTime takes no more than 8.64e15 ms either side of 1970.
-  static const _maxMillis = 8640000000000000;
-
   /// The spending per day, or per month when [byMonth], of the bills with
   /// a plausible date, over every
   /// calendar day or month from the first bill to the last, both included,
@@ -104,17 +98,6 @@ class GroupSpending {
     final today = DateTime.fromMillisecondsSinceEpoch(
       now ?? GroupReplica.now(),
     );
-    // Exactly [plausibleYears] away still counts.
-    final earliest = DateTime(
-      today.year - plausibleYears,
-      today.month,
-      today.day,
-    );
-    final latest = DateTime(
-      today.year + plausibleYears,
-      today.month,
-      today.day,
-    );
     var total = 0;
     var unusual = 0;
     var dated = 0;
@@ -124,13 +107,11 @@ class GroupSpending {
     final paid = <String, int>{};
     for (final b in bills) {
       total += b.amount;
-      final d = b.date.abs() > _maxMillis
-          ? null
-          : DateTime.fromMillisecondsSinceEpoch(b.date);
-      final day = d == null ? null : DateTime(d.year, d.month, d.day);
-      if (day == null || day.isBefore(earliest) || day.isAfter(latest)) {
+      if (!isPlausibleDate(b.date, today)) {
         unusual++;
       } else {
+        final d = DateTime.fromMillisecondsSinceEpoch(b.date);
+        final day = DateTime(d.year, d.month, d.day);
         dated += b.amount;
         byDay[day] = (byDay[day] ?? 0) + b.amount;
       }

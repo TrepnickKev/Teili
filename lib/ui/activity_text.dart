@@ -178,16 +178,12 @@ List<String> billChanges(
     }
   }
   if (_dayKey(before.date) != _dayKey(after.date)) {
-    out.add(
-      l.changeDate(
-        formatDay(DateTime.fromMillisecondsSinceEpoch(after.date), l),
-      ),
-    );
+    out.add(l.changeDate(formatDay(safeTime(after.date), l)));
   }
   return out;
 }
 
 int _dayKey(int ms) {
-  final d = DateTime.fromMillisecondsSinceEpoch(ms);
+  final d = safeTime(ms);
   return d.year * 10000 + d.month * 100 + d.day;
 }

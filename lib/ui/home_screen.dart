@@ -422,7 +422,7 @@ class _GroupCard extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final s = group.state;
-    final range = s.billDateRange;
+    final range = s.billDateRange();
     // The group's picture fills the card under a dark shade, in place of
     // the icon of its kind, once it has arrived.
     final picture = app.pictureOf(group.groupId);

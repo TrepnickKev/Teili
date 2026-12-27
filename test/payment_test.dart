@@ -202,7 +202,7 @@ void main() {
       date: DateTime(2026, 12, 20),
       settlement: true,
     );
-    final range = g.state.billDateRange!;
+    final range = g.state.billDateRange()!;
     expect(range.$1, DateTime(2026, 12, 11));
     expect(range.$2, DateTime(2026, 12, 11));
     final de = lookupAppLocalizations(const Locale('de'));

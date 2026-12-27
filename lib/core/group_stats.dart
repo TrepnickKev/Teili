@@ -24,8 +24,10 @@ class GroupStats {
     var total = 0, today = 0;
     for (final b in s.bills) {
       total += b.amount;
-      final date = DateTime.fromMillisecondsSinceEpoch(b.date);
-      if (!date.isBefore(start) && date.isBefore(end)) today += b.amount;
+      final date = readableTime(b.date);
+      if (date != null && !date.isBefore(start) && date.isBefore(end)) {
+        today += b.amount;
+      }
     }
     return GroupStats(total: total, today: today, balance: s.balances[me] ?? 0);
   }

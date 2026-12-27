@@ -567,12 +567,10 @@ class _BillsState extends State<_Bills> {
     // Bills are sorted newest first, so each day's bills are adjacent.
     final byDay = <DateTime, List<Expense>>{};
     for (final e in bills) {
-      final day = DateUtils.dateOnly(
-        DateTime.fromMillisecondsSinceEpoch(e.date),
-      );
+      final day = DateUtils.dateOnly(safeTime(e.date));
       byDay.putIfAbsent(day, () => []).add(e);
     }
-    final range = state.billDateRange;
+    final range = state.billDateRange();
     final payments = state.payments.length;
     final days = byDay.entries.toList();
     return ListView(

@@ -98,7 +98,7 @@ void main() {
       name: 'Trip',
       creatorName: 'Alice',
     );
-    expect(g.state.billDateRange, isNull);
+    expect(g.state.billDateRange(), isNull);
     for (final (id, day) in [('b', 9), ('a', 7), ('c', 10)]) {
       await g.append(alice, EventType.expenseAdded, {
         'expenseId': id,
@@ -109,7 +109,7 @@ void main() {
         'date': DateTime(2026, 12, day, 12).millisecondsSinceEpoch,
       });
     }
-    final (first, last) = g.state.billDateRange!;
+    final (first, last) = g.state.billDateRange()!;
     expect(first, DateTime(2026, 12, 7, 12));
     expect(last, DateTime(2026, 12, 10, 12));
   });

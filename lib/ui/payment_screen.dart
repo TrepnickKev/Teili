@@ -60,9 +60,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
         _state.activeMembers
             .map((m) => m.id)
             .firstWhere((id) => id != _from, orElse: () => _from);
-    _date = e == null
-        ? DateTime.now()
-        : DateTime.fromMillisecondsSinceEpoch(e.date);
+    _date = e == null ? DateTime.now() : safeTime(e.date);
   }
 
   @override
@@ -146,7 +144,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
           'amount': amount,
           'payer': _from,
           'participants': [_to],
-          'date': _date.millisecondsSinceEpoch,
+          'date': _keptDate(e),
         });
       }
     } catch (_) {
@@ -157,12 +155,25 @@ class _PaymentScreenState extends State<PaymentScreen> {
     if (mounted) closeRoute(context);
   }
 
+  /// The stored date when it was not changed, so a date that shows as the
+  /// nearest one DateTime can hold is saved as it was.
+  int _keptDate(Expense e) =>
+      _date == safeTime(e.date) ? e.date : _date.millisecondsSinceEpoch;
+
   Future<void> _pickDate() async {
+    final first = DateTime(2000);
+    final last = DateTime.now().add(const Duration(days: 365));
     final picked = await showDatePicker(
       context: context,
-      initialDate: _date,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      // A date from another phone may lie outside what can be picked,
+      // the picker then opens at the nearest day it offers.
+      initialDate: _date.isBefore(first)
+          ? first
+          : _date.isAfter(last)
+          ? last
+          : _date,
+      firstDate: first,
+      lastDate: last,
     );
     if (picked == null) return;
     setState(

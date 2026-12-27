@@ -18,6 +18,7 @@ import 'package:teili/storage/settings_store.dart';
 import 'package:teili/ui/add_expense_screen.dart';
 import 'package:teili/ui/avatar.dart';
 import 'package:teili/ui/format.dart';
+import 'package:teili/ui/group_look.dart';
 import 'package:teili/ui/group_screen.dart';
 import 'package:teili/ui/home_screen.dart';
 import 'package:teili/ui/receipt_scan.dart';
@@ -236,7 +237,9 @@ void main() {
   });
 
   group('group cards', () {
-    testWidgets('a group picture shows only inside the group', (t) async {
+    testWidgets('a group picture fills its card in place of the icon', (
+      t,
+    ) async {
       // A 1 by 1 PNG.
       final png = Uint8List.fromList([
         0x89,
@@ -314,8 +317,16 @@ void main() {
       expect(app.pictureOf(g.groupId), isNotNull);
       await show(t, HomeScreen(app: app));
       expect(find.text('Family'), findsOneWidget);
+      final card = find.ancestor(
+        of: find.text('Family'),
+        matching: find.byType(Card),
+      );
       expect(
-        find.descendant(of: find.byType(Card), matching: find.byType(Image)),
+        find.descendant(of: card, matching: find.byType(Image)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.byType(GroupMark)),
         findsNothing,
       );
       await show(t, GroupScreen(app: app, groupId: g.groupId));

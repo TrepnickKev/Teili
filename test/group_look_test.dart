@@ -99,6 +99,61 @@ void main() {
     });
   });
 
+  group('picture on a card', () {
+    double contrast(Color a, Color b) {
+      final la = a.computeLuminance(), lb = b.computeLuminance();
+      return ((la > lb ? la : lb) + 0.05) / ((la > lb ? lb : la) + 0.05);
+    }
+
+    test('text and badges read on a white and a black picture', () {
+      for (final c in GroupColor.values) {
+        final t = GroupTint.onPicture(c);
+        for (final picture in [
+          const Color(0xFFFFFFFF),
+          const Color(0xFF000000),
+        ]) {
+          for (final shade in GroupTint.pictureShade) {
+            final ground = Color.alphaBlend(shade, picture);
+            final why = '$c on $picture under $shade';
+            // The name, and the details and badge labels a little faded.
+            for (final text in [
+              t.onTint,
+              Color.alphaBlend(t.onTint.withValues(alpha: 0.8), ground),
+            ]) {
+              expect(
+                contrast(text, ground),
+                greaterThanOrEqualTo(4.5),
+                reason: why,
+              );
+            }
+            final tile = Color.alphaBlend(t.tile, ground);
+            expect(
+              contrast(t.onTint, tile),
+              greaterThanOrEqualTo(4.5),
+              reason: why,
+            );
+            expect(
+              contrast(t.settled, tile),
+              greaterThanOrEqualTo(3),
+              reason: why,
+            );
+            final owe = Color.alphaBlend(t.oweTile, ground);
+            for (final text in [
+              t.owe,
+              Color.alphaBlend(t.onTint.withValues(alpha: 0.85), owe),
+            ]) {
+              expect(
+                contrast(text, owe),
+                greaterThanOrEqualTo(4.5),
+                reason: why,
+              );
+            }
+          }
+        }
+      }
+    });
+  });
+
   group('kind and colour', () {
     test('every member sees what one sets', () async {
       await style(a, alice, 'travel');

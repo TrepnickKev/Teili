@@ -129,6 +129,22 @@ class GroupTint {
     );
   }
 
+  /// Text and badges on a group's picture under [pictureShade]: white,
+  /// with the tones of the dark theme, in either theme.
+  static GroupTint onPicture(GroupColor c) {
+    final dark = of(c, Brightness.dark, const Color(0xFF000000));
+    return GroupTint._(
+      dark.tint,
+      const Color(0xFFFFFFFF),
+      dark.faded,
+      Brightness.dark,
+    );
+  }
+
+  /// The shade over a picture on a group card, from where the text starts
+  /// to the end, dark enough for white text on a white picture.
+  static const pictureShade = [Color(0xCC000000), Color(0xA6000000)];
+
   /// The tint of [c] in the theme of [context].
   static GroupTint ofContext(BuildContext context, GroupColor c) {
     final theme = Theme.of(context);

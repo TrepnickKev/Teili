@@ -490,21 +490,26 @@ class _GroupCard extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
-                              !joined
-                                  ? l.homeWaitingForSync
-                                  : [
-                                      l.memberCount(s.activeMembers.length),
-                                      l.billCount(s.bills.length),
-                                      if (range != null)
-                                        formatDateRange(range.$1, range.$2, l),
-                                    ].join(' · '),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: fg.withValues(alpha: 0.8),
+                            // The dates get a line of their own, so a range
+                            // over two months or years stays whole.
+                            for (final line in [
+                              if (!joined)
+                                l.homeWaitingForSync
+                              else ...[
+                                '${l.memberCount(s.activeMembers.length)} · '
+                                    '${l.billCount(s.bills.length)}',
+                                if (range != null)
+                                  formatDateRange(range.$1, range.$2, l),
+                              ],
+                            ])
+                              Text(
+                                line,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: fg.withValues(alpha: 0.8),
+                                ),
                               ),
-                            ),
                             if (joined && (s.settledUp || owed > 0)) ...[
                               const SizedBox(height: 6),
                               s.settledUp
@@ -540,9 +545,9 @@ class _GroupCard extends StatelessWidget {
     );
   }
 
-  /// The same height for every card: the name, a line of details and the
-  /// balance, which cards without one leave empty, growing with the text
-  /// size so nothing is cut off.
+  /// The same height for every card: the name, the counts, the dates and
+  /// the balance, whose room cards without them leave empty, growing with
+  /// the text size so nothing is cut off.
   static double cardHeight(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
     final text = Theme.of(context).textTheme;
@@ -551,7 +556,7 @@ class _GroupCard extends StatelessWidget {
     return 24 +
         line(text.titleMedium) +
         2 +
-        line(text.bodyMedium) +
+        2 * line(text.bodyMedium) +
         6 +
         _BalancePill.height(context) +
         4;

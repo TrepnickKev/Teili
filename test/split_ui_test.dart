@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -234,6 +236,68 @@ void main() {
   });
 
   group('group cards', () {
+    testWidgets('dates over two months or years stay whole on a narrow phone', (
+      t,
+    ) async {
+      // With the real font, as the test font is far wider than Roboto.
+      final cache = Platform.resolvedExecutable.split(
+        RegExp(r'[\\/]bin[\\/]cache[\\/]'),
+      );
+      final font = File(
+        '${cache.first}/bin/cache/artifacts/material_fonts/roboto-regular.ttf',
+      );
+      if (cache.length < 2 || !font.existsSync()) {
+        markTestSkipped('Roboto not found next to the Flutter SDK');
+        return;
+      }
+      await t.runAsync(() async {
+        final loader = FontLoader('Roboto')
+          ..addFont(font.readAsBytes().then(ByteData.sublistView));
+        await loader.load();
+        for (var i = 0; i < 10; i++) {
+          final other = await Identity.generate();
+          await g.append(other, EventType.memberJoined, {
+            'name': 'M$i',
+            'invitedBy': me,
+          });
+        }
+        for (var i = 0; i < 34; i++) {
+          await app.addExpense(
+            g,
+            title: 'Bill $i',
+            amount: 1000,
+            payer: me,
+            participants: [me],
+            date: i == 0 ? DateTime(2026, 12, 28) : DateTime(2027, 1, 3),
+          );
+        }
+      });
+      t.view.physicalSize = const Size(360 * 3, 2400);
+      t.view.devicePixelRatio = 3;
+      addTearDown(t.view.reset);
+      for (final (locale, dates) in [
+        ('en', '28 Dec 2026 – 3 Jan 2027'),
+        ('de', '28. Dez. 2026 – 3. Jan. 2027'),
+      ]) {
+        await t.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            locale: Locale(locale),
+            theme: ThemeData(fontFamily: 'Roboto'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: HomeScreen(app: app),
+          ),
+        );
+        await t.pumpAndSettle();
+        final shown = find.text(dates);
+        expect(shown, findsOneWidget, reason: locale);
+        final cut =
+            (t.renderObject(shown) as dynamic).didExceedMaxLines as bool;
+        expect(cut, isFalse, reason: locale);
+      }
+    });
+
     Future<void> owe(WidgetTester t, GroupReplica group, int amount) =>
         t.runAsync(
           () => app.addExpense(

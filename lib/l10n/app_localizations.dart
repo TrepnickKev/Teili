@@ -2417,6 +2417,30 @@ abstract class AppLocalizations {
   /// **'Most expensive day'**
   String get statsTopDay;
 
+  /// No description provided for @statsAveragePerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Average per day'**
+  String get statsAveragePerDay;
+
+  /// No description provided for @statsAveragePerDaySpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Average per day'**
+  String get statsAveragePerDaySpoken;
+
+  /// No description provided for @statsAveragePerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Average per month'**
+  String get statsAveragePerMonth;
+
+  /// No description provided for @statsAveragePerMonthSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Average per month'**
+  String get statsAveragePerMonthSpoken;
+
   /// No description provided for @statsByDay.
   ///
   /// In en, this message translates to:

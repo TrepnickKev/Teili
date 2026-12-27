@@ -211,7 +211,12 @@ class StatTile extends StatelessWidget {
     this.trailing,
     this.background,
     this.caption,
+    this.spokenLabel,
   });
+
+  /// What screen readers say for [label], when it is short for something,
+  /// as "Ø pro Tag".
+  final String? spokenLabel;
 
   /// A small line under [value], such as the date it belongs to.
   final String? caption;
@@ -237,7 +242,7 @@ class StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Semantics(
-      label: [label, ?value, ?caption].join(', '),
+      label: [spokenLabel ?? label, ?value, ?caption].join(', '),
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

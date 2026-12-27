@@ -182,4 +182,49 @@ void main() {
       expect((s.topDay!.start, s.topDay!.amount), (DateTime(2026, 10, 1), 500));
     },
   );
+
+  group('average per day', () {
+    test('one day divides by one', () async {
+      await bill(1234, DateTime(2026, 12, 1));
+      expect(GroupSpending.of(g.state).average, 1234);
+    });
+
+    test('days without spending count, payments do not', () async {
+      await bill(1000, DateTime(2026, 12, 1));
+      await bill(500, DateTime(2026, 12, 3));
+      await bill(
+        9000,
+        DateTime(2026, 12, 9),
+        payer: lea,
+        with_: [me],
+        payment: true,
+      );
+      // 15.00 over the 1st to the 3rd, the payment on the 9th left out.
+      expect(GroupSpending.of(g.state).average, 500);
+    });
+
+    test('rounds to the cent', () async {
+      await bill(1000, DateTime(2026, 12, 1));
+      await bill(1, DateTime(2026, 12, 3));
+      // 10.01 over three days is 3.3366…
+      expect(GroupSpending.of(g.state).average, 334);
+    });
+
+    test('a change to summer time does not drop a day', () async {
+      await bill(300, DateTime(2026, 3, 28, 12));
+      await bill(300, DateTime(2026, 3, 30, 12));
+      final s = GroupSpending.of(g.state);
+      expect(s.periods, hasLength(3));
+      expect(s.average, 200);
+    });
+
+    test('longer groups average per calendar month', () async {
+      await bill(1000, DateTime(2026, 10, 31));
+      await bill(2000, DateTime(2026, 12, 1));
+      final s = GroupSpending.of(g.state);
+      expect(s.byMonth, isTrue);
+      // October, November and December.
+      expect(s.average, 1000);
+    });
+  });
 }

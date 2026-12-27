@@ -204,6 +204,13 @@ void main() {
       expect(find.text('10.00'), findsOneWidget);
       expect(find.text('0.00'), findsNothing);
       expect(find.text('Most expensive day'), findsOneWidget);
+      // 310.00 over the 1st to the 3rd.
+      expect(find.text('Average per day'), findsOneWidget);
+      expect(find.text('103.33 EUR'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Average per day, 103\.33 EUR')),
+        findsOneWidget,
+      );
       expect(find.text('Dec 1'), findsOneWidget);
       expect(
         find.bySemanticsLabel(RegExp(r'^December 1, 2026, 300\.00 EUR')),

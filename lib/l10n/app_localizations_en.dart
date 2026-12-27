@@ -1505,6 +1505,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsTopDay => 'Most expensive day';
 
   @override
+  String get statsAveragePerDay => 'Average per day';
+
+  @override
+  String get statsAveragePerDaySpoken => 'Average per day';
+
+  @override
+  String get statsAveragePerMonth => 'Average per month';
+
+  @override
+  String get statsAveragePerMonthSpoken => 'Average per month';
+
+  @override
   String statsByDay(String currency) {
     return 'Spending by day in $currency';
   }

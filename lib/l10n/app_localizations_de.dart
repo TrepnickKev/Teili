@@ -1520,6 +1520,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get statsTopDay => 'Teuerster Tag';
 
   @override
+  String get statsAveragePerDay => 'Ø pro Tag';
+
+  @override
+  String get statsAveragePerDaySpoken => 'Durchschnitt pro Tag';
+
+  @override
+  String get statsAveragePerMonth => 'Ø pro Monat';
+
+  @override
+  String get statsAveragePerMonthSpoken => 'Durchschnitt pro Monat';
+
+  @override
   String statsByDay(String currency) {
     return 'Ausgaben pro Tag in $currency';
   }

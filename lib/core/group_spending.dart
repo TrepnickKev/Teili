@@ -42,7 +42,14 @@ class GroupSpending {
     required this.byCategory,
     required this.byPerson,
     required this.topDay,
+    required this.average,
   });
+
+  /// The spending per day, or per month when [byMonth], over every
+  /// calendar day or month from the first bill to the last, both included,
+  /// also those without spending. Rounded to the minor unit, 0 without
+  /// bills.
+  final int average;
 
   /// The day with the most spending, the later one on a tie, null without
   /// bills. Always a day, also when [periods] are months.
@@ -104,6 +111,7 @@ class GroupSpending {
 
     final periods = <SpendingPeriod>[];
     var byMonth = false;
+    var average = 0;
     if (byDay.isNotEmpty) {
       final first = byDay.keys.reduce((a, b) => a.isBefore(b) ? a : b);
       final last = byDay.keys.reduce((a, b) => a.isAfter(b) ? a : b);
@@ -136,6 +144,10 @@ class GroupSpending {
       }
     }
 
+    // The periods run over every day or month from the first bill to the
+    // last, so their number is what the spending is spread over.
+    if (periods.isNotEmpty) average = (total / periods.length).round();
+
     final categories =
         [
           for (final MapEntry(:key, :value) in byCategory.entries)
@@ -167,6 +179,7 @@ class GroupSpending {
       byCategory: categories,
       byPerson: people,
       topDay: top,
+      average: average,
     );
   }
 }

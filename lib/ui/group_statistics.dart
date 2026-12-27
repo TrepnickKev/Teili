@@ -133,9 +133,9 @@ class GroupStatistics extends StatelessWidget {
       : DateFormat.Md(l.localeName).format(p.start);
 }
 
-/// The figures at the top: the total, the number of bills and the most
-/// expensive day. When the last one's name does not fit in a third of the
-/// width, the number of bills gives way to it.
+/// The figures at the top: the average per day or month, the number of
+/// bills and the most expensive day. When the names do not fit in a third
+/// of the width each, the number of bills gives way.
 class _Tiles extends StatelessWidget {
   const _Tiles({
     required this.stats,
@@ -155,26 +155,38 @@ class _Tiles extends StatelessWidget {
     final top = stats.topDay!;
     return LayoutBuilder(
       builder: (context, box) {
-        final painter = TextPainter(
-          text: TextSpan(
-            text: l.statsTopDay,
-            style: Theme.of(context).textTheme.labelMedium,
-          ),
-          textDirection: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-          maxLines: 1,
-        )..layout();
-        // A third of the row, less the gaps and the tile's own padding.
-        final three = painter.width <= (box.maxWidth - 16) / 3 - 20;
-        painter.dispose();
+        // Both labels in a third of the row, less the gaps and the tile's
+        // own padding.
+        var three = true;
+        for (final label in [
+          l.statsTopDay,
+          stats.byMonth ? l.statsAveragePerMonth : l.statsAveragePerDay,
+        ]) {
+          final painter = TextPainter(
+            text: TextSpan(
+              text: label,
+              style: Theme.of(context).textTheme.labelMedium,
+            ),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+            maxLines: 1,
+          )..layout();
+          if (painter.width > (box.maxWidth - 16) / 3 - 20) three = false;
+          painter.dispose();
+        }
         return IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
                 child: StatTile(
-                  label: l.groupStatTotal,
-                  value: money(stats.total),
+                  label: stats.byMonth
+                      ? l.statsAveragePerMonth
+                      : l.statsAveragePerDay,
+                  spokenLabel: stats.byMonth
+                      ? l.statsAveragePerMonthSpoken
+                      : l.statsAveragePerDaySpoken,
+                  value: money(stats.average),
                   fg: fg,
                 ),
               ),

@@ -233,38 +233,85 @@ void main() {
     expect(find.text('Total 4'), findsOneWidget);
   });
 
-  testWidgets('the badge gets shorter where the full text is too wide', (
-    t,
-  ) async {
-    await t.runAsync(
-      () => app.addExpense(
-        g,
-        title: 'Hotel',
-        amount: 20000,
-        payer: bob,
-        participants: [me, bob]..sort(),
-        date: DateTime(2026, 12, 1),
-      ),
-    );
-    await show(t, HomeScreen(app: app));
-    expect(find.text('You owe 100.00 EUR'), findsOneWidget);
+  group('group cards', () {
+    Future<void> owe(WidgetTester t, GroupReplica group, int amount) =>
+        t.runAsync(
+          () => app.addExpense(
+            group,
+            title: 'Hotel',
+            amount: amount * 2,
+            payer: bob,
+            participants: [me, bob]..sort(),
+            date: DateTime(2026, 12, 1),
+          ),
+        );
 
-    t.view.physicalSize = const Size(1080, 2400);
-    t.view.devicePixelRatio = 3;
-    t.platformDispatcher.textScaleFactorTestValue = 1.5;
-    addTearDown(t.view.reset);
-    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
-    await t.pumpAndSettle();
-    expect(find.text('You owe 100.00 EUR'), findsNothing);
-    expect(find.text('\u2212100.00 EUR'), findsOneWidget);
-    // Screen readers still hear the whole text.
-    final semantics = t.ensureSemantics();
-    await t.pump();
-    expect(
-      find.bySemanticsLabel(RegExp(r'You owe 100\.00 EUR')),
-      findsOneWidget,
+    List<double> heights(WidgetTester t) => [
+      for (final e in find.byType(Card).evaluate())
+        t.getSize(find.byWidget(e.widget)).height,
+    ];
+
+    testWidgets(
+      'every card has the same height and the badge sits at the end',
+      (t) async {
+        await owe(t, g, 1234567);
+        late GroupReplica settled, long;
+        await t.runAsync(() async {
+          settled = await app.createGroup('Done', 'EUR');
+          await app.addExpense(
+            settled,
+            title: 'Snack',
+            amount: 500,
+            payer: me,
+            participants: [me],
+            date: DateTime(2026, 12, 1),
+          );
+          long = await app.createGroup(
+            'A group with a very long name that cannot fit on one line at all',
+            'EUR',
+          );
+        });
+        await show(t, HomeScreen(app: app));
+        expect(heights(t).toSet(), hasLength(1));
+        expect(find.text('Settled up'), findsOneWidget);
+        expect(find.text('You owe'), findsOneWidget);
+        expect(find.text('12345.67 EUR'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        // The badge is at the end of the card, the name at its start.
+        final card = t.getRect(find.byType(Card).first);
+        final badge = t.getRect(find.text('You owe'));
+        expect(badge.left, greaterThan(card.center.dx));
+        // Screen readers hear the label with the figure.
+        final semantics = t.ensureSemantics();
+        await t.pump();
+        expect(
+          find.bySemanticsLabel(RegExp(r'You owe, 12345\.67 EUR')),
+          findsOneWidget,
+        );
+        semantics.dispose();
+        expect(settled.state.name, 'Done');
+        expect(long.state.name, startsWith('A group'));
+      },
     );
-    semantics.dispose();
+
+    testWidgets('with large text the cards grow alike and nothing overflows', (
+      t,
+    ) async {
+      await owe(t, g, 1234567);
+      await t.runAsync(() => app.createGroup('Done', 'EUR'));
+      t.view.physicalSize = const Size(1080, 2400);
+      t.view.devicePixelRatio = 3;
+      t.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(t.view.reset);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await show(t, HomeScreen(app: app));
+      expect(t.takeException(), isNull);
+      final hs = heights(t);
+      expect(hs.toSet(), hasLength(1));
+      t.platformDispatcher.textScaleFactorTestValue = 1;
+      await t.pumpAndSettle();
+      expect(heights(t).first, lessThan(hs.first));
+    });
   });
 
   testWidgets('every way to split shows the avatars on the left', (t) async {

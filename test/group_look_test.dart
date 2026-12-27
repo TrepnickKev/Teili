@@ -61,6 +61,39 @@ void main() {
             greaterThanOrEqualTo(4.5),
             reason: '$c $brightness faded',
           );
+          // On a card's badge: the frame and maybe the large icon under it,
+          // where the tint is strong and where it fades.
+          for (final ground in [t.tint, t.faded]) {
+            final under = [
+              Color.alphaBlend(t.mark, ground),
+              Color.alphaBlend(t.tile, ground),
+              Color.alphaBlend(t.tile, Color.alphaBlend(t.mark, ground)),
+            ];
+            for (final below in [ground, Color.alphaBlend(t.mark, ground)]) {
+              final bg = Color.alphaBlend(t.oweTile, below);
+              for (final text in [t.owe, t.onTint]) {
+                expect(
+                  contrast(text, bg),
+                  greaterThanOrEqualTo(4.5),
+                  reason: '$c $brightness owe',
+                );
+              }
+            }
+            for (final bg in under) {
+              expect(
+                contrast(t.onTint, bg),
+                greaterThanOrEqualTo(4.5),
+                reason: '$c $brightness tile',
+              );
+
+              // A tick is a graphic, 3 to 1 is enough.
+              expect(
+                contrast(t.settled, bg),
+                greaterThanOrEqualTo(3),
+                reason: '$c $brightness settled',
+              );
+            }
+          }
         }
       }
     });

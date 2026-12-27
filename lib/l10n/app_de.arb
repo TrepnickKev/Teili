@@ -268,7 +268,6 @@
   "billStillOpen": "{amount} noch offen",
   "billSettlementLine": "{from} → {to} · {title}",
   "homeSettledUp": "Quitt",
-  "homeYouOwe": "Du schuldest {amount}",
   "billSettlementPair": "{from} → {to}",
   "paymentCount": "{count, plural, =1{1 Zahlung} other{{count} Zahlungen}}",
   "membersManagedBy": "Verwaltet von {names}",

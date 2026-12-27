@@ -1030,11 +1030,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSettledUp => 'Settled up';
 
   @override
-  String homeYouOwe(String amount) {
-    return 'You owe $amount';
-  }
-
-  @override
   String billSettlementPair(String from, String to) {
     return '$from → $to';
   }

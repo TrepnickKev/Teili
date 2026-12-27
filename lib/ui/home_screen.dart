@@ -9,6 +9,7 @@ import '../sync/sync_session.dart' show SyncResult;
 import 'about_screen.dart';
 import 'avatar.dart';
 import 'format.dart';
+import 'group_header.dart';
 import 'group_look.dart';
 import 'settings_screen.dart';
 import 'teili_logo.dart';
@@ -459,69 +460,81 @@ class _GroupCard extends StatelessWidget {
                   ),
                 );
               },
-              child: Padding(
-                // Room at the end, so the text mostly stays off the icon.
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 72, 14),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (picture != null) ...[
-                      GroupAvatar(state: s, picture: picture, size: 52),
-                      const SizedBox(width: 16),
-                    ],
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            s.name.isEmpty ? l.groupJoining : s.name,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: fg,
-                              fontWeight: FontWeight.w600,
+              child: SizedBox(
+                height: cardHeight(context),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
+                  child: Row(
+                    children: [
+                      if (picture != null) ...[
+                        GroupAvatar(state: s, picture: picture, size: 52),
+                        const SizedBox(width: 16),
+                      ],
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              s.name.isEmpty ? l.groupJoining : s.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: fg,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            !joined
-                                ? l.homeWaitingForSync
-                                : '${l.memberCount(s.activeMembers.length)} · '
-                                      '${l.billCount(s.bills.length)}'
-                                      '${range == null ? '' : '\n${formatDateRange(range.$1, range.$2, l)}'}',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: fg.withValues(alpha: 0.8),
-                            ),
-                          ),
-                          if (joined && (s.settledUp || owed > 0))
-                            Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: s.settledUp
-                                  ? Chip(
-                                      avatar: Icon(
-                                        Icons.check,
-                                        size: 16,
-                                        color: fg,
-                                      ),
-                                      label: Text(
-                                        l.homeSettledUp,
-                                        style: TextStyle(color: fg),
-                                      ),
-                                      backgroundColor: fg.withValues(
-                                        alpha: 0.1,
-                                      ),
-                                      side: BorderSide.none,
-                                      visualDensity: VisualDensity.compact,
-                                    )
-                                  : _OweChip(
-                                      l.homeYouOwe(
-                                        formatMoney(owed, s.currency, l),
-                                      ),
-                                      '\u2212${formatMoney(owed, s.currency, l)}',
-                                    ),
-                            ),
-                        ],
+                            const SizedBox(height: 2),
+                            for (final line in [
+                              if (!joined)
+                                l.homeWaitingForSync
+                              else ...[
+                                '${l.memberCount(s.activeMembers.length)} · '
+                                    '${l.billCount(s.bills.length)}',
+                                if (range != null)
+                                  formatDateRange(range.$1, range.$2, l),
+                              ],
+                            ])
+                              Text(
+                                line,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: fg.withValues(alpha: 0.8),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                      if (joined && (s.settledUp || owed > 0)) ...[
+                        const SizedBox(width: 12),
+                        ConstrainedBox(
+                          // The name keeps most of the room.
+                          constraints: BoxConstraints(
+                            maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+                          ),
+                          child: s.settledUp
+                              ? StatTile(
+                                  label: l.homeSettledUp,
+                                  fg: fg,
+                                  background: tint.tile,
+                                  trailing: Icon(
+                                    Icons.check_circle,
+                                    size: 18,
+                                    color: tint.settled,
+                                  ),
+                                )
+                              : StatTile(
+                                  label: l.groupStatYouOwe,
+                                  value: formatMoney(owed, s.currency, l),
+                                  fg: fg,
+                                  background: tint.oweTile,
+                                  valueColor: tint.owe,
+                                ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -530,41 +543,14 @@ class _GroupCard extends StatelessWidget {
       ),
     );
   }
-}
 
-class _OweChip extends StatelessWidget {
-  const _OweChip(this.text, this.short);
-  final String text;
-  final String short;
-
-  /// The share of the screen's width the badge may take at most.
-  static const maxShare = 0.5;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    final style = (Theme.of(context).textTheme.labelLarge ?? const TextStyle())
-        .copyWith(color: c.onErrorContainer);
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    // The icon and the chip's padding take about 48 more.
-    final fits =
-        painter.width + 48 <= MediaQuery.sizeOf(context).width * maxShare;
-    painter.dispose();
-    return Semantics(
-      label: text,
-      excludeSemantics: true,
-      child: Chip(
-        avatar: Icon(Icons.arrow_outward, size: 16, color: c.onErrorContainer),
-        label: Text(fits ? text : short, style: style),
-        backgroundColor: c.errorContainer,
-        side: BorderSide.none,
-        visualDensity: VisualDensity.compact,
-      ),
-    );
+  /// The same height for every card: the name and two lines of details,
+  /// growing with the text size so nothing is cut off.
+  static double cardHeight(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final text = Theme.of(context).textTheme;
+    double line(TextStyle? style) =>
+        scaler.scale(style?.fontSize ?? 14) * (style?.height ?? 1.43);
+    return 24 + 2 + line(text.titleMedium) + 2 * line(text.bodyMedium) + 4;
   }
 }

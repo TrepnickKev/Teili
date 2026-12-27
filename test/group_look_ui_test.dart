@@ -127,4 +127,16 @@ void main() {
     expect(find.text('Bill 0'), findsOneWidget);
     expect(find.text('Bill 20'), findsOneWidget);
   });
+
+  testWidgets(
+    'the header shows the kind by its icon and tells screen readers',
+    (t) async {
+      final semantics = t.ensureSemantics();
+      await show(t, GroupScreen(app: app, groupId: g.groupId));
+      expect(find.text('Travel'), findsNothing);
+      expect(find.bySemanticsLabel('Travel'), findsOneWidget);
+      expect(find.text('Total'), findsOneWidget);
+      semantics.dispose();
+    },
+  );
 }

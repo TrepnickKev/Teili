@@ -1703,12 +1703,6 @@ abstract class AppLocalizations {
   /// **'Settled up'**
   String get homeSettledUp;
 
-  /// No description provided for @homeYouOwe.
-  ///
-  /// In en, this message translates to:
-  /// **'You owe {amount}'**
-  String homeYouOwe(String amount);
-
   /// No description provided for @billSettlementPair.
   ///
   /// In en, this message translates to:

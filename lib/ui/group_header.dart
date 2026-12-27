@@ -31,7 +31,6 @@ class GroupHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     final s = app.group(groupId)!.state;
     final picture = app.pictureOf(groupId);
     final withPicture = picture != null;
@@ -47,7 +46,7 @@ class GroupHeader extends StatelessWidget {
 
     return SliverAppBar(
       pinned: true,
-      expandedHeight: kToolbarHeight + _tabsHeight + 24 + tiles + 56,
+      expandedHeight: kToolbarHeight + _tabsHeight + 24 + tiles + 24,
       backgroundColor: bg,
       foregroundColor: fg,
       iconTheme: IconThemeData(color: fg),
@@ -59,6 +58,12 @@ class GroupHeader extends StatelessWidget {
         background: Stack(
           fit: StackFit.expand,
           children: [
+            // The kind is shown by its icon only, which screen readers skip,
+            // so they hear its name here.
+            Semantics(
+              label: groupTypeName(s.type, l),
+              child: const SizedBox.expand(),
+            ),
             if (withPicture)
               // At most 960 pixels wide, see PictureShrink.
               Image.memory(
@@ -81,20 +86,6 @@ class GroupHeader extends StatelessWidget {
                 end: -16,
                 bottom: _tabsHeight - 44,
                 child: GroupMark(type: s.type, size: 230, color: tint.mark),
-              ),
-              PositionedDirectional(
-                start: 16,
-                end: 16,
-                bottom: _tabsHeight + 24 + tiles,
-                child: Text(
-                  groupTypeName(s.type, l),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: fg,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
               ),
             ],
             if (withPicture)
@@ -123,18 +114,21 @@ class GroupHeader extends StatelessWidget {
                 child: Row(
                   children: [
                     _Stat(
+                      background: withPicture ? null : tint.tile,
                       label: l.groupStatTotal,
                       value: formatMoney(stats.total, s.currency, l),
                       fg: fg,
                     ),
                     const SizedBox(width: 8),
                     _Stat(
+                      background: withPicture ? null : tint.tile,
                       label: l.groupStatToday,
                       value: formatMoney(stats.today, s.currency, l),
                       fg: fg,
                     ),
                     const SizedBox(width: 8),
                     _Stat(
+                      background: withPicture ? null : tint.tile,
                       label: stats.balance < 0
                           ? l.groupStatYouOwe
                           : stats.balance > 0
@@ -161,49 +155,99 @@ class GroupHeader extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, required this.fg});
+  const _Stat({
+    required this.label,
+    required this.value,
+    required this.fg,
+    this.background,
+  });
   final String label;
+  final Color? background;
   final String value;
   final Color fg;
 
   @override
+  Widget build(BuildContext context) => Expanded(
+    child: StatTile(label: label, value: value, fg: fg, background: background),
+  );
+}
+
+/// A figure on a group's tint, a small label above the value on a faint
+/// frame, as in the group header and on the group cards.
+class StatTile extends StatelessWidget {
+  const StatTile({
+    super.key,
+    required this.label,
+    required this.fg,
+    this.value,
+    this.valueColor,
+    this.trailing,
+    this.background,
+  });
+
+  /// The frame, see GroupTint.tile. A faint [fg] if null.
+  final Color? background;
+
+  final String label;
+
+  /// The figure under the label, if any.
+  final String? value;
+
+  /// Text and frame on the tint.
+  final Color fg;
+
+  /// The colour of [value], [fg] if null.
+  final Color? valueColor;
+
+  /// Shown at the end, such as a tick.
+  final Widget? trailing;
+
+  @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Expanded(
-      child: Semantics(
-        label: '$label, $value',
-        excludeSemantics: true,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: fg.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.labelMedium?.copyWith(
-                  color: fg.withValues(alpha: 0.85),
-                ),
-              ),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  style: text.titleMedium?.copyWith(
-                    color: fg,
-                    fontWeight: FontWeight.w600,
+    return Semantics(
+      label: value == null ? label : '$label, $value',
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: background ?? fg.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.labelMedium?.copyWith(
+                      color: value == null ? fg : fg.withValues(alpha: 0.85),
+                    ),
                   ),
-                ),
+                  if (value case final v?)
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        v,
+                        maxLines: 1,
+                        style: text.titleMedium?.copyWith(
+                          color: valueColor ?? fg,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                ],
               ),
-            ],
-          ),
+            ),
+            if (trailing case final t?) ...[const SizedBox(width: 6), t],
+          ],
         ),
       ),
     );

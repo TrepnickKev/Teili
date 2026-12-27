@@ -1045,11 +1045,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeSettledUp => 'Quitt';
 
   @override
-  String homeYouOwe(String amount) {
-    return 'Du schuldest $amount';
-  }
-
-  @override
   String billSettlementPair(String from, String to) {
     return '$from → $to';
   }

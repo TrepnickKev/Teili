@@ -834,8 +834,6 @@
     }
   },
   "homeSettledUp": "Settled up",
-  "homeYouOwe": "You owe {amount}",
-  "@homeYouOwe": {"placeholders": {"amount": {"type": "String"}}},
   "billSettlementPair": "{from} → {to}",
   "@billSettlementPair": {
     "placeholders": {

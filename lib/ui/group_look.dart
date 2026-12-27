@@ -59,7 +59,9 @@ String groupColorName(GroupColor c, AppLocalizations l) => switch (c) {
 /// How a group's colour is painted in one theme. The way the text colour is
 /// found follows Caravella's GroupLook (MIT, see [GroupColor]).
 class GroupTint {
-  const GroupTint._(this.tint, this.onTint, this.faded);
+  const GroupTint._(this.tint, this.onTint, this.faded, this.brightness);
+
+  final Brightness brightness;
 
   /// The soft tint itself, where the colour is strongest.
   final Color tint;
@@ -71,8 +73,34 @@ class GroupTint {
   /// Where the colour fades out, most of the way to [surface].
   final Color faded;
 
-  /// The large icon in the background, the text colour made faint.
-  Color get mark => onTint.withValues(alpha: 0.14);
+  /// The large icon in the background, the text colour made faint. A
+  /// little fainter in the dark theme, so text over it stays readable.
+  Color get mark =>
+      onTint.withValues(alpha: brightness == Brightness.dark ? 0.10 : 0.14);
+
+  /// A tile on the tint, such as the figures in the group header. A dark
+  /// wash in the dark theme, where a light one would wash out the light
+  /// text.
+  Color get tile => brightness == Brightness.dark
+      ? const Color(0x33000000)
+      : onTint.withValues(alpha: 0.14);
+
+  /// The frame of what you owe, a soft terracotta wash, light on the light
+  /// theme and deep on the dark one, so the text on it reads better still.
+  Color get oweTile => brightness == Brightness.dark
+      ? const Color(0x8C4A1808)
+      : const Color(0x73FFC4AE);
+
+  /// What you owe, a soft terracotta rather than an alarm red, readable on
+  /// [oweTile] over every tint.
+  Color get owe => brightness == Brightness.dark
+      ? const Color(0xFFFFD9C7)
+      : const Color(0xFF521C08);
+
+  /// The tick of a settled group, a calm green, visible on every tint.
+  Color get settled => brightness == Brightness.dark
+      ? const Color(0xFFA5DCA0)
+      : const Color(0xFF13521C);
 
   /// From [tint] at the start to [faded] at the end.
   LinearGradient fade({
@@ -91,9 +119,14 @@ class GroupTint {
     final hsl = HSLColor.fromColor(tint);
     final onTint = hsl
         .withSaturation(hsl.saturation.clamp(0.0, 0.5))
-        .withLightness(dark ? 0.92 : 0.15)
+        .withLightness(dark ? 0.95 : 0.15)
         .toColor();
-    return GroupTint._(tint, onTint, Color.lerp(tint, surface, 0.6)!);
+    return GroupTint._(
+      tint,
+      onTint,
+      Color.lerp(tint, surface, 0.6)!,
+      brightness,
+    );
   }
 
   /// The tint of [c] in the theme of [context].

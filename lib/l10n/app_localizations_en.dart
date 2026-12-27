@@ -1490,4 +1490,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupStatOwed => 'You get';
+
+  @override
+  String get groupTabStats => 'Statistics';
+
+  @override
+  String get statsEmpty =>
+      'No bills yet, so there is nothing to count. Add a bill and its figures show up here.';
+
+  @override
+  String get statsBills => 'Bills';
+
+  @override
+  String get statsAverage => 'Average bill';
+
+  @override
+  String get statsByDay => 'Spending by day';
+
+  @override
+  String get statsByMonth => 'Spending by month';
+
+  @override
+  String get statsByCategory => 'By category';
+
+  @override
+  String get statsNoCategory => 'No category';
+
+  @override
+  String get statsByPerson => 'By person';
+
+  @override
+  String get statsPersonNote =>
+      'The share is what each person\'s part of the bills came to. Paid is what they paid for the group.';
+
+  @override
+  String statsShare(String amount) {
+    return 'Share $amount';
+  }
+
+  @override
+  String statsPaid(String amount) {
+    return 'Paid $amount';
+  }
+
+  @override
+  String statsBillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills',
+      one: '1 bill',
+    );
+    return '$_temp0';
+  }
 }

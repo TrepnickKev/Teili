@@ -1284,5 +1284,21 @@
   "groupStatTotal": "Total",
   "groupStatToday": "Today",
   "groupStatYouOwe": "You owe",
-  "groupStatOwed": "You get"
+  "groupStatOwed": "You get",
+  "groupTabStats": "Statistics",
+  "statsEmpty": "No bills yet, so there is nothing to count. Add a bill and its figures show up here.",
+  "statsBills": "Bills",
+  "statsAverage": "Average bill",
+  "statsByDay": "Spending by day",
+  "statsByMonth": "Spending by month",
+  "statsByCategory": "By category",
+  "statsNoCategory": "No category",
+  "statsByPerson": "By person",
+  "statsPersonNote": "The share is what each person's part of the bills came to. Paid is what they paid for the group.",
+  "statsShare": "Share {amount}",
+  "@statsShare": {"placeholders": {"amount": {"type": "String"}}},
+  "statsPaid": "Paid {amount}",
+  "@statsPaid": {"placeholders": {"amount": {"type": "String"}}},
+  "statsBillCount": "{count, plural, =1{1 bill} other{{count} bills}}",
+  "@statsBillCount": {"placeholders": {"count": {"type": "int"}}}
 }

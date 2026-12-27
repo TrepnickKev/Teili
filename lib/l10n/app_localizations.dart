@@ -2392,6 +2392,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You get'**
   String get groupStatOwed;
+
+  /// No description provided for @groupTabStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get groupTabStats;
+
+  /// No description provided for @statsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No bills yet, so there is nothing to count. Add a bill and its figures show up here.'**
+  String get statsEmpty;
+
+  /// No description provided for @statsBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get statsBills;
+
+  /// No description provided for @statsAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average bill'**
+  String get statsAverage;
+
+  /// No description provided for @statsByDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending by day'**
+  String get statsByDay;
+
+  /// No description provided for @statsByMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending by month'**
+  String get statsByMonth;
+
+  /// No description provided for @statsByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'By category'**
+  String get statsByCategory;
+
+  /// No description provided for @statsNoCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get statsNoCategory;
+
+  /// No description provided for @statsByPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'By person'**
+  String get statsByPerson;
+
+  /// No description provided for @statsPersonNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The share is what each person\'s part of the bills came to. Paid is what they paid for the group.'**
+  String get statsPersonNote;
+
+  /// No description provided for @statsShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share {amount}'**
+  String statsShare(String amount);
+
+  /// No description provided for @statsPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount}'**
+  String statsPaid(String amount);
+
+  /// No description provided for @statsBillCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bill} other{{count} bills}}'**
+  String statsBillCount(int count);
 }
 
 class _AppLocalizationsDelegate

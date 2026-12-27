@@ -382,5 +382,18 @@
   "groupStatTotal": "Gesamt",
   "groupStatToday": "Heute",
   "groupStatYouOwe": "Du schuldest",
-  "groupStatOwed": "Du bekommst"
+  "groupStatOwed": "Du bekommst",
+  "groupTabStats": "Statistik",
+  "statsEmpty": "Noch keine Rechnungen, also gibt es nichts zu zählen. Füge eine Rechnung hinzu, dann erscheinen hier ihre Zahlen.",
+  "statsBills": "Rechnungen",
+  "statsAverage": "Im Schnitt",
+  "statsByDay": "Ausgaben pro Tag",
+  "statsByMonth": "Ausgaben pro Monat",
+  "statsByCategory": "Nach Kategorie",
+  "statsNoCategory": "Ohne Kategorie",
+  "statsByPerson": "Nach Person",
+  "statsPersonNote": "Der Anteil ist, was von den Rechnungen auf jede Person entfällt. Bezahlt ist, was sie für die Gruppe ausgelegt hat.",
+  "statsShare": "Anteil {amount}",
+  "statsPaid": "Bezahlt {amount}",
+  "statsBillCount": "{count, plural, =1{1 Rechnung} other{{count} Rechnungen}}"
 }

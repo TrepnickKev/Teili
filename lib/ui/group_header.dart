@@ -18,6 +18,7 @@ class GroupHeader extends StatelessWidget {
     required this.joined,
     required this.actions,
     required this.tabs,
+    this.tabLabels = const [],
   });
 
   final AppController app;
@@ -26,7 +27,31 @@ class GroupHeader extends StatelessWidget {
   final List<Widget> actions;
   final List<Widget> tabs;
 
+  /// The texts of [tabs], to tell whether they fit side by side. If not,
+  /// the tab bar scrolls.
+  final List<String> tabLabels;
+
   static const _tabsHeight = 48.0;
+
+  /// Whether every tab label fits in an equal part of the width, with the
+  /// tab bar's padding of 16 on each side.
+  bool _tabsFit(BuildContext context) {
+    if (tabLabels.isEmpty) return true;
+    final style = Theme.of(context).textTheme.titleSmall;
+    final part = MediaQuery.sizeOf(context).width / tabLabels.length;
+    for (final label in tabLabels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      if (width + 32 > part) return false;
+    }
+    return true;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +170,8 @@ class GroupHeader extends StatelessWidget {
       ),
       bottom: TabBar(
         tabs: tabs,
+        isScrollable: !_tabsFit(context),
+        tabAlignment: _tabsFit(context) ? null : TabAlignment.start,
         labelColor: fg,
         unselectedLabelColor: fg.withValues(alpha: 0.75),
         indicatorColor: fg,

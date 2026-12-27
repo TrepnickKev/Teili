@@ -17,6 +17,7 @@ import 'earlier_bills_dialog.dart';
 import 'format.dart';
 import 'group_header.dart';
 import 'group_look.dart';
+import 'group_statistics.dart';
 import 'paste_code_dialog.dart';
 import 'payment_screen.dart';
 import 'qr_scan_screen.dart';
@@ -86,7 +87,7 @@ class GroupScreen extends StatelessWidget {
         );
       }
       return DefaultTabController(
-        length: 3,
+        length: 4,
         child: Scaffold(
           body: NestedScrollView(
             headerSliverBuilder: (context, _) => [
@@ -171,10 +172,17 @@ class GroupScreen extends StatelessWidget {
                     ],
                   ),
                 ],
+                tabLabels: [
+                  l.groupTabBills,
+                  l.groupTabBalances,
+                  l.groupTabMembers,
+                  l.groupTabStats,
+                ],
                 tabs: [
                   Tab(text: l.groupTabBills),
                   Tab(text: l.groupTabBalances),
                   Tab(text: l.groupTabMembers),
+                  Tab(text: l.groupTabStats),
                 ],
               ),
             ],
@@ -200,6 +208,7 @@ class GroupScreen extends StatelessWidget {
                       _Bills(app: app, groupId: groupId, state: s),
                       _Balances(app: app, groupId: groupId, state: s),
                       _Members(app: app, groupId: groupId, state: s),
+                      GroupStatistics(state: s),
                     ],
                   ),
           ),

@@ -13,6 +13,7 @@ import 'package:teili/storage/identity_store.dart';
 import 'package:teili/storage/settings_store.dart';
 import 'package:teili/ui/group_look.dart';
 import 'package:teili/ui/group_screen.dart';
+import 'package:teili/ui/group_statistics.dart';
 
 void main() {
   late Directory dir;
@@ -139,4 +140,100 @@ void main() {
       semantics.dispose();
     },
   );
+
+  group('statistics', () {
+    Future<void> openStats(WidgetTester t, {String locale = 'en'}) async {
+      await t.pumpWidget(
+        MaterialApp(
+          key: UniqueKey(),
+          locale: Locale(locale),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: GroupScreen(app: app, groupId: g.groupId),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text(locale == 'en' ? 'Statistics' : 'Statistik'));
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('an empty group says there is nothing to count yet', (t) async {
+      await openStats(t);
+      expect(find.textContaining('No bills yet'), findsOneWidget);
+    });
+
+    testWidgets('shows the total, categories and people with their labels', (
+      t,
+    ) async {
+      final me = app.me.publicKeyHex;
+      await t.runAsync(() async {
+        final lea = await app.addManagedMember(g, 'Lea');
+        await app.addExpense(
+          g,
+          title: 'Hotel',
+          amount: 30000,
+          payer: me,
+          participants: [me, lea]..sort(),
+          date: DateTime(2026, 12, 1),
+          categoryId: await app.categoryFor(g, 'Hotel'),
+        );
+        await app.addExpense(
+          g,
+          title: 'Taxi',
+          amount: 1000,
+          payer: lea,
+          participants: [me, lea]..sort(),
+          date: DateTime(2026, 12, 3),
+        );
+      });
+      final semantics = t.ensureSemantics();
+      await openStats(t);
+      final statsList = find
+          .descendant(
+            of: find.byType(GroupStatistics),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      expect(find.text('310.00 EUR'), findsWidgets);
+      expect(find.text('Spending by day'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^December 1, 2026, 300\.00 EUR')),
+        findsOneWidget,
+      );
+      await t.scrollUntilVisible(
+        find.text('No category'),
+        100,
+        scrollable: statsList,
+      );
+      expect(find.text('Hotel'), findsOneWidget);
+      // The bars are filled to their part, Hotel to 300 of 310.
+      final hotelBar = find.descendant(
+        of: find
+            .ancestor(of: find.text('Hotel'), matching: find.byType(Semantics))
+            .first,
+        matching: find.byType(FractionallySizedBox),
+      );
+      final fill = t.getSize(hotelBar);
+      expect(fill.height, 8);
+      expect(fill.width, greaterThan(0));
+      await t.scrollUntilVisible(find.text('Lea'), 100, scrollable: statsList);
+      expect(find.text('Share 155.00 EUR'), findsNWidgets(2));
+      expect(find.text('Paid 10.00 EUR'), findsOneWidget);
+      expect(find.text('Paid 300.00 EUR'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('four tabs fit or scroll in German on a narrow phone', (
+      t,
+    ) async {
+      t.view.physicalSize = const Size(360 * 3, 2400);
+      t.view.devicePixelRatio = 3;
+      t.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(t.view.reset);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await openStats(t, locale: 'de');
+      expect(t.takeException(), isNull);
+      expect(find.textContaining('Noch keine Rechnungen'), findsOneWidget);
+    });
+  });
 }

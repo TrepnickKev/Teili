@@ -254,6 +254,14 @@ always take the way through the join page.
 Things the next release's changelog has to say, collected as they come up.
 Remove them once they are in a changelog.
 
+- **Statistics tab**: each group has a Statistics tab with the total, the
+  number of bills and the average bill, spending by day or by month, by
+  category and by person, with each person's share and what they paid.
+- **Group cards**: the cards on the main screen all have the same height,
+  show what you owe or Settled up as a slim line under the details, and use
+  the group's picture as their background in place of the icon. The header
+  in a group no longer shows the name of the kind.
+
 ## Changelog style
 
 The changelogs in `fastlane/metadata/android/*/changelogs` have one line per

@@ -9,7 +9,6 @@ import '../sync/sync_session.dart' show SyncResult;
 import 'about_screen.dart';
 import 'avatar.dart';
 import 'format.dart';
-import 'group_header.dart';
 import 'group_look.dart';
 import 'settings_screen.dart';
 import 'teili_logo.dart';
@@ -463,7 +462,13 @@ class _GroupCard extends StatelessWidget {
               child: SizedBox(
                 height: cardHeight(context),
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
+                  // Room at the end for the large icon, so nothing covers it.
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    16,
+                    12,
+                    picture == null ? 80 : 16,
+                    12,
+                  ),
                   child: Row(
                     children: [
                       if (picture != null) ...[
@@ -485,54 +490,45 @@ class _GroupCard extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            for (final line in [
-                              if (!joined)
-                                l.homeWaitingForSync
-                              else ...[
-                                '${l.memberCount(s.activeMembers.length)} · '
-                                    '${l.billCount(s.bills.length)}',
-                                if (range != null)
-                                  formatDateRange(range.$1, range.$2, l),
-                              ],
-                            ])
-                              Text(
-                                line,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: fg.withValues(alpha: 0.8),
-                                ),
+                            Text(
+                              !joined
+                                  ? l.homeWaitingForSync
+                                  : [
+                                      l.memberCount(s.activeMembers.length),
+                                      l.billCount(s.bills.length),
+                                      if (range != null)
+                                        formatDateRange(range.$1, range.$2, l),
+                                    ].join(' · '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: fg.withValues(alpha: 0.8),
                               ),
+                            ),
+                            if (joined && (s.settledUp || owed > 0)) ...[
+                              const SizedBox(height: 6),
+                              s.settledUp
+                                  ? _BalancePill(
+                                      label: l.homeSettledUp,
+                                      fg: fg,
+                                      background: tint.tile,
+                                      trailing: Icon(
+                                        Icons.check_circle,
+                                        size: 16,
+                                        color: tint.settled,
+                                      ),
+                                    )
+                                  : _BalancePill(
+                                      label: l.groupStatYouOwe,
+                                      value: formatMoney(owed, s.currency, l),
+                                      fg: fg,
+                                      valueColor: tint.owe,
+                                      background: tint.oweTile,
+                                    ),
+                            ],
                           ],
                         ),
                       ),
-                      if (joined && (s.settledUp || owed > 0)) ...[
-                        const SizedBox(width: 12),
-                        ConstrainedBox(
-                          // The name keeps most of the room.
-                          constraints: BoxConstraints(
-                            maxWidth: MediaQuery.sizeOf(context).width * 0.4,
-                          ),
-                          child: s.settledUp
-                              ? StatTile(
-                                  label: l.homeSettledUp,
-                                  fg: fg,
-                                  background: tint.tile,
-                                  trailing: Icon(
-                                    Icons.check_circle,
-                                    size: 18,
-                                    color: tint.settled,
-                                  ),
-                                )
-                              : StatTile(
-                                  label: l.groupStatYouOwe,
-                                  value: formatMoney(owed, s.currency, l),
-                                  fg: fg,
-                                  background: tint.oweTile,
-                                  valueColor: tint.owe,
-                                ),
-                        ),
-                      ],
                     ],
                   ),
                 ),
@@ -544,13 +540,97 @@ class _GroupCard extends StatelessWidget {
     );
   }
 
-  /// The same height for every card: the name and two lines of details,
-  /// growing with the text size so nothing is cut off.
+  /// The same height for every card: the name, a line of details and the
+  /// balance, which cards without one leave empty, growing with the text
+  /// size so nothing is cut off.
   static double cardHeight(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
     final text = Theme.of(context).textTheme;
     double line(TextStyle? style) =>
         scaler.scale(style?.fontSize ?? 14) * (style?.height ?? 1.43);
-    return 24 + 2 + line(text.titleMedium) + 2 * line(text.bodyMedium) + 4;
+    return 24 +
+        line(text.titleMedium) +
+        2 +
+        line(text.bodyMedium) +
+        6 +
+        _BalancePill.height(context) +
+        4;
+  }
+}
+
+/// The balance of a group on its card, one slim line on a faint frame like
+/// the tiles in the group header, as "You owe 42.82 EUR" or "Settled up"
+/// with a tick.
+class _BalancePill extends StatelessWidget {
+  const _BalancePill({
+    required this.label,
+    required this.fg,
+    required this.background,
+    this.value,
+    this.valueColor,
+    this.trailing,
+  });
+
+  final String label;
+  final String? value;
+  final Color fg;
+  final Color? valueColor;
+  final Color background;
+  final Widget? trailing;
+
+  static const _padV = 3.0;
+
+  static double height(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelLarge;
+    return MediaQuery.textScalerOf(context).scale(style?.fontSize ?? 14) *
+            (style?.height ?? 1.43) +
+        2 * _padV;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Semantics(
+      label: value == null ? label : '$label, $value',
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: _padV),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        // Shrinks as a whole rather than cutting the amount, which only
+        // happens with very large text.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                style: text.labelLarge?.copyWith(
+                  color: fg.withValues(alpha: 0.85),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              if (value case final v?) ...[
+                const SizedBox(width: 6),
+                Text(
+                  v,
+                  maxLines: 1,
+                  style: text.labelLarge?.copyWith(
+                    color: valueColor ?? fg,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+              if (trailing case final t?) ...[const SizedBox(width: 6), t],
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

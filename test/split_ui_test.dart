@@ -252,7 +252,7 @@ void main() {
     ];
 
     testWidgets(
-      'every card has the same height and the badge sits at the end',
+      'every card has the same height and the badge sits under the name',
       (t) async {
         await owe(t, g, 1234567);
         late GroupReplica settled, long;
@@ -277,10 +277,18 @@ void main() {
         expect(find.text('You owe'), findsOneWidget);
         expect(find.text('12345.67 EUR'), findsOneWidget);
         expect(t.takeException(), isNull);
-        // The badge is at the end of the card, the name at its start.
-        final card = t.getRect(find.byType(Card).first);
+        // The badge is one line under the name, at the start, and leaves the
+        // end of the card to the large icon.
+        final name = t.getRect(find.text('Family'));
         final badge = t.getRect(find.text('You owe'));
-        expect(badge.left, greaterThan(card.center.dx));
+        final amount = t.getRect(find.text('12345.67 EUR'));
+        expect(badge.top, greaterThan(name.bottom));
+        expect(badge.left, closeTo(name.left, 12));
+        expect(amount.top, closeTo(badge.top, 2));
+        final card = t.getRect(
+          find.ancestor(of: find.text('Family'), matching: find.byType(Card)),
+        );
+        expect(amount.right, lessThanOrEqualTo(card.right - 80));
         // Screen readers hear the label with the figure.
         final semantics = t.ensureSemantics();
         await t.pump();

@@ -423,7 +423,8 @@ class _GroupCard extends StatelessWidget {
     final theme = Theme.of(context);
     final s = group.state;
     final range = s.billDateRange;
-    final picture = app.pictureOf(group.groupId);
+    // A group's picture shows only inside the group, the card keeps the
+    // icon of its kind.
     final tint = GroupTint.ofContext(context, s.color);
     final fg = tint.onTint;
     return Card(
@@ -442,12 +443,11 @@ class _GroupCard extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            if (picture == null)
-              PositionedDirectional(
-                end: -12,
-                bottom: -30,
-                child: GroupMark(type: s.type, size: 124, color: tint.mark),
-              ),
+            PositionedDirectional(
+              end: -12,
+              bottom: -30,
+              child: GroupMark(type: s.type, size: 124, color: tint.mark),
+            ),
             InkWell(
               onTap: () {
                 // Fetch the latest changes while the group opens.
@@ -463,18 +463,9 @@ class _GroupCard extends StatelessWidget {
                 height: cardHeight(context),
                 child: Padding(
                   // Room at the end for the large icon, so nothing covers it.
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    16,
-                    12,
-                    picture == null ? 80 : 16,
-                    12,
-                  ),
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 80, 12),
                   child: Row(
                     children: [
-                      if (picture != null) ...[
-                        GroupAvatar(state: s, picture: picture, size: 52),
-                        const SizedBox(width: 16),
-                      ],
                       Expanded(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,

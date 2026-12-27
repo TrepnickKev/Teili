@@ -1517,13 +1517,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get statsBills => 'Rechnungen';
 
   @override
-  String get statsAverage => 'Im Schnitt';
+  String get statsTopDay => 'Teuerster Tag';
 
   @override
-  String get statsByDay => 'Ausgaben pro Tag';
+  String statsByDay(String currency) {
+    return 'Ausgaben pro Tag in $currency';
+  }
 
   @override
-  String get statsByMonth => 'Ausgaben pro Monat';
+  String statsByMonth(String currency) {
+    return 'Ausgaben pro Monat in $currency';
+  }
 
   @override
   String get statsByCategory => 'Nach Kategorie';

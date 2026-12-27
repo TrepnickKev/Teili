@@ -45,45 +45,28 @@ class GroupStatistics extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: StatTile(
-                  label: l.groupStatTotal,
-                  value: money(stats.total),
-                  fg: onSurface,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: StatTile(
-                  label: l.statsBills,
-                  value: '${stats.bills}',
-                  fg: onSurface,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: StatTile(
-                  label: l.statsAverage,
-                  value: money(stats.average),
-                  fg: onSurface,
-                ),
-              ),
-            ],
+          child: _Tiles(
+            stats: stats,
+            fg: onSurface,
+            money: money,
+            day: (d) => DateFormat.MMMd(l.localeName).format(d),
           ),
         ),
-        heading(stats.byMonth ? l.statsByMonth : l.statsByDay),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: _PeriodChart(
-            periods: stats.periods,
-            byMonth: stats.byMonth,
-            color: bar,
-            label: (p) =>
-                '${_periodName(p, stats.byMonth, l)}, ${money(p.amount)}',
-            short: (p) => _periodShort(p, stats.byMonth, l),
-          ),
+        heading(
+          stats.byMonth
+              ? l.statsByMonth(state.currency)
+              : l.statsByDay(state.currency),
+        ),
+        _PeriodChart(
+          periods: stats.periods,
+          byMonth: stats.byMonth,
+          color: bar,
+          label: (p) =>
+              '${_periodName(p, stats.byMonth, l)}, ${money(p.amount)}',
+          short: (p) => _periodShort(p, stats.byMonth, l),
+          decimal: NumberFormat.decimalPattern(l.localeName)
+              .symbols
+              .DECIMAL_SEP,
         ),
         heading(l.statsByCategory),
         for (final c in stats.byCategory)
@@ -150,8 +133,82 @@ class GroupStatistics extends StatelessWidget {
       : DateFormat.Md(l.localeName).format(p.start);
 }
 
-/// Bars for each day or month, the tallest at full height, with the first
-/// and last period named under them.
+/// The figures at the top: the total, the number of bills and the most
+/// expensive day. When the last one's name does not fit in a third of the
+/// width, the number of bills gives way to it.
+class _Tiles extends StatelessWidget {
+  const _Tiles({
+    required this.stats,
+    required this.fg,
+    required this.money,
+    required this.day,
+  });
+
+  final GroupSpending stats;
+  final Color fg;
+  final String Function(int) money;
+  final String Function(DateTime) day;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final top = stats.topDay!;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: l.statsTopDay,
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1,
+        )..layout();
+        // A third of the row, less the gaps and the tile's own padding.
+        final three = painter.width <= (box.maxWidth - 16) / 3 - 20;
+        painter.dispose();
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: StatTile(
+                  label: l.groupStatTotal,
+                  value: money(stats.total),
+                  fg: fg,
+                ),
+              ),
+              if (three) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: StatTile(
+                    label: l.statsBills,
+                    value: '${stats.bills}',
+                    fg: fg,
+                  ),
+                ),
+              ],
+              const SizedBox(width: 8),
+              Expanded(
+                child: StatTile(
+                  label: l.statsTopDay,
+                  value: money(top.amount),
+                  caption: day(top.start),
+                  fg: fg,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Bars for each day or month, the tallest at full height, each with its
+/// amount above it and the first and last period named under them. The
+/// amounts lose their cents when they would not fit otherwise, and with
+/// many periods the chart scrolls sideways, opened at the latest one.
 class _PeriodChart extends StatelessWidget {
   const _PeriodChart({
     required this.periods,
@@ -159,6 +216,7 @@ class _PeriodChart extends StatelessWidget {
     required this.color,
     required this.label,
     required this.short,
+    required this.decimal,
   });
 
   final List<SpendingPeriod> periods;
@@ -167,7 +225,15 @@ class _PeriodChart extends StatelessWidget {
   final String Function(SpendingPeriod) label;
   final String Function(SpendingPeriod) short;
 
-  static const height = 120.0;
+  /// The decimal separator of the language.
+  final String decimal;
+
+  static const height = 140.0;
+  static const _side = 16.0;
+
+  String _amount(int minor, bool cents) => cents
+      ? '${minor ~/ 100}$decimal${(minor % 100).toString().padLeft(2, '0')}'
+      : '${(minor / 100).round()}';
 
   @override
   Widget build(BuildContext context) {
@@ -176,58 +242,128 @@ class _PeriodChart extends StatelessWidget {
     final small = theme.textTheme.labelSmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          height: height,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+    final figure = theme.textTheme.labelSmall?.copyWith(
+      color: theme.colorScheme.onSurface,
+      fontWeight: FontWeight.w600,
+    );
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    (double, double) measure(bool cents) {
+      var widest = 0.0, tall = 0.0;
+      for (final p in periods) {
+        if (p.amount == 0) continue;
+        final painter = TextPainter(
+          text: TextSpan(text: _amount(p.amount, cents), style: figure),
+          textDirection: direction,
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        if (painter.width > widest) widest = painter.width;
+        if (painter.height > tall) tall = painter.height;
+        painter.dispose();
+      }
+      return (widest, tall);
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final room = box.maxWidth - 2 * _side;
+        final slotFits = room / periods.length;
+        var cents = true;
+        var (widest, tall) = measure(true);
+        if (widest + 4 > slotFits) {
+          cents = false;
+          (widest, tall) = measure(false);
+        }
+        final scrolls = widest + 4 > slotFits;
+        final slot = scrolls ? widest + 6 : slotFits;
+        final barRoom = height - tall - 4;
+        final chart = SizedBox(
+          width: slot * periods.length,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final p in periods)
-                Expanded(
-                  child: Semantics(
-                    label: label(p),
-                    excludeSemantics: true,
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: periods.length > 20 ? 1 : 3,
-                      ),
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: Container(
-                          // A sliver for empty periods, so the time line
-                          // still shows.
-                          height: top == 0
-                              ? 2
-                              : (height * p.amount / top).clamp(2, height),
-                          decoration: BoxDecoration(
-                            color: p.amount == 0
-                                ? theme.colorScheme.outlineVariant
-                                : color,
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(4),
-                            ),
+              SizedBox(
+                height: height,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (final p in periods)
+                      SizedBox(
+                        width: slot,
+                        child: Semantics(
+                          label: label(p),
+                          excludeSemantics: true,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              if (p.amount > 0) ...[
+                                Text(
+                                  _amount(p.amount, cents),
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  style: figure,
+                                ),
+                                const SizedBox(height: 2),
+                              ],
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: slot > 24 ? 3 : 1,
+                                ),
+                                child: Container(
+                                  // A sliver for empty periods, so the time
+                                  // line still shows.
+                                  height: top == 0
+                                      ? 2
+                                      : (barRoom * p.amount / top).clamp(
+                                          2,
+                                          barRoom,
+                                        ),
+                                  decoration: BoxDecoration(
+                                    color: p.amount == 0
+                                        ? theme.colorScheme.outlineVariant
+                                        : color,
+                                    borderRadius: const BorderRadius.vertical(
+                                      top: Radius.circular(4),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                    ),
-                  ),
+                  ],
                 ),
+              ),
+              const SizedBox(height: 4),
+              ExcludeSemantics(
+                child: Row(
+                  children: [
+                    Text(short(periods.first), style: small),
+                    const Spacer(),
+                    if (periods.length > 1)
+                      Text(short(periods.last), style: small),
+                  ],
+                ),
+              ),
             ],
           ),
-        ),
-        const SizedBox(height: 4),
-        ExcludeSemantics(
-          child: Row(
-            children: [
-              Text(short(periods.first), style: small),
-              const Spacer(),
-              if (periods.length > 1) Text(short(periods.last), style: small),
-            ],
-          ),
-        ),
-      ],
+        );
+        if (!scrolls) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _side),
+            child: chart,
+          );
+        }
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          // Opened at the latest period.
+          reverse: true,
+          padding: const EdgeInsets.symmetric(horizontal: _side),
+          child: chart,
+        );
+      },
     );
   }
 }
@@ -291,6 +427,7 @@ class _ShareRow extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
+                        flex: 3,
                         child: Text(
                           title,
                           maxLines: 1,
@@ -299,10 +436,20 @@ class _ShareRow extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        amount,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
+                      // Shrinks rather than overflows with a very large
+                      // amount or text, the name gives way first.
+                      Flexible(
+                        flex: 2,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: Text(
+                            amount,
+                            maxLines: 1,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -310,6 +457,7 @@ class _ShareRow extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
+                        flex: 3,
                         child: Text(
                           detail,
                           maxLines: 1,
@@ -320,10 +468,15 @@ class _ShareRow extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        percent,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                      Flexible(
+                        flex: 2,
+                        child: Text(
+                          percent,
+                          maxLines: 1,
+                          textAlign: TextAlign.end,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],

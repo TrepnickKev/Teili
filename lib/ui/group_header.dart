@@ -210,7 +210,11 @@ class StatTile extends StatelessWidget {
     this.valueColor,
     this.trailing,
     this.background,
+    this.caption,
   });
+
+  /// A small line under [value], such as the date it belongs to.
+  final String? caption;
 
   /// The frame, see GroupTint.tile. A faint [fg] if null.
   final Color? background;
@@ -233,7 +237,7 @@ class StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Semantics(
-      label: value == null ? label : '$label, $value',
+      label: [label, ?value, ?caption].join(', '),
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -268,6 +272,15 @@ class StatTile extends StatelessWidget {
                           color: valueColor ?? fg,
                           fontWeight: FontWeight.w600,
                         ),
+                      ),
+                    ),
+                  if (caption case final c?)
+                    Text(
+                      c,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelSmall?.copyWith(
+                        color: fg.withValues(alpha: 0.85),
                       ),
                     ),
                 ],

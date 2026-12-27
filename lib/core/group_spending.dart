@@ -41,7 +41,12 @@ class GroupSpending {
     required this.periods,
     required this.byCategory,
     required this.byPerson,
+    required this.topDay,
   });
+
+  /// The day with the most spending, the later one on a tie, null without
+  /// bills. Always a day, also when [periods] are months.
+  final SpendingPeriod? topDay;
 
   /// All bills together, in minor units.
   final int total;
@@ -67,9 +72,6 @@ class GroupSpending {
   /// Up to this many days are shown one by one, longer groups by month.
   static const daysShown = 31;
 
-  /// The average bill, rounded to the nearest minor unit.
-  int get average => bills == 0 ? 0 : (total / bills).round();
-
   factory GroupSpending.of(GroupState s) {
     final bills = s.bills;
     var total = 0;
@@ -90,6 +92,15 @@ class GroupSpending {
         shares[who] = (shares[who] ?? 0) + share;
       });
     }
+
+    SpendingPeriod? top;
+    byDay.forEach((day, amount) {
+      if (top == null ||
+          amount > top!.amount ||
+          (amount == top!.amount && day.isAfter(top!.start))) {
+        top = SpendingPeriod(day, amount);
+      }
+    });
 
     final periods = <SpendingPeriod>[];
     var byMonth = false;
@@ -155,6 +166,7 @@ class GroupSpending {
       periods: periods,
       byCategory: categories,
       byPerson: people,
+      topDay: top,
     );
   }
 }

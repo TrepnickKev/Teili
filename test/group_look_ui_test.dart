@@ -153,7 +153,10 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      await t.tap(find.text(locale == 'en' ? 'Statistics' : 'Statistik'));
+      final tab = find.text(locale == 'en' ? 'Statistics' : 'Statistik');
+      await t.ensureVisible(tab);
+      await t.pumpAndSettle();
+      await t.tap(tab);
       await t.pumpAndSettle();
     }
 
@@ -195,7 +198,13 @@ void main() {
           )
           .first;
       expect(find.text('310.00 EUR'), findsWidgets);
-      expect(find.text('Spending by day'), findsOneWidget);
+      expect(find.text('Spending by day in EUR'), findsOneWidget);
+      // The amount over each day with spending, none over the empty one.
+      expect(find.text('300.00'), findsOneWidget);
+      expect(find.text('10.00'), findsOneWidget);
+      expect(find.text('0.00'), findsNothing);
+      expect(find.text('Most expensive day'), findsOneWidget);
+      expect(find.text('Dec 1'), findsOneWidget);
       expect(
         find.bySemanticsLabel(RegExp(r'^December 1, 2026, 300\.00 EUR')),
         findsOneWidget,
@@ -234,6 +243,54 @@ void main() {
       await openStats(t, locale: 'de');
       expect(t.takeException(), isNull);
       expect(find.textContaining('Noch keine Rechnungen'), findsOneWidget);
+    });
+
+    testWidgets('31 days of large amounts keep every label whole', (t) async {
+      final me = app.me.publicKeyHex;
+      await t.runAsync(() async {
+        for (var d = 1; d <= 31; d++) {
+          await app.addExpense(
+            g,
+            title: 'Day $d',
+            amount: 1234567 + d,
+            payer: me,
+            participants: [me],
+            date: DateTime(2026, 12, d),
+          );
+        }
+      });
+      t.view.physicalSize = const Size(360 * 3, 2400);
+      t.view.devicePixelRatio = 3;
+      addTearDown(t.view.reset);
+      final semantics = t.ensureSemantics();
+      await openStats(t);
+      expect(t.takeException(), isNull);
+
+      // Too many for the width, so without cents, and the chart scrolls,
+      // opened at the latest day.
+      expect(find.text('12346'), findsWidgets);
+      expect(find.text('12345.98'), findsNothing);
+      final chart = find.descendant(
+        of: find.byType(GroupStatistics),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is SingleChildScrollView &&
+              w.scrollDirection == Axis.horizontal,
+        ),
+      );
+      expect(chart, findsOneWidget);
+      expect(find.text('12/31'), findsOneWidget);
+      // Screen readers still hear the exact amount.
+      expect(
+        find.bySemanticsLabel('December 31, 2026, 12345.98 EUR'),
+        findsOneWidget,
+      );
+      // Every label is as wide as it needs, none is cut.
+      for (final e in find.text('12346').evaluate()) {
+        final text = e.renderObject! as dynamic;
+        expect(text.didExceedMaxLines as bool, isFalse);
+      }
+      semantics.dispose();
     });
   });
 }

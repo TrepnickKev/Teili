@@ -2411,23 +2411,23 @@ abstract class AppLocalizations {
   /// **'Bills'**
   String get statsBills;
 
-  /// No description provided for @statsAverage.
+  /// No description provided for @statsTopDay.
   ///
   /// In en, this message translates to:
-  /// **'Average bill'**
-  String get statsAverage;
+  /// **'Most expensive day'**
+  String get statsTopDay;
 
   /// No description provided for @statsByDay.
   ///
   /// In en, this message translates to:
-  /// **'Spending by day'**
-  String get statsByDay;
+  /// **'Spending by day in {currency}'**
+  String statsByDay(String currency);
 
   /// No description provided for @statsByMonth.
   ///
   /// In en, this message translates to:
-  /// **'Spending by month'**
-  String get statsByMonth;
+  /// **'Spending by month in {currency}'**
+  String statsByMonth(String currency);
 
   /// No description provided for @statsByCategory.
   ///

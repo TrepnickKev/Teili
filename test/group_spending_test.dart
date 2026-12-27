@@ -55,7 +55,7 @@ void main() {
     final s = GroupSpending.of(g.state);
     expect(s.total, 0);
     expect(s.bills, 0);
-    expect(s.average, 0);
+    expect(s.topDay, isNull);
     expect(s.periods, isEmpty);
     expect(s.byCategory, isEmpty);
     expect(s.byPerson, isEmpty);
@@ -76,7 +76,9 @@ void main() {
     expect(s.total, 1751);
     expect(s.total, GroupStats.of(g.state, me, DateTime(2026, 12, 3)).total);
     expect(s.bills, 3);
-    expect(s.average, 584);
+    // The payment on the 3rd does not make it the most expensive day.
+    expect(s.topDay!.start, DateTime(2026, 12, 1));
+    expect(s.topDay!.amount, 1001);
     // Food and food are one category, the bill without one is a row of its
     // own, and everything adds up to the total.
     expect(s.byCategory.map((c) => (c.category?.name, c.amount, c.bills)), [
@@ -144,4 +146,40 @@ void main() {
     expect(s.byPerson.map((p) => p.member), containsAll([me, other]));
     expect(s.byPerson.firstWhere((p) => p.member == other).paid, 900);
   });
+
+  test('the most expensive day takes the later one on a tie', () async {
+    await bill(500, DateTime(2026, 12, 1));
+    await bill(300, DateTime(2026, 12, 2));
+    await bill(200, DateTime(2026, 12, 2));
+    final s = GroupSpending.of(g.state);
+    expect(s.topDay!.start, DateTime(2026, 12, 2));
+    expect(s.topDay!.amount, 500);
+  });
+
+  test('the most expensive day follows edits and deletions', () async {
+    await bill(500, DateTime(2026, 12, 1));
+    await bill(900, DateTime(2026, 12, 5));
+    var s = GroupSpending.of(g.state);
+    expect(s.topDay!.start, DateTime(2026, 12, 5));
+    final [dec5, dec1] = g.state.bills;
+    await app.editExpense(g, dec1.id, {'amount': 1200});
+    s = GroupSpending.of(g.state);
+    expect(s.topDay!.start, DateTime(2026, 12, 1));
+    await app.deleteExpense(g, dec1.id);
+    s = GroupSpending.of(g.state);
+    expect((s.topDay!.start, s.topDay!.amount), (DateTime(2026, 12, 5), 900));
+    expect(dec5.amount, 900);
+  });
+
+  test(
+    'the most expensive day stays a day when the chart shows months',
+    () async {
+      await bill(500, DateTime(2026, 10, 1));
+      await bill(400, DateTime(2026, 12, 3));
+      await bill(300, DateTime(2026, 12, 4));
+      final s = GroupSpending.of(g.state);
+      expect(s.byMonth, isTrue);
+      expect((s.topDay!.start, s.topDay!.amount), (DateTime(2026, 10, 1), 500));
+    },
+  );
 }

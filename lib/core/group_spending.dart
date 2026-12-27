@@ -1,3 +1,4 @@
+import 'group_replica.dart';
 import 'group_state.dart';
 
 /// Spending in one stretch of time, a day or a month.
@@ -33,6 +34,12 @@ class PersonSpending {
 /// the bills. Payments between members are not spending and do not count,
 /// the same as for the total in the header. Deleted bills are left out and
 /// edited ones count as they are now.
+///
+/// Bills dated more than [plausibleYears] from today, such as one without
+/// a date from a broken phone, which reads as 1970, would stretch the
+/// chart over decades. They count in the total, the categories, the people
+/// and the number of bills, but not in [periods], [average] and [topDay].
+/// [unusualDates] tells how many were left out.
 class GroupSpending {
   const GroupSpending._({
     required this.total,
@@ -43,9 +50,21 @@ class GroupSpending {
     required this.byPerson,
     required this.topDay,
     required this.average,
+    required this.unusualDates,
   });
 
-  /// The spending per day, or per month when [byMonth], over every
+  /// How many bills are dated more than [plausibleYears] from today and
+  /// left out of [periods], [average] and [topDay].
+  final int unusualDates;
+
+  /// Bills further from today than this are left out of the chart.
+  static const plausibleYears = 10;
+
+  // DateTime takes no more than 8.64e15 ms either side of 1970.
+  static const _maxMillis = 8640000000000000;
+
+  /// The spending per day, or per month when [byMonth], of the bills with
+  /// a plausible date, over every
   /// calendar day or month from the first bill to the last, both included,
   /// also those without spending. Rounded to the minor unit, 0 without
   /// bills.
@@ -79,18 +98,42 @@ class GroupSpending {
   /// Up to this many days are shown one by one, longer groups by month.
   static const daysShown = 31;
 
-  factory GroupSpending.of(GroupState s) {
+  /// [now] is in ms since 1970, the app's clock when left out.
+  factory GroupSpending.of(GroupState s, {int? now}) {
     final bills = s.bills;
+    final today = DateTime.fromMillisecondsSinceEpoch(
+      now ?? GroupReplica.now(),
+    );
+    // Exactly [plausibleYears] away still counts.
+    final earliest = DateTime(
+      today.year - plausibleYears,
+      today.month,
+      today.day,
+    );
+    final latest = DateTime(
+      today.year + plausibleYears,
+      today.month,
+      today.day,
+    );
     var total = 0;
+    var unusual = 0;
+    var dated = 0;
     final byDay = <DateTime, int>{};
     final byCategory = <String?, (int, int)>{};
     final shares = <String, int>{};
     final paid = <String, int>{};
     for (final b in bills) {
       total += b.amount;
-      final d = DateTime.fromMillisecondsSinceEpoch(b.date);
-      final day = DateTime(d.year, d.month, d.day);
-      byDay[day] = (byDay[day] ?? 0) + b.amount;
+      final d = b.date.abs() > _maxMillis
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(b.date);
+      final day = d == null ? null : DateTime(d.year, d.month, d.day);
+      if (day == null || day.isBefore(earliest) || day.isAfter(latest)) {
+        unusual++;
+      } else {
+        dated += b.amount;
+        byDay[day] = (byDay[day] ?? 0) + b.amount;
+      }
       final cat = s.categoryOf(b)?.id;
       final (sum, n) = byCategory[cat] ?? (0, 0);
       byCategory[cat] = (sum + b.amount, n + 1);
@@ -146,7 +189,7 @@ class GroupSpending {
 
     // The periods run over every day or month from the first bill to the
     // last, so their number is what the spending is spread over.
-    if (periods.isNotEmpty) average = (total / periods.length).round();
+    if (periods.isNotEmpty) average = (dated / periods.length).round();
 
     final categories =
         [
@@ -180,6 +223,7 @@ class GroupSpending {
       byPerson: people,
       topDay: top,
       average: average,
+      unusualDates: unusual,
     );
   }
 }

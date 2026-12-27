@@ -2417,6 +2417,12 @@ abstract class AppLocalizations {
   /// **'Most expensive day'**
   String get statsTopDay;
 
+  /// No description provided for @statsUnusualDates.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bill is dated more than 10 years from today, so it is left out of the chart, the average and the most expensive day.} other{{count} bills are dated more than 10 years from today, so they are left out of the chart, the average and the most expensive day.}}'**
+  String statsUnusualDates(int count);
+
   /// No description provided for @statsAveragePerDay.
   ///
   /// In en, this message translates to:

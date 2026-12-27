@@ -227,4 +227,65 @@ void main() {
       expect(s.average, 1000);
     });
   });
+
+  group('unusual dates', () {
+    // 27 Dec 2026, noon.
+    final now = DateTime(2026, 12, 27, 12).millisecondsSinceEpoch;
+
+    test(
+      'a 1970 and a 2999 bill stay out of the chart, not the total',
+      () async {
+        await bill(1000, DateTime(2026, 12, 1));
+        await bill(500, DateTime(2026, 12, 2));
+        await bill(70000, DateTime(1970, 1, 1));
+        await bill(99900, DateTime(2999, 6, 1));
+        final s = GroupSpending.of(g.state, now: now);
+        expect(s.unusualDates, 2);
+        expect(s.bills, 4);
+        expect(s.total, 171400);
+        expect(s.byMonth, isFalse);
+        expect(s.periods.map((p) => p.amount), [1000, 500]);
+        expect(s.average, 750);
+        expect(
+          (s.topDay!.start, s.topDay!.amount),
+          (DateTime(2026, 12, 1), 1000),
+        );
+        expect(s.byCategory.fold(0, (a, c) => a + c.amount), 171400);
+        expect(s.byPerson.fold(0, (a, p) => a + p.share), 171400);
+      },
+    );
+
+    test('exactly 10 years away still counts, a day more does not', () async {
+      await bill(100, DateTime(2016, 12, 27));
+      await bill(200, DateTime(2036, 12, 27, 23));
+      await bill(400, DateTime(2016, 12, 26));
+      await bill(800, DateTime(2036, 12, 28));
+      final s = GroupSpending.of(g.state, now: now);
+      expect(s.unusualDates, 2);
+      expect(s.periods.first.start, DateTime(2016, 12));
+      expect(s.periods.last.start, DateTime(2036, 12));
+      expect(s.periods.fold(0, (a, p) => a + p.amount), 300);
+    });
+
+    test('a date past what DateTime holds does not throw', () async {
+      await bill(100, DateTime(2026, 12, 1));
+      await bill(200, DateTime(2026, 12, 2));
+      final [last, _] = g.state.bills;
+      await app.editExpense(g, last.id, {'date': 9000000000000000});
+      final s = GroupSpending.of(g.state, now: now);
+      expect(s.unusualDates, 1);
+      expect(s.periods.map((p) => p.amount), [100]);
+    });
+
+    test('only unusual dates leave no chart, average or top day', () async {
+      await bill(500, DateTime(1970, 1, 1));
+      final s = GroupSpending.of(g.state, now: now);
+      expect(s.unusualDates, 1);
+      expect(s.bills, 1);
+      expect(s.total, 500);
+      expect(s.periods, isEmpty);
+      expect(s.average, 0);
+      expect(s.topDay, isNull);
+    });
+  });
 }

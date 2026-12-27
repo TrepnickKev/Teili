@@ -299,5 +299,65 @@ void main() {
       }
       semantics.dispose();
     });
+
+    testWidgets('small amounts keep their cents next to large ones', (t) async {
+      final me = app.me.publicKeyHex;
+      await t.runAsync(() async {
+        for (var d = 1; d <= 31; d++) {
+          await app.addExpense(
+            g,
+            title: 'Day $d',
+            amount: d == 15 ? 40 : 123456,
+            payer: me,
+            participants: [me],
+            date: DateTime(2026, 12, d),
+          );
+        }
+      });
+      t.view.physicalSize = const Size(360 * 3, 2400);
+      t.view.devicePixelRatio = 3;
+      addTearDown(t.view.reset);
+      await openStats(t);
+      expect(t.takeException(), isNull);
+      expect(find.text('1235'), findsWidgets);
+      expect(find.text('0.40'), findsOneWidget);
+      expect(find.text('0'), findsNothing);
+    });
+
+    testWidgets('bills with unusual dates get a note, alone no chart', (
+      t,
+    ) async {
+      final me = app.me.publicKeyHex;
+      await t.runAsync(
+        () => app.addExpense(
+          g,
+          title: 'Old',
+          amount: 500,
+          payer: me,
+          participants: [me],
+          date: DateTime(1970, 1, 1),
+        ),
+      );
+      await openStats(t);
+      expect(t.takeException(), isNull);
+      expect(
+        find.text(
+          '1 bill is dated more than 10 years from today, so it is left out '
+          'of the chart, the average and the most expensive day.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Spending by month in EUR'), findsNothing);
+      expect(find.text('Spending by day in EUR'), findsNothing);
+      expect(find.text('Most expensive day'), findsNothing);
+      expect(find.text('Average per day'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(GroupStatistics),
+          matching: find.text('Bills'),
+        ),
+        findsOneWidget,
+      );
+    });
   });
 }

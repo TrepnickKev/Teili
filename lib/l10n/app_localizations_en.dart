@@ -1505,6 +1505,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsTopDay => 'Most expensive day';
 
   @override
+  String statsUnusualDates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count bills are dated more than 10 years from today, so they are left out of the chart, the average and the most expensive day.',
+      one: '1 bill is dated more than 10 years from today, so it is left out of the chart, the average and the most expensive day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get statsAveragePerDay => 'Average per day';
 
   @override

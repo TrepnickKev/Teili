@@ -1520,6 +1520,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get statsTopDay => 'Teuerster Tag';
 
   @override
+  String statsUnusualDates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Rechnungen sind mehr als 10 Jahre von heute entfernt datiert und fehlen deshalb im Diagramm, im Durchschnitt und beim teuersten Tag.',
+      one: '1 Rechnung ist mehr als 10 Jahre von heute entfernt datiert und fehlt deshalb im Diagramm, im Durchschnitt und beim teuersten Tag.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get statsAveragePerDay => 'Ø pro Tag';
 
   @override

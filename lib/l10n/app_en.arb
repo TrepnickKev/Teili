@@ -1289,6 +1289,8 @@
   "statsEmpty": "No bills yet, so there is nothing to count. Add a bill and its figures show up here.",
   "statsBills": "Bills",
   "statsTopDay": "Most expensive day",
+  "statsUnusualDates": "{count, plural, =1{1 bill is dated more than 10 years from today, so it is left out of the chart, the average and the most expensive day.} other{{count} bills are dated more than 10 years from today, so they are left out of the chart, the average and the most expensive day.}}",
+  "@statsUnusualDates": {"placeholders": {"count": {"type": "int"}}},
   "statsAveragePerDay": "Average per day",
   "statsAveragePerDaySpoken": "Average per day",
   "statsAveragePerMonth": "Average per month",

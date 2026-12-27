@@ -387,6 +387,7 @@
   "statsEmpty": "Noch keine Rechnungen, also gibt es nichts zu zählen. Füge eine Rechnung hinzu, dann erscheinen hier ihre Zahlen.",
   "statsBills": "Rechnungen",
   "statsTopDay": "Teuerster Tag",
+  "statsUnusualDates": "{count, plural, =1{1 Rechnung ist mehr als 10 Jahre von heute entfernt datiert und fehlt deshalb im Diagramm, im Durchschnitt und beim teuersten Tag.} other{{count} Rechnungen sind mehr als 10 Jahre von heute entfernt datiert und fehlen deshalb im Diagramm, im Durchschnitt und beim teuersten Tag.}}",
   "statsAveragePerDay": "Ø pro Tag",
   "statsAveragePerDaySpoken": "Durchschnitt pro Tag",
   "statsAveragePerMonth": "Ø pro Monat",

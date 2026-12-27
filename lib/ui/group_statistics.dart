@@ -52,22 +52,34 @@ class GroupStatistics extends StatelessWidget {
             day: (d) => DateFormat.MMMd(l.localeName).format(d),
           ),
         ),
-        heading(
-          stats.byMonth
-              ? l.statsByMonth(state.currency)
-              : l.statsByDay(state.currency),
-        ),
-        _PeriodChart(
-          periods: stats.periods,
-          byMonth: stats.byMonth,
-          color: bar,
-          label: (p) =>
-              '${_periodName(p, stats.byMonth, l)}, ${money(p.amount)}',
-          short: (p) => _periodShort(p, stats.byMonth, l),
-          decimal: NumberFormat.decimalPattern(l.localeName)
-              .symbols
-              .DECIMAL_SEP,
-        ),
+        if (stats.periods.isNotEmpty) ...[
+          heading(
+            stats.byMonth
+                ? l.statsByMonth(state.currency)
+                : l.statsByDay(state.currency),
+          ),
+          _PeriodChart(
+            periods: stats.periods,
+            byMonth: stats.byMonth,
+            color: bar,
+            label: (p) =>
+                '${_periodName(p, stats.byMonth, l)}, ${money(p.amount)}',
+            short: (p) => _periodShort(p, stats.byMonth, l),
+            decimal: NumberFormat.decimalPattern(l.localeName)
+                .symbols
+                .DECIMAL_SEP,
+          ),
+        ],
+        if (stats.unusualDates > 0)
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
+            child: Text(
+              l.statsUnusualDates(stats.unusualDates),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         heading(l.statsByCategory),
         for (final c in stats.byCategory)
           _ShareRow(
@@ -152,7 +164,23 @@ class _Tiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final top = stats.topDay!;
+    final top = stats.topDay;
+    // Every bill has an unusual date, so only their number is left to show.
+    if (top == null) {
+      return Row(
+        children: [
+          Expanded(
+            child: StatTile(
+              label: l.statsBills,
+              value: '${stats.bills}',
+              fg: fg,
+            ),
+          ),
+          const SizedBox(width: 8),
+          const Spacer(),
+        ],
+      );
+    }
     return LayoutBuilder(
       builder: (context, box) {
         // Both labels in a third of the row, less the gaps and the tile's
@@ -219,7 +247,8 @@ class _Tiles extends StatelessWidget {
 
 /// Bars for each day or month, the tallest at full height, each with its
 /// amount above it and the first and last period named under them. The
-/// amounts lose their cents when they would not fit otherwise, and with
+/// amounts of 1 and more lose their cents when they would not fit
+/// otherwise, and with
 /// many periods the chart scrolls sideways, opened at the latest one.
 class _PeriodChart extends StatelessWidget {
   const _PeriodChart({
@@ -243,7 +272,9 @@ class _PeriodChart extends StatelessWidget {
   static const height = 140.0;
   static const _side = 16.0;
 
-  String _amount(int minor, bool cents) => cents
+  String _amount(int minor, bool cents) =>
+      // Below 1 the cents stay, so a bar with spending never reads 0.
+      cents || minor < 100
       ? '${minor ~/ 100}$decimal${(minor % 100).toString().padLeft(2, '0')}'
       : '${(minor / 100).round()}';
 

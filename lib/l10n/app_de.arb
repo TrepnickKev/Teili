@@ -400,5 +400,14 @@
   "statsPersonNote": "Der Anteil ist, was von den Rechnungen auf jede Person entfällt. Bezahlt ist, was sie für die Gruppe ausgelegt hat.",
   "statsShare": "Anteil {amount}",
   "statsPaid": "Bezahlt {amount}",
-  "statsBillCount": "{count, plural, =1{1 Rechnung} other{{count} Rechnungen}}"
+  "statsBillCount": "{count, plural, =1{1 Rechnung} other{{count} Rechnungen}}",
+  "homeSortGroups": "Gruppen sortieren",
+  "homeSortLatest": "Letzte Änderung",
+  "homeSortName": "Name",
+  "homeSortFavorites": "Favoriten",
+  "groupFavorite": "Favorit",
+  "groupFavoriteAdd": "Zu Favoriten hinzufügen",
+  "groupFavoriteRemove": "Aus Favoriten entfernen",
+  "groupFavoriteAdded": "Zu Favoriten hinzugefügt",
+  "groupFavoriteRemoved": "Aus Favoriten entfernt"
 }

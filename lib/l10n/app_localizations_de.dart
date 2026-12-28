@@ -1586,4 +1586,31 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get homeSortGroups => 'Gruppen sortieren';
+
+  @override
+  String get homeSortLatest => 'Letzte Änderung';
+
+  @override
+  String get homeSortName => 'Name';
+
+  @override
+  String get homeSortFavorites => 'Favoriten';
+
+  @override
+  String get groupFavorite => 'Favorit';
+
+  @override
+  String get groupFavoriteAdd => 'Zu Favoriten hinzufügen';
+
+  @override
+  String get groupFavoriteRemove => 'Aus Favoriten entfernen';
+
+  @override
+  String get groupFavoriteAdded => 'Zu Favoriten hinzugefügt';
+
+  @override
+  String get groupFavoriteRemoved => 'Aus Favoriten entfernt';
 }

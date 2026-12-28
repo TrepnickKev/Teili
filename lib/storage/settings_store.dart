@@ -102,6 +102,29 @@ class SettingsStore {
     }
   });
 
+  /// How the groups are sorted on the main screen ('name' or
+  /// 'favorites'), or null for the latest change first.
+  Future<String?> groupOrder() => _string('groupOrder');
+
+  Future<void> setGroupOrder(String? order) => _update('settings.json', (json) {
+    if (order == null) {
+      json.remove('groupOrder');
+    } else {
+      json['groupOrder'] = order;
+    }
+  });
+
+  /// The ids of the groups marked as favorites on this phone. Never synced.
+  Future<Set<String>> favorites() async => {
+    ...((await _read('settings.json'))['favorites'] as List? ?? const [])
+        .whereType<String>(),
+  };
+
+  Future<void> setFavorites(Iterable<String> ids) => _update(
+    'settings.json',
+    (json) => json['favorites'] = (ids.toList()..sort()),
+  );
+
   Future<Set<String>> notifiedIds() async => {
     ...((await _read('notified.json'))['ids'] as List? ?? const [])
         .whereType<String>(),

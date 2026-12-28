@@ -1308,5 +1308,14 @@
   "statsPaid": "Paid {amount}",
   "@statsPaid": {"placeholders": {"amount": {"type": "String"}}},
   "statsBillCount": "{count, plural, =1{1 bill} other{{count} bills}}",
-  "@statsBillCount": {"placeholders": {"count": {"type": "int"}}}
+  "@statsBillCount": {"placeholders": {"count": {"type": "int"}}},
+  "homeSortGroups": "Sort groups",
+  "homeSortLatest": "Latest change",
+  "homeSortName": "Name",
+  "homeSortFavorites": "Favorites",
+  "groupFavorite": "Favorite",
+  "groupFavoriteAdd": "Add to favorites",
+  "groupFavoriteRemove": "Remove from favorites",
+  "groupFavoriteAdded": "Added to favorites",
+  "groupFavoriteRemoved": "Removed from favorites"
 }

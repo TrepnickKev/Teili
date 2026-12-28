@@ -2500,6 +2500,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 bill} other{{count} bills}}'**
   String statsBillCount(int count);
+
+  /// No description provided for @homeSortGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort groups'**
+  String get homeSortGroups;
+
+  /// No description provided for @homeSortLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest change'**
+  String get homeSortLatest;
+
+  /// No description provided for @homeSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get homeSortName;
+
+  /// No description provided for @homeSortFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get homeSortFavorites;
+
+  /// No description provided for @groupFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get groupFavorite;
+
+  /// No description provided for @groupFavoriteAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get groupFavoriteAdd;
+
+  /// No description provided for @groupFavoriteRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get groupFavoriteRemove;
+
+  /// No description provided for @groupFavoriteAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to favorites'**
+  String get groupFavoriteAdded;
+
+  /// No description provided for @groupFavoriteRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from favorites'**
+  String get groupFavoriteRemoved;
 }
 
 class _AppLocalizationsDelegate

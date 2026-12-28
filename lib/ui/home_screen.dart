@@ -44,6 +44,25 @@ class HomeScreen extends StatelessWidget {
             ),
             title: const Text('Teili'),
             actions: [
+              if (groups.length > 1)
+                PopupMenuButton<GroupOrder>(
+                  tooltip: l.homeSortGroups,
+                  icon: const Icon(Icons.sort),
+                  initialValue: app.groupOrder,
+                  onSelected: app.setGroupOrder,
+                  itemBuilder: (_) => [
+                    for (final (order, label) in [
+                      (GroupOrder.latest, l.homeSortLatest),
+                      (GroupOrder.name, l.homeSortName),
+                      (GroupOrder.favorites, l.homeSortFavorites),
+                    ])
+                      CheckedPopupMenuItem(
+                        value: order,
+                        checked: app.groupOrder == order,
+                        child: Text(label),
+                      ),
+                  ],
+                ),
               IconButton(
                 tooltip: l.homeJoinGroup,
                 icon: const Icon(Icons.qr_code_scanner),
@@ -423,6 +442,7 @@ class _GroupCard extends StatelessWidget {
     final theme = Theme.of(context);
     final s = group.state;
     final range = s.billDateRange();
+    final favorite = app.isFavorite(group.groupId);
     // The group's picture fills the card under a dark shade, in place of
     // the icon of its kind, once it has arrived.
     final picture = app.pictureOf(group.groupId);
@@ -481,89 +501,134 @@ class _GroupCard extends StatelessWidget {
               ),
             Material(
               type: MaterialType.transparency,
-              child: InkWell(
-                onTap: () {
-                  // Fetch the latest changes while the group opens.
-                  app.syncGroupInBackground(group).ignore();
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          GroupScreen(app: app, groupId: group.groupId),
-                    ),
-                  );
-                },
-                child: SizedBox(
-                  height: cardHeight(context),
-                  child: Padding(
-                    // Room at the end for the large icon, so nothing covers it.
-                    padding: EdgeInsetsDirectional.fromSTEB(
-                      16,
-                      12,
-                      picture == null ? 80 : 16,
-                      12,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                s.name.isEmpty ? l.groupJoining : s.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  color: fg,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              // The dates get a line of their own, so a range
-                              // over two months or years stays whole.
-                              for (final line in [
-                                if (!joined)
-                                  l.homeWaitingForSync
-                                else ...[
-                                  '${l.memberCount(s.activeMembers.length)} · '
-                                      '${l.billCount(s.bills.length)}',
-                                  if (range != null)
-                                    formatDateRange(range.$1, range.$2, l),
-                                ],
-                              ])
-                                Text(
-                                  line,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: fg.withValues(alpha: 0.8),
-                                  ),
-                                ),
-                              if (joined && (s.settledUp || owed > 0)) ...[
-                                const SizedBox(height: 6),
-                                s.settledUp
-                                    ? _BalancePill(
-                                        label: l.homeSettledUp,
-                                        fg: fg,
-                                        background: tint.tile,
-                                        trailing: Icon(
-                                          Icons.check_circle,
-                                          size: 16,
-                                          color: tint.settled,
-                                        ),
-                                      )
-                                    : _BalancePill(
-                                        label: l.groupStatYouOwe,
-                                        value: formatMoney(owed, s.currency, l),
-                                        fg: fg,
-                                        valueColor: tint.owe,
-                                        background: tint.oweTile,
-                                      ),
-                              ],
-                            ],
+              // Screen readers name what the long press does.
+              child: Semantics(
+                onLongPressHint: favorite
+                    ? l.groupFavoriteRemove
+                    : l.groupFavoriteAdd,
+                child: InkWell(
+                  // A long press marks the group as a favorite on this phone,
+                  // or takes the mark away.
+                  onLongPress: () {
+                    final add = !favorite;
+                    app.setFavorite(group.groupId, add).ignore();
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            add ? l.groupFavoriteAdded : l.groupFavoriteRemoved,
                           ),
                         ),
-                      ],
+                      );
+                  },
+                  onTap: () {
+                    // Fetch the latest changes while the group opens.
+                    app.syncGroupInBackground(group).ignore();
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            GroupScreen(app: app, groupId: group.groupId),
+                      ),
+                    );
+                  },
+                  child: SizedBox(
+                    height: cardHeight(context),
+                    child: Padding(
+                      // Room at the end for the large icon, so nothing covers it.
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        16,
+                        12,
+                        picture == null ? 80 : 16,
+                        12,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    // A small star before the name, so it
+                                    // covers neither the icon nor the picture.
+                                    if (favorite) ...[
+                                      Icon(
+                                        Icons.star_rounded,
+                                        size: 18,
+                                        color: fg,
+                                        semanticLabel: l.groupFavorite,
+                                      ),
+                                      const SizedBox(width: 4),
+                                    ],
+                                    Expanded(
+                                      child: Text(
+                                        s.name.isEmpty
+                                            ? l.groupJoining
+                                            : s.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.titleMedium
+                                            ?.copyWith(
+                                              color: fg,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 2),
+                                // The dates get a line of their own, so a range
+                                // over two months or years stays whole.
+                                for (final line in [
+                                  if (!joined)
+                                    l.homeWaitingForSync
+                                  else ...[
+                                    '${l.memberCount(s.activeMembers.length)} · '
+                                        '${l.billCount(s.bills.length)}',
+                                    if (range != null)
+                                      formatDateRange(range.$1, range.$2, l),
+                                  ],
+                                ])
+                                  Text(
+                                    line,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: fg.withValues(alpha: 0.8),
+                                    ),
+                                  ),
+                                if (joined && (s.settledUp || owed > 0)) ...[
+                                  const SizedBox(height: 6),
+                                  s.settledUp
+                                      ? _BalancePill(
+                                          label: l.homeSettledUp,
+                                          fg: fg,
+                                          background: tint.tile,
+                                          trailing: Icon(
+                                            Icons.check_circle,
+                                            size: 16,
+                                            color: tint.settled,
+                                          ),
+                                        )
+                                      : _BalancePill(
+                                          label: l.groupStatYouOwe,
+                                          value: formatMoney(
+                                            owed,
+                                            s.currency,
+                                            l,
+                                          ),
+                                          fg: fg,
+                                          valueColor: tint.owe,
+                                          background: tint.oweTile,
+                                        ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

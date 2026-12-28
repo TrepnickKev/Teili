@@ -257,6 +257,9 @@ Remove them once they are in a changelog.
 - **Group order**: only bills, payments and people joining or leaving move a
   group to the top of the list, no longer its look, picture, name or
   categories.
+- **Sorting and favorites**: the groups can be sorted by latest change, by
+  name or with favorites first. A long press on a card or the group's menu
+  marks a favorite with a star, kept on this phone only.
 
 ## Changelog style
 

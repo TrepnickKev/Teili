@@ -35,7 +35,7 @@ Almost everything below happens on your phone or between the phones of your grou
 | Your groups: name, kind, colour, currency, members, bills, payments and the group key | The bill split itself. Stored in the app's private storage |
 | A background picture chosen for a group | Shown at the top of the group to every member. Made smaller on the phone first, without its metadata such as where it was taken, then sent encrypted with the group key like the bills, over the Wi-Fi and the group's relays. Relays only see ciphertext. Removed for everyone when a member removes it |
 | Addresses of members' phones met on the Wi-Fi, and the relays of each group | To sync again later |
-| Language, appearance, notification setting and which changes you were already told about | UI preferences |
+| Language, appearance, notification setting, how the groups are sorted, which groups you marked as favorites and which changes you were already told about | UI preferences. Never sent, so other members do not see your favorites |
 
 These values are deleted when you uninstall the app. A group is gone for good once every member has deleted it.
 

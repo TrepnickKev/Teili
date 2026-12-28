@@ -1571,4 +1571,31 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get homeSortGroups => 'Sort groups';
+
+  @override
+  String get homeSortLatest => 'Latest change';
+
+  @override
+  String get homeSortName => 'Name';
+
+  @override
+  String get homeSortFavorites => 'Favorites';
+
+  @override
+  String get groupFavorite => 'Favorite';
+
+  @override
+  String get groupFavoriteAdd => 'Add to favorites';
+
+  @override
+  String get groupFavoriteRemove => 'Remove from favorites';
+
+  @override
+  String get groupFavoriteAdded => 'Added to favorites';
+
+  @override
+  String get groupFavoriteRemoved => 'Removed from favorites';
 }

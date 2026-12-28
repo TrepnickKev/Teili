@@ -199,9 +199,34 @@ class AppController extends ChangeNotifier {
     await _settings.setTheme(value == ThemeMode.system ? null : value.name);
   }
 
-  /// The groups by their latest activity on this phone, newest first, and
-  /// by name where that is the same.
-  List<GroupReplica> get groups => sortGroups(_groups.values);
+  /// The groups in [groupOrder].
+  List<GroupReplica> get groups =>
+      sortGroups(_groups.values, order: groupOrder, favorites: favorites);
+
+  /// How the main screen sorts the groups, remembered on this phone.
+  GroupOrder groupOrder = GroupOrder.latest;
+
+  /// The groups marked as favorites on this phone. Never synced, so other
+  /// members do not see them.
+  Set<String> favorites = {};
+
+  Future<void> setGroupOrder(GroupOrder order) async {
+    groupOrder = order;
+    notifyListeners();
+    await _settings.setGroupOrder(
+      order == GroupOrder.latest ? null : order.name,
+    );
+  }
+
+  bool isFavorite(String groupId) => favorites.contains(groupId);
+
+  /// Marks the group as a favorite or takes the mark away.
+  Future<void> setFavorite(String groupId, bool favorite) async {
+    favorites = {...favorites}..remove(groupId);
+    if (favorite) favorites.add(groupId);
+    notifyListeners();
+    await _settings.setFavorites(favorites);
+  }
 
   GroupReplica? group(String id) => _groups[id];
 
@@ -222,9 +247,16 @@ class AppController extends ChangeNotifier {
     displayName = await _identityStore.displayName() ?? '';
     lightningAddress = await _identityStore.lightningAddress();
     await loadAppearance();
+    groupOrder =
+        GroupOrder.values.asNameMap()[await _settings.groupOrder()] ??
+        GroupOrder.latest;
     for (final g in await _groupStore.loadAll()) {
       _groups[g.groupId] = g;
     }
+    // Only groups still on this phone keep their mark.
+    favorites = (await _settings.favorites()).intersection(
+      _groups.keys.toSet(),
+    );
     ready = true;
     notifyListeners();
     await _startBackgroundSync();
@@ -808,7 +840,11 @@ class AppController extends ChangeNotifier {
     _deleted.add(groupId);
     _groups.remove(groupId);
     await _groupStore.delete(groupId);
-    notifyListeners();
+    if (favorites.contains(groupId)) {
+      await setFavorite(groupId, false);
+    } else {
+      notifyListeners();
+    }
   }
 
   /// Starts listening for nearby phones (if not already) and returns the
@@ -1034,14 +1070,63 @@ class _SyncPass {
   bool reached = false;
 }
 
-/// [groups] by [GroupReplica.lastActivity], newest first, then by name and
-/// id, so the order never depends on how they were loaded.
-List<GroupReplica> sortGroups(Iterable<GroupReplica> groups) =>
-    groups.toList()..sort((a, b) {
-      final byTime = b.lastActivity.compareTo(a.lastActivity);
-      if (byTime != 0) return byTime;
-      final byName = a.state.name.toLowerCase().compareTo(
-        b.state.name.toLowerCase(),
-      );
-      return byName != 0 ? byName : a.groupId.compareTo(b.groupId);
-    });
+/// How the main screen sorts the groups.
+enum GroupOrder {
+  /// The latest relevant change first, the default.
+  latest,
+
+  /// By name, ignoring case and with umlauts like their letter.
+  name,
+
+  /// Favorites first, then the others, each by latest change.
+  favorites,
+}
+
+/// How a group name sorts: case does not matter, and letters with marks
+/// sort like their plain letter, the German way (Ä like A, ß like ss).
+String nameSortKey(String name) {
+  const plain = {
+    'ä': 'a', 'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'å': 'a', //
+    'ö': 'o', 'ò': 'o', 'ó': 'o', 'ô': 'o', 'õ': 'o', 'ø': 'o', //
+    'ü': 'u', 'ù': 'u', 'ú': 'u', 'û': 'u', //
+    'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', //
+    'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i', //
+    'ç': 'c', 'ñ': 'n', 'ß': 'ss', 'ÿ': 'y',
+  };
+  final out = StringBuffer();
+  for (final c in name.trim().toLowerCase().split('')) {
+    out.write(plain[c] ?? c);
+  }
+  return out.toString();
+}
+
+/// [groups] in [order]. Ties go by name and then by id, so the order never
+/// depends on how they were loaded.
+List<GroupReplica> sortGroups(
+  Iterable<GroupReplica> groups, {
+  GroupOrder order = GroupOrder.latest,
+  Set<String> favorites = const {},
+}) => groups.toList()
+  ..sort((a, b) {
+    int byName() {
+      final n = nameSortKey(a.state.name).compareTo(nameSortKey(b.state.name));
+      return n != 0 ? n : a.groupId.compareTo(b.groupId);
+    }
+
+    int byTime() {
+      final t = b.lastActivity.compareTo(a.lastActivity);
+      return t != 0 ? t : byName();
+    }
+
+    switch (order) {
+      case GroupOrder.latest:
+        return byTime();
+      case GroupOrder.name:
+        return byName();
+      case GroupOrder.favorites:
+        final fa = favorites.contains(a.groupId);
+        final fb = favorites.contains(b.groupId);
+        if (fa != fb) return fa ? -1 : 1;
+        return byTime();
+    }
+  });

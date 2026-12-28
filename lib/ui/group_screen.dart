@@ -135,6 +135,10 @@ class GroupScreen extends StatelessWidget {
                         ),
                       ),
                       'delete' => _delete(context),
+                      'favorite' => app.setFavorite(
+                        groupId,
+                        !app.isFavorite(groupId),
+                      ),
                       _ => null,
                     },
                     itemBuilder: (_) => [
@@ -165,6 +169,14 @@ class GroupScreen extends StatelessWidget {
                           value: 'code',
                           child: Text(l.groupSyncWithCode),
                         ),
+                      PopupMenuItem(
+                        value: 'favorite',
+                        child: Text(
+                          app.isFavorite(groupId)
+                              ? l.groupFavoriteRemove
+                              : l.groupFavoriteAdd,
+                        ),
+                      ),
                       PopupMenuItem(
                         value: 'delete',
                         child: Text(l.groupDeleteFromPhone),

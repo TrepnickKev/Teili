@@ -37,7 +37,7 @@ Vorab das Wichtigste. Fast alles, was unten beschrieben ist, passiert auf deinem
 | Deine Gruppen: Name, Art, Farbe, Währung, Mitglieder, Rechnungen, Zahlungen und der Gruppenschlüssel | Das eigentliche Aufteilen. Liegt im privaten Speicher der App |
 | Ein Hintergrundbild für eine Gruppe | Wird allen Mitgliedern oben in der Gruppe angezeigt. Wird vorher auf dem Handy verkleinert und ohne Metadaten wie den Aufnahmeort mit dem Gruppenschlüssel verschlüsselt gesendet, wie die Rechnungen, im WLAN und über die Relays der Gruppe. Relays sehen nur verschlüsselte Daten. Entfernt es ein Mitglied, ist es für alle weg |
 | Adressen von Handys anderer Mitglieder, die Teili im WLAN getroffen hat, und die Relays jeder Gruppe | Um später wieder zu synchronisieren |
-| Sprache, Darstellung, Benachrichtigungs-Einstellung und welche Änderungen dir schon gemeldet wurden | Einstellungen der App |
+| Sprache, Darstellung, Benachrichtigungs-Einstellung, wie die Gruppen sortiert sind, welche Gruppen du als Favoriten markiert hast und welche Änderungen dir schon gemeldet wurden | Einstellungen der App. Werden nie gesendet, andere Mitglieder sehen deine Favoriten also nicht |
 
 Alles davon wird gelöscht, wenn du die App deinstallierst. Eine Gruppe ist endgültig weg, sobald alle Mitglieder sie gelöscht haben.
 

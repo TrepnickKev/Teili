@@ -268,7 +268,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groupInvite => 'Jemanden einladen';
 
   @override
-  String get groupSyncMode => 'Sync-Art';
+  String get groupSyncMode => 'Art der Synchronisation';
 
   @override
   String get groupDeleteFromPhone => 'Von diesem Handy löschen';
@@ -353,11 +353,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncModeNostrInfo =>
-      'Alle Mitglieder bleiben auf dem neuesten Stand, egal wo sie sind. Öffentliche Nostr-Relays geben die Änderungen weiter. Sie speichern nur verschlüsselte Einträge, die nach 90 Tagen ablaufen, und können sie nicht lesen.';
+      'Alle Mitglieder bleiben auf dem neuesten Stand, egal wo sie sind. Öffentliche Nostr-Relays geben die Änderungen weiter. Sie speichern nur verschlüsselte Einträge und können sie nicht lesen. Nach 90 Tagen laufen die Einträge ab.';
 
   @override
   String get syncModeWlanInfo =>
-      'Nichts verlässt dein WLAN, aber Handys synchronisieren sich nur, wenn zwei Mitglieder Teili gleichzeitig im selben Netz offen haben. Unterwegs hinzugefügte Rechnungen tauchen erst später auf, neue Mitglieder sehen nichts, bis sie jemanden aus der Gruppe treffen, und solange die App geschlossen ist, gibt es keine Benachrichtigungen.';
+      'Nichts verlässt dein WLAN, aber Handys synchronisieren sich nur, wenn zwei Mitglieder Teili gleichzeitig im selben Netz offen haben. Unterwegs hinzugefügte Rechnungen tauchen erst später auf. Neue Mitglieder sehen nichts, bis sie jemanden aus der Gruppe treffen. Solange die App geschlossen ist, gibt es keine Benachrichtigungen.';
 
   @override
   String get syncModeForEveryone =>
@@ -828,7 +828,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String lightningDidPayText(String name, String amount) {
-    return 'Wenn ja, hält Teili fest, dass du $name $amount gezahlt hast, und die Salden ändern sich für alle in der Gruppe.';
+    return 'Wenn ja, hält Teili fest, dass du $name $amount gezahlt hast. Die Salden ändern sich dann für alle in der Gruppe.';
   }
 
   @override
@@ -1266,7 +1266,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String managedRemoveText(String guardian, String name) {
-    return '$guardian bleibt in der Gruppe, und alle Rechnungen bleiben, wie sie sind. $guardian kann $name dann nur nicht mehr ändern oder übergeben.';
+    return '$guardian bleibt in der Gruppe und alle Rechnungen bleiben, wie sie sind. $guardian kann $name dann nur nicht mehr ändern oder übergeben.';
   }
 
   @override

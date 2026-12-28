@@ -273,6 +273,8 @@ space after the emoji.
   no "Geändert", as in "⭐Der Sync-Knopf synchronisiert sofort". 🩹 lines
   start with "Ein Fehler wurde behoben", as in "🩹Ein Fehler wurde behoben,
   durch den Rechnungen doppelt gespeichert wurden".
+- No comma before "and" or "und". Where German needs one to close a
+  clause, split the sentence instead.
 - Small cosmetic changes, such as a logo or an icon in a new place, are
   not listed. Only what changes how Teili is used goes in.
 

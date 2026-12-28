@@ -178,7 +178,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsNotificationsInfo =>
-      'Tells you about new bills and members while Teili is closed. Teili checks the Nostr relays about every 15 minutes, and Android may wait longer to save battery. Groups set to Wi-Fi only are not checked.';
+      'Tells you about new bills and members while Teili is closed. Teili checks the Nostr relays about every 15 minutes. Android may wait longer to save battery. Groups set to Wi-Fi only are not checked.';
 
   @override
   String get settingsNotificationsAndroidOnly =>
@@ -349,11 +349,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncModeNostrInfo =>
-      'Members stay up to date wherever they are. Public Nostr relays pass the changes on. They only store encrypted entries that expire after 90 days, and they cannot read them.';
+      'Members stay up to date wherever they are. Public Nostr relays pass the changes on. They only store encrypted entries that expire after 90 days and cannot read them.';
 
   @override
   String get syncModeWlanInfo =>
-      'Nothing leaves your Wi-Fi, but phones only sync when two members have Teili open on the same network at the same time. Bills added on the go show up later, new members see nothing until they meet someone from the group, and there are no notifications while the app is closed.';
+      'Nothing leaves your Wi-Fi, but phones only sync when two members have Teili open on the same network at the same time. Bills added on the go show up later. New members see nothing until they meet someone from the group. While the app is closed there are no notifications.';
 
   @override
   String get syncModeForEveryone =>
@@ -814,7 +814,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lightningDidPayText(String name, String amount) {
-    return 'If yes, Teili records that you paid $name $amount, and the balances update for everyone in the group.';
+    return 'If yes, Teili records that you paid $name $amount. The balances then update for everyone in the group.';
   }
 
   @override
@@ -1251,7 +1251,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String managedRemoveText(String guardian, String name) {
-    return '$guardian stays in the group, and all bills stay as they are. $guardian just can\'t change $name or hand $name over any more.';
+    return '$guardian stays in the group and all bills stay as they are. $guardian just can\'t change $name or hand $name over any more.';
   }
 
   @override

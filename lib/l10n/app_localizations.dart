@@ -368,7 +368,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsNotificationsInfo.
   ///
   /// In en, this message translates to:
-  /// **'Tells you about new bills and members while Teili is closed. Teili checks the Nostr relays about every 15 minutes, and Android may wait longer to save battery. Groups set to Wi-Fi only are not checked.'**
+  /// **'Tells you about new bills and members while Teili is closed. Teili checks the Nostr relays about every 15 minutes. Android may wait longer to save battery. Groups set to Wi-Fi only are not checked.'**
   String get settingsNotificationsInfo;
 
   /// No description provided for @settingsNotificationsAndroidOnly.
@@ -674,13 +674,13 @@ abstract class AppLocalizations {
   /// No description provided for @syncModeNostrInfo.
   ///
   /// In en, this message translates to:
-  /// **'Members stay up to date wherever they are. Public Nostr relays pass the changes on. They only store encrypted entries that expire after 90 days, and they cannot read them.'**
+  /// **'Members stay up to date wherever they are. Public Nostr relays pass the changes on. They only store encrypted entries that expire after 90 days and cannot read them.'**
   String get syncModeNostrInfo;
 
   /// No description provided for @syncModeWlanInfo.
   ///
   /// In en, this message translates to:
-  /// **'Nothing leaves your Wi-Fi, but phones only sync when two members have Teili open on the same network at the same time. Bills added on the go show up later, new members see nothing until they meet someone from the group, and there are no notifications while the app is closed.'**
+  /// **'Nothing leaves your Wi-Fi, but phones only sync when two members have Teili open on the same network at the same time. Bills added on the go show up later. New members see nothing until they meet someone from the group. While the app is closed there are no notifications.'**
   String get syncModeWlanInfo;
 
   /// No description provided for @syncModeForEveryone.
@@ -1406,7 +1406,7 @@ abstract class AppLocalizations {
   /// No description provided for @lightningDidPayText.
   ///
   /// In en, this message translates to:
-  /// **'If yes, Teili records that you paid {name} {amount}, and the balances update for everyone in the group.'**
+  /// **'If yes, Teili records that you paid {name} {amount}. The balances then update for everyone in the group.'**
   String lightningDidPayText(String name, String amount);
 
   /// No description provided for @lightningYesPaid.
@@ -2012,7 +2012,7 @@ abstract class AppLocalizations {
   /// No description provided for @managedRemoveText.
   ///
   /// In en, this message translates to:
-  /// **'{guardian} stays in the group, and all bills stay as they are. {guardian} just can\'t change {name} or hand {name} over any more.'**
+  /// **'{guardian} stays in the group and all bills stay as they are. {guardian} just can\'t change {name} or hand {name} over any more.'**
   String managedRemoveText(String guardian, String name);
 
   /// No description provided for @managedRemoveConfirm.

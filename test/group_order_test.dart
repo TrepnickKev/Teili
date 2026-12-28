@@ -258,4 +258,107 @@ void main() {
       expect(moved.lastActivity, billTime);
     });
   });
+
+  group('a group moved to a new phone in parts', () {
+    late GroupReplica trip;
+    late int billTime;
+    late List<GroupEvent> renames, bills;
+
+    setUp(() async {
+      trip = await newGroup('Trip');
+      await bill(trip, alice);
+      billTime = trip.events.last.timestamp;
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      await trip.append(alice, EventType.groupRenamed, {'name': 'Trip'});
+      await bill(trip, alice);
+      renames = [
+        for (final e in trip.events)
+          if (!GroupReplica.isRelevant(e.type)) e,
+      ];
+      bills = [
+        for (final e in trip.events)
+          if (GroupReplica.isRelevant(e.type)) e,
+      ];
+      // The move happens a while after the last entry.
+      clock = trip.events.last.timestamp + 100000;
+    });
+
+    GroupReplica restored() => GroupReplica(
+      groupId: trip.groupId,
+      groupKey: trip.groupKey,
+      lastActivity: 0,
+    );
+
+    int newestBill() =>
+        bills.map((e) => e.timestamp).reduce((a, b) => a > b ? a : b);
+
+    test('a first part without bills, then the bills', () async {
+      final moved = restored();
+      await moved.merge(renames);
+      clock += 5000;
+      await moved.merge(bills);
+      expect(moved.lastActivity, newestBill());
+    });
+
+    test('a first part with an old bill, then more history', () async {
+      final moved = restored();
+      await moved.merge([
+        bills.firstWhere((e) => e.type == EventType.expenseAdded),
+      ]);
+      expect(moved.lastActivity, billTime);
+      clock += 5000;
+      await moved.merge(trip.events);
+      expect(moved.lastActivity, newestBill());
+    });
+
+    test('real news after the move counts from when it arrives', () async {
+      // Held since just after the history, so Bob's later bill is news.
+      final moved = GroupReplica(
+        groupId: trip.groupId,
+        groupKey: trip.groupKey,
+        lastActivity: 0,
+        heldSince: newestBill() + 1,
+      );
+      await moved.merge(trip.events);
+      expect(moved.lastActivity, newestBill());
+      final bobs = await joinFromInvite(bob, 'Bob', inviteFrom(trip, alice));
+      await syncInMemory(trip, bobs);
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      await bill(bobs, bob);
+      clock = newestBill() + 500000;
+      await moved.merge(bobs.events);
+      expect(moved.lastActivity, clock);
+    });
+
+    test('a clock in the future never pins it to the top', () async {
+      // A group held for long. Bob's phone is ahead of this one, whose
+      // clock reads 5000, so his entries count from when they arrive.
+      final held = GroupReplica(
+        groupId: trip.groupId,
+        groupKey: trip.groupKey,
+        lastActivity: 0,
+        heldSince: 1,
+      );
+      clock = 5000;
+      await held.merge(trip.events);
+      expect(held.lastActivity, 5000);
+      // History that claims a time later than now counts as now at most.
+      final moved = GroupReplica(
+        groupId: trip.groupId,
+        groupKey: trip.groupKey,
+        lastActivity: 0,
+        heldSince: 1000000000000000,
+      );
+      await moved.merge(trip.events);
+      expect(moved.lastActivity, 5000);
+    });
+
+    test('heldSince is kept when saved and loaded', () async {
+      final moved = restored();
+      await moved.merge(trip.events);
+      final loaded = GroupReplica.fromJson(moved.toJson());
+      expect(loaded.heldSince, moved.heldSince);
+      expect(loaded.lastActivity, moved.lastActivity);
+    });
+  });
 }

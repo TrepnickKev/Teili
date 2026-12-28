@@ -104,6 +104,28 @@ void main() {
     expect(g['A']!.toJson().toString(), isNot(contains('favorite')));
   });
 
+  test('a group that fails to load once keeps its mark', () async {
+    final g = await made(['A', 'B']);
+    final a = g['A']!.groupId, b = g['B']!.groupId;
+    await app.setFavorite(a, true);
+    final file = dir
+        .listSync(recursive: true)
+        .whereType<File>()
+        .firstWhere((f) => f.path.endsWith('$a.json'));
+    final good = await file.readAsString();
+    // One start, A's file cannot be read, and B is marked meanwhile.
+    await file.writeAsString('{broken');
+    final once = controller();
+    await once.init();
+    expect(once.groups.map((x) => x.groupId), [b]);
+    await once.setFavorite(b, true);
+    await file.writeAsString(good);
+    final again = controller();
+    await again.init();
+    expect(again.favorites, {a, b});
+    expect(again.isFavorite(a), isTrue);
+  });
+
   test('deleting a group removes its mark', () async {
     final g = await made(['A', 'B']);
     await app.setFavorite(g['A']!.groupId, true);

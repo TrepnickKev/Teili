@@ -24,6 +24,7 @@ class GroupReplica {
     Iterable<String> peerAddresses = const [],
     Iterable<String> bootstrapRelays = const [],
     int? lastActivity,
+    int? heldSince,
     Uint8List? pictureBytes,
     Map<String, PictureOnRelay> pictureOnRelays = const {},
   }) : // The parameter keeps a public name for callers.
@@ -36,10 +37,19 @@ class GroupReplica {
     for (final e in events) {
       _insert(e);
     }
+    // A new, joined or restored group is held from now on. A copy saved
+    // before heldSince existed treats every entry as news, as it did.
+    this.heldSince = heldSince ?? (_events.isEmpty ? now() : 0);
     // A new or just joined group counts from now.
     this.lastActivity =
         lastActivity ?? (_events.isEmpty ? now() : _latestTimestamp());
   }
+
+  /// When this phone first held the group, by its own clock. Entries that
+  /// arrive later but were written before it are history, as when the
+  /// group moves to a new phone in several parts, and count from their own
+  /// time instead of from when they arrive. Local only, never synced.
+  late final int heldSince;
 
   /// Clock for [lastActivity], replaceable in tests.
   static int Function() now = () => DateTime.now().millisecondsSinceEpoch;
@@ -80,9 +90,8 @@ class GroupReplica {
     EventType.groupPictureRemoved => false,
   };
 
-  // For a copy saved before lastActivity existed, or the first history of
-  // a group, the newest time a relevant event claims, but never later than
-  // now.
+  // For a copy saved before lastActivity existed, the newest time a
+  // relevant event claims, but never later than now.
   int _latestTimestamp() {
     final latest = _events.values.fold(
       0,
@@ -287,9 +296,7 @@ class GroupReplica {
 
   /// Verifies and adds events from a peer. Returns how many were new.
   Future<int> merge(Iterable<GroupEvent> incoming) async {
-    final first = _events.isEmpty;
     var added = 0;
-    var relevant = false;
     for (final e in incoming) {
       if (e.groupId != groupId || _events.containsKey(e.id)) continue;
       final taken = _byAuthor[e.author]?[e.seq];
@@ -302,17 +309,16 @@ class GroupReplica {
       if (!await e.verify()) continue;
       _insert(e);
       added++;
-      if (isRelevant(e.type)) relevant = true;
-    }
-    if (relevant) {
-      // The first history of a group, as after moving to a new phone, is
-      // not news. It counts from its newest entry, and a group joined just
-      // now keeps its join time.
-      lastActivity = first
-          ? (_latestTimestamp() > lastActivity
-                ? _latestTimestamp()
-                : lastActivity)
-          : now();
+      if (!isRelevant(e.type)) continue;
+      // History written before this phone held the group, which a move to
+      // a new phone or a join brings in parts, counts from its own time,
+      // never later than now. Anything else is news and counts from now,
+      // so a member with a wrong clock moves nothing.
+      final n = now();
+      final at = e.timestamp < heldSince
+          ? (e.timestamp > n ? n : e.timestamp)
+          : n;
+      if (at > lastActivity) lastActivity = at;
     }
     return added;
   }
@@ -384,6 +390,7 @@ class GroupReplica {
     'peerAddresses': peerAddresses,
     if (bootstrapRelays.isNotEmpty) 'bootstrapRelays': bootstrapRelays,
     'lastActivity': lastActivity,
+    'heldSince': heldSince,
     // Only the picture the log asks for is kept, an old one is dropped.
     if (picture case final bytes?) 'picture': base64.encode(bytes),
     if (picture != null && pictureOnRelays.isNotEmpty)
@@ -410,6 +417,7 @@ class GroupReplica {
       ...((json['bootstrapRelays'] as List?) ?? const []).whereType<String>(),
     ],
     lastActivity: (json['lastActivity'] as num?)?.toInt(),
+    heldSince: (json['heldSince'] as num?)?.toInt(),
     pictureBytes: switch (json['picture']) {
       final String b64 => base64.decode(b64),
       _ => null,

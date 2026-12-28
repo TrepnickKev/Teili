@@ -253,10 +253,9 @@ class AppController extends ChangeNotifier {
     for (final g in await _groupStore.loadAll()) {
       _groups[g.groupId] = g;
     }
-    // Only groups still on this phone keep their mark.
-    favorites = (await _settings.favorites()).intersection(
-      _groups.keys.toSet(),
-    );
+    // Kept as stored, also for a group that could not be read this time,
+    // so its mark is still there once it loads again.
+    favorites = await _settings.favorites();
     ready = true;
     notifyListeners();
     await _startBackgroundSync();

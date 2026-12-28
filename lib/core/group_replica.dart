@@ -44,19 +44,49 @@ class GroupReplica {
   /// Clock for [lastActivity], replaceable in tests.
   static int Function() now = () => DateTime.now().millisecondsSinceEpoch;
 
-  /// When this phone last wrote or received an event of the group, in
-  /// milliseconds since 1970. The groups are listed by it, newest first.
+  /// When this phone last wrote or received a relevant event of the group
+  /// (see [isRelevant]), in milliseconds since 1970. The groups are listed
+  /// by it, newest first.
   /// Taken from this phone's own clock, so a member whose clock is wrong
   /// cannot move a group to the top on other phones. Local only, never
   /// synced.
   late int lastActivity;
 
-  // For a copy saved before lastActivity existed, the newest time an event
-  // claims, but never later than now.
+  /// Whether an event of [type] moves the group to the top of the list:
+  /// bills and payments added, edited or deleted, the group created, and
+  /// people joining, added, taking over their place or leaving. Its look,
+  /// name, categories, members' names, guardians and settings do not.
+  static bool isRelevant(EventType type) => switch (type) {
+    EventType.groupCreated ||
+    EventType.memberJoined ||
+    EventType.memberManaged ||
+    EventType.memberClaimed ||
+    EventType.memberLeft ||
+    EventType.expenseAdded ||
+    EventType.expenseEdited ||
+    EventType.expenseDeleted => true,
+    EventType.groupRenamed ||
+    EventType.memberRenamed ||
+    EventType.groupSettings ||
+    EventType.managedRenamed ||
+    EventType.guardianAdded ||
+    EventType.guardianRemoved ||
+    EventType.handoverOffered ||
+    EventType.categoryCreated ||
+    EventType.categoryRenamed ||
+    EventType.categoryRemoved ||
+    EventType.groupStyled ||
+    EventType.groupPictureSet ||
+    EventType.groupPictureRemoved => false,
+  };
+
+  // For a copy saved before lastActivity existed, or the first history of
+  // a group, the newest time a relevant event claims, but never later than
+  // now.
   int _latestTimestamp() {
     final latest = _events.values.fold(
       0,
-      (m, e) => e.timestamp > m ? e.timestamp : m,
+      (m, e) => isRelevant(e.type) && e.timestamp > m ? e.timestamp : m,
     );
     final n = now();
     return latest > n ? n : latest;
@@ -244,7 +274,7 @@ class GroupReplica {
       return _append(me, type, body, minLamport: minLamport);
     }
     _insert(event);
-    lastActivity = now();
+    if (isRelevant(type)) lastActivity = now();
     return event;
   }
 
@@ -259,6 +289,7 @@ class GroupReplica {
   Future<int> merge(Iterable<GroupEvent> incoming) async {
     final first = _events.isEmpty;
     var added = 0;
+    var relevant = false;
     for (final e in incoming) {
       if (e.groupId != groupId || _events.containsKey(e.id)) continue;
       final taken = _byAuthor[e.author]?[e.seq];
@@ -271,8 +302,9 @@ class GroupReplica {
       if (!await e.verify()) continue;
       _insert(e);
       added++;
+      if (isRelevant(e.type)) relevant = true;
     }
-    if (added > 0) {
+    if (relevant) {
       // The first history of a group, as after moving to a new phone, is
       // not news. It counts from its newest entry, and a group joined just
       // now keeps its join time.

@@ -23,49 +23,60 @@ void main() {
     bob = await Identity.generate();
   });
 
-  Future<GroupReplica> group(String name) =>
+  Future<GroupReplica> newGroup(String name) =>
       GroupReplica.found(creator: alice, name: name, creatorName: 'Alice');
+
+  var bills = 0;
+  Future<void> bill(GroupReplica g, Identity who) =>
+      g.append(who, EventType.expenseAdded, {
+        'expenseId': 'x${bills++}',
+        'title': 'Dinner',
+        'amount': 6000,
+        'payer': who.publicKeyHex,
+        'participants': [who.publicKeyHex],
+        'date': 1,
+      });
 
   List<String> names(Iterable<GroupReplica> gs) => [
     for (final g in sortGroups(gs)) g.state.name,
   ];
 
   test('the group changed last comes first', () async {
-    final trip = await group('Trip');
+    final trip = await newGroup('Trip');
     clock = 2000;
-    final flat = await group('Flat');
+    final flat = await newGroup('Flat');
     expect(names([trip, flat]), ['Flat', 'Trip']);
     clock = 3000;
-    await trip.append(alice, EventType.groupRenamed, {'name': 'Trip'});
+    await bill(trip, alice);
     expect(names([trip, flat]), ['Trip', 'Flat']);
   });
 
   test('a sync that brings news moves the group up', () async {
-    final trip = await group('Trip');
+    final trip = await newGroup('Trip');
     clock = 2000;
-    final flat = await group('Flat');
+    final flat = await newGroup('Flat');
     clock = 3000;
     final bobsTrip = await joinFromInvite(bob, 'Bob', inviteFrom(trip, alice));
     await syncInMemory(trip, bobsTrip);
     expect(names([trip, flat]), ['Trip', 'Flat']);
     // Nothing new, nothing moves.
     clock = 4000;
-    await flat.append(alice, EventType.groupRenamed, {'name': 'Flat'});
+    await bill(flat, alice);
     clock = 5000;
     await syncInMemory(trip, bobsTrip);
     expect(names([trip, flat]), ['Flat', 'Trip']);
   });
 
   test('a member with a wrong clock does not move it to the top', () async {
-    final trip = await group('Trip');
+    final trip = await newGroup('Trip');
     final bobsTrip = await joinFromInvite(bob, 'Bob', inviteFrom(trip, alice));
     await syncInMemory(trip, bobsTrip);
     clock = 2000;
-    final flat = await group('Flat');
+    final flat = await newGroup('Flat');
     // Bob's phone thinks it is next year. Alice's phone counts when it got
     // his entry, which is before Flat was made.
     clock = 1500;
-    await bobsTrip.append(bob, EventType.groupRenamed, {'name': 'Trip'});
+    await bill(bobsTrip, bob);
     clock = 1800;
     await syncInMemory(trip, bobsTrip);
     expect(trip.lastActivity, 1800);
@@ -73,21 +84,21 @@ void main() {
   });
 
   test('the same time goes by name', () async {
-    final b = await group('beta');
-    final a = await group('Alpha');
-    final c = await group('Gamma');
+    final b = await newGroup('beta');
+    final a = await newGroup('Alpha');
+    final c = await newGroup('Gamma');
     expect(names([c, b, a]), ['Alpha', 'beta', 'Gamma']);
   });
 
   test('it is kept when saved and loaded', () async {
-    final trip = await group('Trip');
+    final trip = await newGroup('Trip');
     clock = 9000;
     final loaded = GroupReplica.fromJson(trip.toJson());
     expect(loaded.lastActivity, 1000);
   });
 
   test('a copy saved before uses its newest entry, never the future', () async {
-    final trip = await group('Trip');
+    final trip = await newGroup('Trip');
     final json = trip.toJson()..remove('lastActivity');
     final newest = trip.events
         .map((e) => e.timestamp)
@@ -101,7 +112,7 @@ void main() {
   test(
     'a moved group counts from its history, a joined one from now',
     () async {
-      final trip = await group('Trip');
+      final trip = await newGroup('Trip');
       final newest = trip.events
           .map((e) => e.timestamp)
           .reduce((a, b) => a > b ? a : b);
@@ -122,4 +133,129 @@ void main() {
       expect(joined.lastActivity, newest + 100000);
     },
   );
+
+  group('only relevant changes move a group', () {
+    // Each change made on Alice's phone, at 3000, after Flat at 2000.
+    final changes = <String, (bool, Future<void> Function(GroupReplica))>{
+      'a bill added': (true, (g) => bill(g, alice)),
+      'a bill edited': (
+        true,
+        (g) async {
+          await bill(g, alice);
+          clock = 3000;
+          await g.append(alice, EventType.expenseEdited, {
+            'expenseId': 'x${bills - 1}',
+            'amount': 100,
+          });
+        },
+      ),
+      'a bill deleted': (
+        true,
+        (g) => g.append(alice, EventType.expenseDeleted, {'expenseId': 'x0'}),
+      ),
+      'a person added': (
+        true,
+        (g) => g.append(alice, EventType.memberManaged, {
+          'memberId': 'kid',
+          'name': 'Kid',
+        }),
+      ),
+      'a member leaving': (
+        true,
+        (g) => g.append(alice, EventType.memberLeft, {
+          'memberId': alice.publicKeyHex,
+        }),
+      ),
+      'the kind and colour': (
+        false,
+        (g) => g.append(alice, EventType.groupStyled, {'type': 'travel'}),
+      ),
+      'a picture set': (
+        false,
+        (g) => g.append(alice, EventType.groupPictureSet, {
+          'hash': 'ab',
+          'mime': 'image/jpeg',
+          'size': 1,
+        }),
+      ),
+      'a picture removed': (
+        false,
+        (g) => g.append(alice, EventType.groupPictureRemoved, {}),
+      ),
+      'a rename': (
+        false,
+        // The same name, so the order shows only the time.
+        (g) => g.append(alice, EventType.groupRenamed, {'name': 'Trip'}),
+      ),
+      'a category': (
+        false,
+        (g) => g.append(alice, EventType.categoryCreated, {
+          'categoryId': 'c',
+          'name': 'Food',
+        }),
+      ),
+      'a member renamed': (
+        false,
+        (g) => g.append(alice, EventType.memberRenamed, {'name': 'Ali'}),
+      ),
+      'the relays': (
+        false,
+        (g) => g.append(alice, EventType.groupSettings, {
+          'nostrRelays': ['wss://x'],
+        }),
+      ),
+    };
+
+    for (final MapEntry(key: what, value: (moves, change)) in changes.entries) {
+      test('$what ${moves ? 'moves' : 'does not move'} it, own', () async {
+        final trip = await newGroup('Trip');
+        clock = 2000;
+        final flat = await newGroup('Flat');
+        clock = 3000;
+        await change(trip);
+        expect(
+          names([trip, flat]),
+          moves ? ['Trip', 'Flat'] : ['Flat', 'Trip'],
+        );
+      });
+
+      test('$what ${moves ? 'moves' : 'does not move'} it, synced', () async {
+        final trip = await newGroup('Trip');
+        final bobsTrip = await joinFromInvite(
+          bob,
+          'Bob',
+          inviteFrom(trip, alice),
+        );
+        await syncInMemory(trip, bobsTrip);
+        clock = 2000;
+        final flat = await newGroup('Flat');
+        // Alice changes Trip on her phone, Bob's phone gets it at 3000.
+        final bobsFlat = flat;
+        clock = 1500;
+        await change(trip);
+        clock = 3000;
+        await syncInMemory(trip, bobsTrip);
+        expect(
+          names([bobsTrip, bobsFlat]),
+          moves ? ['Trip', 'Flat'] : ['Flat', 'Trip'],
+        );
+      });
+    }
+
+    test('a moved group counts from its last relevant entry', () async {
+      final trip = await newGroup('Trip');
+      await bill(trip, alice);
+      final billTime = trip.events.last.timestamp;
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      await trip.append(alice, EventType.groupRenamed, {'name': 'Tour'});
+      clock = trip.events.last.timestamp + 100000;
+      final moved = GroupReplica(
+        groupId: trip.groupId,
+        groupKey: trip.groupKey,
+        lastActivity: 0,
+      );
+      await moved.merge(trip.events);
+      expect(moved.lastActivity, billTime);
+    });
+  });
 }

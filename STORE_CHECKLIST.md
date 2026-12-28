@@ -254,6 +254,10 @@ always take the way through the join page.
 Things the next release's changelog has to say, collected as they come up.
 Remove them once they are in a changelog.
 
+- **Group order**: only bills, payments and people joining or leaving move a
+  group to the top of the list, no longer its look, picture, name or
+  categories.
+
 ## Changelog style
 
 The changelogs in `fastlane/metadata/android/*/changelogs` have one line per

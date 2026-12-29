@@ -133,7 +133,7 @@ class HomeScreen extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final name = TextEditingController();
     final currency = TextEditingController(text: 'EUR');
-    var type = GroupType.other;
+    String? icon;
     GroupColor? color;
     final ok = await showDialog<bool>(
       context: context,
@@ -149,6 +149,8 @@ class HomeScreen extends StatelessWidget {
                 controller: name,
                 autofocus: true,
                 decoration: InputDecoration(labelText: l.homeGroupNameLabel),
+                // The automatic icon follows the name as it is typed.
+                onChanged: (_) => setState(() {}),
               ),
               TextField(
                 controller: currency,
@@ -156,12 +158,13 @@ class HomeScreen extends StatelessWidget {
                 decoration: InputDecoration(labelText: l.homeCurrencyLabel),
               ),
               const SizedBox(height: 20),
-              GroupTypePicker(
+              GroupLookPicker(
                 groupId: '',
-                type: type,
+                name: name.text,
+                icon: icon,
                 color: color,
-                onChanged: (t, c) => setState(() {
-                  type = t;
+                onChanged: (i, c) => setState(() {
+                  icon = i;
                   color = c;
                 }),
               ),
@@ -184,7 +187,7 @@ class HomeScreen extends StatelessWidget {
     final g = await app.createGroup(
       name.text,
       currency.text.trim().toUpperCase(),
-      type: type,
+      icon: icon,
       color: color,
     );
     if (!context.mounted) return;
@@ -497,7 +500,7 @@ class _GroupCard extends StatelessWidget {
               PositionedDirectional(
                 end: -12,
                 bottom: -30,
-                child: GroupMark(type: s.type, size: 124, color: tint.mark),
+                child: GroupMark(icon: s.icon, size: 124, color: tint.mark),
               ),
             Material(
               type: MaterialType.transparency,

@@ -1412,48 +1412,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get groupTypeTravel => 'Reise';
-
-  @override
-  String get groupTypeTrip => 'Ausflug';
-
-  @override
-  String get groupTypeHome => 'Zuhause';
-
-  @override
-  String get groupTypeCouple => 'Paar';
-
-  @override
-  String get groupTypeFamily => 'Familie';
-
-  @override
-  String get groupTypeFriends => 'Freunde';
-
-  @override
-  String get groupTypeParty => 'Feier';
-
-  @override
-  String get groupTypeFood => 'Essen';
-
-  @override
-  String get groupTypeSports => 'Sport';
-
-  @override
-  String get groupTypeGaming => 'Gaming';
-
-  @override
-  String get groupTypeCrafts => 'Basteln';
-
-  @override
-  String get groupTypeHandyman => 'Heimwerken';
-
-  @override
-  String get groupTypeWork => 'Projekt';
-
-  @override
-  String get groupTypeOther => 'Sonstiges';
-
-  @override
   String get groupColorBlue => 'Blau';
 
   @override
@@ -1499,13 +1457,82 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groupLook => 'Aussehen und Bild';
 
   @override
-  String get groupLookType => 'Art der Gruppe';
-
-  @override
   String get groupLookColor => 'Farbe';
 
   @override
-  String get groupLookColorOfType => 'Farbe der Art';
+  String get groupLookIcon => 'Symbol';
+
+  @override
+  String get groupLookColorAuto => 'Automatische Farbe';
+
+  @override
+  String get groupIconAutomatic => 'Automatisch';
+
+  @override
+  String groupIconAutomaticNow(String icon) {
+    return 'Passt zum Gruppennamen, gerade $icon';
+  }
+
+  @override
+  String get groupIconChoose => 'Symbol wählen';
+
+  @override
+  String get groupIconSearch => 'Auf Deutsch oder Englisch suchen';
+
+  @override
+  String get groupIconSearchClear => 'Suche leeren';
+
+  @override
+  String groupIconNoneFound(String query) {
+    return 'Kein Symbol für „$query“ gefunden. Versuch ein anderes Wort auf Deutsch oder Englisch.';
+  }
+
+  @override
+  String groupIconResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Symbole',
+      one: '1 Symbol',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get iconSectionTravel => 'Reisen und Orte';
+
+  @override
+  String get iconSectionHome => 'Zuhause';
+
+  @override
+  String get iconSectionFood => 'Essen und Trinken';
+
+  @override
+  String get iconSectionSports => 'Sport';
+
+  @override
+  String get iconSectionHobbies => 'Hobbys und Spiele';
+
+  @override
+  String get iconSectionNature => 'Natur und Tiere';
+
+  @override
+  String get iconSectionVehicles => 'Fahrzeuge';
+
+  @override
+  String get iconSectionEvents => 'Feste und Menschen';
+
+  @override
+  String get iconSectionWork => 'Arbeit und Schule';
+
+  @override
+  String get iconSectionHealth => 'Gesundheit und Einkauf';
+
+  @override
+  String get iconSectionMusic => 'Musik und Medien';
+
+  @override
+  String get iconSectionMore => 'Weitere';
 
   @override
   String get groupPicture => 'Hintergrundbild';

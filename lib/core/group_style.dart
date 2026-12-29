@@ -1,4 +1,6 @@
-/// Kinds of group, each with an icon and a default colour in the app.
+/// The kinds of group of version 0.6.0, each with an icon and a default
+/// colour. Still read, so that their groups keep both, but no longer
+/// written. Groups now have an icon and a colour of their own.
 enum GroupType {
   travel(GroupColor.blue),
   trip(GroupColor.teal),

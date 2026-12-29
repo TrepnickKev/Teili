@@ -83,10 +83,10 @@ class GroupHeader extends StatelessWidget {
         background: Stack(
           fit: StackFit.expand,
           children: [
-            // The kind is shown by its icon only, which screen readers skip,
-            // so they hear its name here.
+            // The icon is decorative, which screen readers skip, so they
+            // hear its name here.
             Semantics(
-              label: groupTypeName(s.type, l),
+              label: groupIconLabel(s.icon, context),
               child: const SizedBox.expand(),
             ),
             if (withPicture)
@@ -110,7 +110,7 @@ class GroupHeader extends StatelessWidget {
               PositionedDirectional(
                 end: -16,
                 bottom: _tabsHeight - 44,
-                child: GroupMark(type: s.type, size: 230, color: tint.mark),
+                child: GroupMark(icon: s.icon, size: 230, color: tint.mark),
               ),
             ],
             if (withPicture)

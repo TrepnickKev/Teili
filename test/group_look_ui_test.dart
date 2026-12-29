@@ -15,6 +15,7 @@ import 'package:teili/storage/settings_store.dart';
 import 'package:teili/ui/group_look.dart';
 import 'package:teili/ui/group_screen.dart';
 import 'package:teili/ui/group_statistics.dart';
+import 'package:teili/ui/home_screen.dart';
 
 void main() {
   late Directory dir;
@@ -31,7 +32,7 @@ void main() {
       backgroundSync: false,
     )..me = await Identity.generate();
     await app.setDisplayName('Emma');
-    g = await app.createGroup('Trip', 'EUR', type: GroupType.travel);
+    g = await app.createGroup('Trip', 'EUR', icon: 'flight');
   });
   tearDown(() => dir.delete(recursive: true));
 
@@ -47,31 +48,56 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  Color? ownSwatch(WidgetTester t) {
+  Color? autoSwatch(WidgetTester t) {
     final box = t.widget<Container>(
       find.descendant(
-        of: find.byTooltip('Colour of the kind'),
+        of: find.byTooltip('Automatic colour'),
         matching: find.byType(Container),
       ),
     );
     return (box.decoration! as BoxDecoration).color;
   }
 
-  testWidgets('Other shows no colour before the group has an id', (t) async {
+  Future<void> narrowAndLarge(WidgetTester t) async {
+    t.view.physicalSize = const Size(360 * 3, 2400);
+    t.view.devicePixelRatio = 3;
+    t.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+  }
+
+  Future<void> showIn(WidgetTester t, String locale, Widget home) async {
+    await t.pumpWidget(
+      MaterialApp(
+        locale: Locale(locale),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: home,
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('the automatic colour shows none before the group has an id', (
+    t,
+  ) async {
     Widget picker(String id) => Scaffold(
-      body: GroupTypePicker(
-        groupId: id,
-        type: GroupType.other,
-        color: null,
-        onChanged: (_, _) {},
+      body: SingleChildScrollView(
+        child: GroupLookPicker(
+          groupId: id,
+          name: 'Trip',
+          icon: null,
+          color: null,
+          onChanged: (_, _) {},
+        ),
       ),
     );
     await show(t, picker(''));
-    final theme = Theme.of(t.element(find.byType(GroupTypePicker)));
-    expect(ownSwatch(t), theme.colorScheme.surfaceContainerHighest);
+    final theme = Theme.of(t.element(find.byType(GroupLookPicker)));
+    expect(autoSwatch(t), theme.colorScheme.surfaceContainerHighest);
     await show(t, picker('abc'));
     expect(
-      ownSwatch(t),
+      autoSwatch(t),
       GroupTint.of(
         GroupColor.fromId('abc'),
         theme.brightness,
@@ -80,88 +106,29 @@ void main() {
     );
   });
 
-  testWidgets('every kind fits in German at 360 dp with large text', (t) async {
-    t.view.physicalSize = const Size(360 * 3, 2400);
-    t.view.devicePixelRatio = 3;
-    t.platformDispatcher.textScaleFactorTestValue = 1.5;
-    addTearDown(t.view.reset);
-    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
-    await t.pumpWidget(
-      MaterialApp(
-        locale: const Locale('de'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: GroupTypePicker(
-              groupId: 'abc',
-              type: GroupType.crafts,
-              color: null,
-              onChanged: (_, _) {},
-            ),
-          ),
-        ),
-      ),
-    );
-    await t.pumpAndSettle();
-    expect(t.takeException(), isNull);
-    final chips = find.byType(ChoiceChip);
-    expect(chips, findsNWidgets(GroupType.values.length));
-    for (final name in [
-      'Sport',
-      'Gaming',
-      'Basteln',
-      'Heimwerken',
-      'Sonstiges',
-    ]) {
-      expect(find.widgetWithText(ChoiceChip, name), findsOneWidget);
-    }
-    // Every chip is on the screen and none is cut, Sonstiges comes last.
-    final rects = [
-      for (final e in chips.evaluate()) t.getRect(find.byWidget(e.widget)),
-    ];
-    for (final r in rects) {
-      expect(r.left, greaterThanOrEqualTo(0));
-      expect(r.right, lessThanOrEqualTo(360));
-    }
-    final other = t.getRect(find.widgetWithText(ChoiceChip, 'Sonstiges'));
-    expect(other, rects.last);
-    final selected = t.widget<ChoiceChip>(
-      find.widgetWithText(ChoiceChip, 'Basteln'),
-    );
-    expect(selected.selected, isTrue);
-  });
-
   testWidgets('all 14 colours wrap at 360 dp with large text and are named', (
     t,
   ) async {
-    t.view.physicalSize = const Size(360 * 3, 2400);
-    t.view.devicePixelRatio = 3;
-    t.platformDispatcher.textScaleFactorTestValue = 1.5;
-    addTearDown(t.view.reset);
-    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await narrowAndLarge(t);
     final semantics = t.ensureSemantics();
     var picked = GroupColor.plum;
-    await t.pumpWidget(
-      MaterialApp(
-        locale: const Locale('de'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: StatefulBuilder(
-              builder: (context, set) => GroupTypePicker(
-                groupId: 'abc',
-                type: GroupType.other,
-                color: picked,
-                onChanged: (_, c) => set(() => picked = c!),
-              ),
+    await showIn(
+      t,
+      'de',
+      Scaffold(
+        body: SingleChildScrollView(
+          child: StatefulBuilder(
+            builder: (context, set) => GroupLookPicker(
+              groupId: 'abc',
+              name: 'Urlaub',
+              icon: null,
+              color: picked,
+              onChanged: (_, c) => set(() => picked = c!),
             ),
           ),
         ),
       ),
     );
-    await t.pumpAndSettle();
     expect(t.takeException(), isNull);
     const names = [
       'Koralle', 'Orange', 'Gelb', 'Limette', 'Grün', 'Mint', 'Türkis', //
@@ -194,6 +161,172 @@ void main() {
     expect(picked, GroupColor.lime);
     expect(find.byIcon(Icons.check), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('New group shows the automatic icon while the name is typed', (
+    t,
+  ) async {
+    await show(t, HomeScreen(app: app));
+    await t.tap(find.text('New group'));
+    await t.pumpAndSettle();
+    expect(find.text('Kind of group'), findsNothing);
+    expect(find.text('Fits the group name, now Other'), findsOneWidget);
+    await t.enterText(find.byType(TextField).first, 'Skiing 2027');
+    await t.pump();
+    expect(find.text('Fits the group name, now Skiing'), findsOneWidget);
+    expect(find.byIcon(Icons.downhill_skiing), findsOneWidget);
+    // A chosen icon stays when the name changes.
+    await t.tap(find.text('Automatic'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).first, 'hund');
+    await t.pumpAndSettle();
+    await t.tap(find.bySemanticsLabel('Pets'));
+    await t.pumpAndSettle();
+    expect(find.text('Pets'), findsOneWidget);
+    await t.enterText(find.byType(TextField).first, 'Pizza');
+    await t.pump();
+    expect(find.text('Pets'), findsOneWidget);
+    await t.tap(find.text('Create'));
+    await t.pumpAndSettle();
+    final made = app.groups.firstWhere((g) => g.state.name == 'Pizza');
+    expect(made.state.pickedIcon, 'pets');
+    expect(made.state.pickedColor, isNull);
+  });
+
+  group('icon picker', () {
+    Future<IconChoice?> open(
+      WidgetTester t, {
+      String locale = 'en',
+      String? selected,
+    }) async {
+      IconChoice? result;
+      var done = false;
+      await showIn(
+        t,
+        locale,
+        Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () async {
+                  result = await Navigator.of(context).push<IconChoice>(
+                    MaterialPageRoute(
+                      builder: (_) => IconPickerScreen(
+                        name: 'Geburtstag Anna',
+                        selected: selected,
+                        color: GroupColor.plum,
+                      ),
+                    ),
+                  );
+                  done = true;
+                },
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.tap(find.text('open'));
+      await t.pumpAndSettle();
+      return done ? result : null;
+    }
+
+    testWidgets('fits at 360 dp with large text, in sections', (t) async {
+      await narrowAndLarge(t);
+      await open(t, locale: 'de');
+      expect(t.takeException(), isNull);
+      expect(find.text('Automatisch'), findsOneWidget);
+      expect(find.text('Passt zum Gruppennamen, gerade Geburtstag'), findsOne);
+      expect(find.text('Reisen und Orte'), findsOneWidget);
+      // Further down, every section in turn.
+      final list = find.byType(CustomScrollView);
+      await t.scrollUntilVisible(
+        find.text('Weitere'),
+        400,
+        scrollable: find.descendant(
+          of: list,
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('searches in both languages whatever the app language', (
+      t,
+    ) async {
+      final semantics = t.ensureSemantics();
+      await open(t);
+      final field = find.byType(TextField);
+      for (final (query, label) in [
+        ('hund', 'Pets'),
+        ('Gepäck', 'Holiday'),
+        ('gepaeck', 'Holiday'),
+        ('PIZZA', 'Pizza'),
+        ('fahrr', 'Cycling'),
+      ]) {
+        await t.enterText(field, query);
+        await t.pumpAndSettle();
+        expect(find.bySemanticsLabel(label), findsWidgets, reason: query);
+        expect(find.text('Automatic'), findsNothing);
+      }
+      await t.enterText(field, 'xyzzy');
+      await t.pumpAndSettle();
+      expect(
+        find.text(
+          'No icon found for "xyzzy". Try another word in English or German.',
+        ),
+        findsOneWidget,
+      );
+      await t.tap(find.byTooltip('Clear search'));
+      await t.pumpAndSettle();
+      expect(find.text('Automatic'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('marks the chosen icon and returns the one tapped', (t) async {
+      final semantics = t.ensureSemantics();
+      IconChoice? got;
+      await showIn(
+        t,
+        'en',
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async =>
+                  got = await Navigator.of(context).push<IconChoice>(
+                    MaterialPageRoute(
+                      builder: (_) => const IconPickerScreen(
+                        name: 'Trip',
+                        selected: 'flight',
+                        color: null,
+                      ),
+                    ),
+                  ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await t.tap(find.text('open'));
+      await t.pumpAndSettle();
+      expect(
+        t
+            .getSemantics(find.bySemanticsLabel('Plane'))
+            .flagsCollection
+            .isSelected,
+        Tristate.isTrue,
+      );
+      await t.tap(find.bySemanticsLabel('Holiday'));
+      await t.pumpAndSettle();
+      expect(got?.id, 'luggage');
+      await t.tap(find.text('open'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Automatic'));
+      await t.pumpAndSettle();
+      expect(got, isNotNull);
+      expect(got!.id, isNull);
+      semantics.dispose();
+    });
   });
 
   testWidgets('without a way to shrink pictures, none can be chosen', (
@@ -246,17 +379,16 @@ void main() {
     expect(find.text('Bill 20'), findsOneWidget);
   });
 
-  testWidgets(
-    'the header shows the kind by its icon and tells screen readers',
-    (t) async {
-      final semantics = t.ensureSemantics();
-      await show(t, GroupScreen(app: app, groupId: g.groupId));
-      expect(find.text('Travel'), findsNothing);
-      expect(find.bySemanticsLabel('Travel'), findsOneWidget);
-      expect(find.text('Total'), findsOneWidget);
-      semantics.dispose();
-    },
-  );
+  testWidgets('the header shows the icon and tells screen readers its name', (
+    t,
+  ) async {
+    final semantics = t.ensureSemantics();
+    await show(t, GroupScreen(app: app, groupId: g.groupId));
+    expect(find.text('Plane'), findsNothing);
+    expect(find.bySemanticsLabel('Plane'), findsOneWidget);
+    expect(find.text('Total'), findsOneWidget);
+    semantics.dispose();
+  });
 
   group('statistics', () {
     Future<void> openStats(WidgetTester t, {String locale = 'en'}) async {

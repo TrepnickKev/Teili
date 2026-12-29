@@ -35,9 +35,6 @@ void main() {
     await syncInMemory(a, b);
   });
 
-  Future<void> style(GroupReplica g, Identity by, Object? type, [Object? c]) =>
-      g.append(by, EventType.groupStyled, {'type': type, 'color': ?c});
-
   group('tints', () {
     double contrast(Color a, Color b) {
       final la = a.computeLuminance(), lb = b.computeLuminance();
@@ -160,85 +157,153 @@ void main() {
     });
   });
 
-  group('kind and colour', () {
+  group('icon and colour', () {
+    Future<void> look(GroupReplica g, Identity by, Map<String, Object> body) =>
+        g.append(by, EventType.groupStyled, body);
+
     test('every member sees what one sets', () async {
-      await style(a, alice, 'travel');
+      await look(a, alice, {'icon': 'pets', 'color': 'mint'});
       await syncInMemory(a, b);
       for (final s in [a.state, b.state]) {
-        expect(s.type, GroupType.travel);
-        expect(s.pickedColor, isNull);
-        expect(s.color, GroupColor.blue);
+        expect(s.icon, 'pets');
+        expect(s.pickedIcon, 'pets');
+        expect(s.color, GroupColor.mint);
       }
-      await style(b, bob, 'travel', 'red');
+      await look(b, bob, {'icon': 'pets'});
       await syncInMemory(a, b);
-      expect(a.state.color, GroupColor.red);
+      expect(a.state.pickedColor, isNull);
+      expect(a.state.color, GroupColor.fromId(a.groupId));
     });
 
     test('changes at the same time end the same everywhere', () async {
-      await style(a, alice, 'food', 'green');
-      await style(b, bob, 'sports', 'purple');
+      await look(a, alice, {'icon': 'local_pizza', 'color': 'green'});
+      await look(b, bob, {'icon': 'pets', 'color': 'purple'});
       await syncInMemory(a, b);
-      expect(a.state.type, b.state.type);
+      expect(a.state.icon, b.state.icon);
       expect(a.state.color, b.state.color);
       // The later one in the shared order wins as a whole.
       expect({
-        (GroupType.food, GroupColor.green),
-        (GroupType.sports, GroupColor.purple),
-      }, contains((a.state.type, a.state.color)));
+        ('local_pizza', GroupColor.green),
+        ('pets', GroupColor.purple),
+      }, contains((a.state.icon, a.state.color)));
     });
 
-    test('unknown kinds and colours from newer versions fall back', () async {
-      // A kind an older version does not know yet, as trip was before.
-      await style(a, alice, 'spaceship', 'ultraviolet');
-      expect(a.state.type, GroupType.other);
+    test('icons and colours from newer versions count as automatic', () async {
+      await look(a, alice, {'icon': 'spaceship', 'color': 'ultraviolet'});
+      expect(a.state.pickedIcon, isNull);
+      expect(a.state.icon, automaticIcon('Trip'));
       expect(a.state.pickedColor, isNull);
+      expect(a.state.color, GroupColor.fromId(a.groupId));
     });
 
     test('only members can change it', () async {
       final c = GroupReplica(groupId: a.groupId, groupKey: a.groupKey);
-      await style(c, carol, 'party', 'amber');
+      await look(c, carol, {'icon': 'pets', 'color': 'amber'});
       await a.merge(c.events);
-      expect(a.state.type, GroupType.other);
+      expect(a.state.pickedIcon, isNull);
     });
 
-    test('a trip is its own kind with a car-trip tint', () async {
-      await style(a, alice, 'trip');
-      await syncInMemory(a, b);
-      expect(b.state.type, GroupType.trip);
-      expect(b.state.color, GroupColor.teal);
+    test('groups of every kind of 0.6.0 keep their icon and colour', () async {
+      for (final kind in GroupType.values) {
+        await look(a, alice, {'type': kind.name});
+        expect(a.state.icon, kindIcon(kind) ?? automaticIcon('Trip'));
+        expect(
+          a.state.color,
+          kind.defaultColor ?? GroupColor.fromId(a.groupId),
+        );
+        await look(a, alice, {'type': kind.name, 'color': 'red'});
+        expect(a.state.icon, kindIcon(kind) ?? automaticIcon('Trip'));
+        expect(a.state.color, GroupColor.red);
+      }
+      // Each kind has an icon of the table, Other the automatic one.
+      for (final kind in GroupType.values) {
+        final id = kindIcon(kind);
+        expect(id == null, kind == GroupType.other);
+        if (id != null) expect(groupIconNamed(id), isNotNull, reason: id);
+      }
+      // A group made by 0.6.0 with a kind keeps it too.
+      final old = GroupReplica(groupId: 'old-group', groupKey: a.groupKey);
+      await old.append(alice, EventType.groupCreated, {
+        'name': 'Weekend',
+        'memberName': 'Alice',
+        'type': 'food',
+      });
+      expect(old.state.icon, 'restaurant');
+      expect(old.state.color, GroupColor.red);
     });
 
-    test('gaming and crafts are kinds of their own with their tints', () async {
-      await style(a, alice, 'gaming');
+    test('the latest entry wins, from 0.6.0 or from this version', () async {
+      await look(a, alice, {'icon': 'pets', 'color': 'mint'});
       await syncInMemory(a, b);
-      expect(b.state.type, GroupType.gaming);
-      expect(b.state.color, GroupColor.purple);
-      await style(b, bob, 'crafts');
+      // A phone on 0.6.0 sets a kind later.
+      await look(b, bob, {'type': 'food'});
       await syncInMemory(a, b);
-      expect(a.state.type, GroupType.crafts);
-      expect(a.state.color, GroupColor.amber);
-      await style(a, alice, 'handyman');
+      for (final s in [a.state, b.state]) {
+        expect(s.icon, 'restaurant');
+        expect(s.color, GroupColor.red);
+      }
+      await look(a, alice, {'icon': 'hiking'});
       await syncInMemory(a, b);
-      expect(b.state.type, GroupType.handyman);
-      expect(b.state.color, GroupColor.orange);
+      for (final s in [a.state, b.state]) {
+        expect(s.icon, 'hiking');
+        expect(s.color, GroupColor.fromId(a.groupId));
+      }
     });
 
-    test('a version without gaming and crafts shows them as Other', () {
-      // What an older version does with a kind it does not know.
-      final older = GroupType.values.where(
-        (t) =>
-            t != GroupType.gaming &&
-            t != GroupType.crafts &&
-            t != GroupType.handyman,
+    test('this version writes no kind', () async {
+      final dir = await Directory.systemTemp.createTemp('teili_icon');
+      addTearDown(() => dir.delete(recursive: true));
+      final app = AppController(
+        identityStore: const IdentityStore(),
+        groupStore: GroupStore(dir),
+        settingsStore: SettingsStore(dir),
+        backgroundSync: false,
+      )..me = alice;
+      final g = await app.createGroup('Lisbon', 'EUR', icon: 'beach_access');
+      await app.styleGroup(g, 'hiking', GroupColor.sky);
+      for (final e in g.events) {
+        expect(e.body.containsKey('type'), isFalse, reason: '${e.type}');
+      }
+    });
+
+    test('a new group carries its icon in the creation entry', () async {
+      final dir = await Directory.systemTemp.createTemp('teili_icon');
+      addTearDown(() => dir.delete(recursive: true));
+      final app = AppController(
+        identityStore: const IdentityStore(),
+        groupStore: GroupStore(dir),
+        settingsStore: SettingsStore(dir),
+        backgroundSync: false,
+      )..me = alice;
+      final g = await app.createGroup(
+        'Lisbon',
+        'EUR',
+        icon: 'beach_access',
+        color: GroupColor.pink,
       );
-      GroupType olderNamed(String name) =>
-          older.where((t) => t.name == name).firstOrNull ?? GroupType.other;
-      expect(olderNamed('gaming'), GroupType.other);
-      expect(olderNamed('crafts'), GroupType.other);
-      expect(olderNamed('handyman'), GroupType.other);
-      expect(GroupType.named('handyman'), GroupType.handyman);
-      expect(GroupType.named('gaming'), GroupType.gaming);
-      expect(GroupType.named('crafts'), GroupType.crafts);
+      expect(g.state.icon, 'beach_access');
+      expect(g.state.color, GroupColor.pink);
+      expect(
+        g.events.map((e) => e.type),
+        isNot(contains(EventType.groupStyled)),
+      );
+      // A later change still wins, and unchanged it writes nothing.
+      await app.styleGroup(g, null, null);
+      expect(g.state.pickedIcon, isNull);
+      expect(g.state.icon, automaticIcon('Lisbon'));
+      final count = g.events.length;
+      await app.styleGroup(g, null, null);
+      expect(g.events.length, count);
+    });
+
+    test('a new name changes the automatic icon, never a chosen one', () async {
+      await a.append(alice, EventType.groupRenamed, {'name': 'Pizza night'});
+      expect(a.state.icon, 'local_pizza');
+      await look(a, alice, {'icon': 'pets'});
+      await a.append(alice, EventType.groupRenamed, {'name': 'Ski trip'});
+      expect(a.state.icon, 'pets');
+      await look(a, alice, {});
+      expect(a.state.icon, 'downhill_skiing');
     });
 
     test('Other keeps the colour it had before the six new ones', () {
@@ -259,25 +324,13 @@ void main() {
       expect(GroupColor.fromIdColors, GroupColor.values.take(8));
     });
 
-    test(
-      'a version without the new colours shows the kind\'s colour',
-      () async {
-        await style(a, alice, 'gaming', 'mint');
-        expect(a.state.color, GroupColor.mint);
-        // What an older version does with a colour it does not know.
-        final older = GroupColor.values.take(8);
-        GroupColor? olderNamed(String name) =>
-            older.where((c) => c.name == name).firstOrNull;
-        for (final c in GroupColor.values.skip(8)) {
-          expect(olderNamed(c.name), isNull);
-        }
-        expect(GroupColor.named('ultraviolet'), isNull);
-        // With no colour it knows, the group shows its kind's own.
-        await style(a, alice, 'gaming', 'ultraviolet');
-        expect(a.state.pickedColor, isNull);
-        expect(a.state.color, GroupType.gaming.defaultColor);
-      },
-    );
+    test('a version without the new colours knows none of them', () {
+      final older = GroupColor.values.take(8).map((c) => c.name).toSet();
+      for (final c in GroupColor.values.skip(8)) {
+        expect(older, isNot(contains(c.name)));
+      }
+      expect(GroupColor.named('ultraviolet'), isNull);
+    });
 
     test('the picker shows every colour once, Slate and Sand last', () {
       expect(GroupColor.pickerOrder.toSet(), GroupColor.values.toSet());
@@ -288,49 +341,19 @@ void main() {
       ]);
     });
 
-    test('Other stays the last kind', () {
-      expect(GroupType.values.last, GroupType.other);
-      expect(GroupType.values.where((t) => t.name == 'sports'), hasLength(1));
-    });
-
-    test('a new group carries its kind in the creation entry', () async {
-      final dir = await Directory.systemTemp.createTemp('teili_kind');
-      addTearDown(() => dir.delete(recursive: true));
-      final app = AppController(
-        identityStore: const IdentityStore(),
-        groupStore: GroupStore(dir),
-        settingsStore: SettingsStore(dir),
-        backgroundSync: false,
-      )..me = alice;
-      final g = await app.createGroup(
-        'Lisbon',
-        'EUR',
-        type: GroupType.travel,
-        color: GroupColor.pink,
-      );
-      expect(g.state.type, GroupType.travel);
-      expect(g.state.color, GroupColor.pink);
-      // No entry a phone on 0.5.1 would drop, so no gap in the history.
-      expect(
-        g.events.map((e) => e.type),
-        isNot(contains(EventType.groupStyled)),
-      );
-      // A later change still wins.
-      await app.styleGroup(g, GroupType.food, null);
-      expect(g.state.type, GroupType.food);
-      expect(g.state.pickedColor, isNull);
-    });
-
-    test('existing groups are Other with a colour from their id', () async {
-      expect(a.state.type, GroupType.other);
-      expect(a.state.color, GroupColor.fromId(a.groupId));
-      expect(b.state.color, a.state.color);
-      final ids = [for (var i = 0; i < 40; i++) 'group-$i'];
-      expect(
-        {for (final id in ids) GroupColor.fromId(id)}.length,
-        greaterThan(4),
-      );
-    });
+    test(
+      'existing groups get the automatic icon and a colour from their id',
+      () async {
+        expect(a.state.pickedIcon, isNull);
+        expect(a.state.color, GroupColor.fromId(a.groupId));
+        expect(b.state.color, a.state.color);
+        final ids = [for (var i = 0; i < 40; i++) 'group-$i'];
+        expect(
+          {for (final id in ids) GroupColor.fromId(id)}.length,
+          greaterThan(4),
+        );
+      },
+    );
   });
 
   group('figures', () {

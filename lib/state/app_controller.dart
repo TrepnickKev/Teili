@@ -122,16 +122,16 @@ class AppController extends ChangeNotifier {
     _pushChanges(g);
   }
 
-  /// Sets what kind of group [g] is and its colour, for every member.
-  /// [color] null means the type's own.
+  /// Sets the icon and colour of [g] for every member. Null means the
+  /// automatic one.
   Future<void> styleGroup(
     GroupReplica g,
-    GroupType type,
+    String? icon,
     GroupColor? color,
   ) async {
-    if (g.state.type == type && g.state.pickedColor == color) return;
+    if (g.state.pickedIcon == icon && g.state.pickedColor == color) return;
     await g.append(me, EventType.groupStyled, {
-      'type': type.name,
+      'icon': ?icon,
       'color': ?color?.name,
     });
     await _commit(g);
@@ -566,7 +566,7 @@ class AppController extends ChangeNotifier {
   Future<GroupReplica> createGroup(
     String name,
     String currency, {
-    GroupType type = GroupType.other,
+    String? icon,
     GroupColor? color,
   }) async {
     final g = await GroupReplica.found(
@@ -575,7 +575,7 @@ class AppController extends ChangeNotifier {
       creatorName: displayName,
       currency: currency,
       lightningAddress: lightningAddress,
-      type: type,
+      icon: icon,
       color: color,
     );
     // Remote sync is on by default, so invites carry the relays and members

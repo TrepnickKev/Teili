@@ -212,7 +212,7 @@ class GroupReplica {
     required String creatorName,
     String currency = 'EUR',
     String? lightningAddress,
-    GroupType type = GroupType.other,
+    String? icon,
     GroupColor? color,
   }) async {
     final replica = GroupReplica(
@@ -224,8 +224,9 @@ class GroupReplica {
       'currency': currency,
       'memberName': creatorName,
       'lightningAddress': ?lightningAddress,
-      // Older versions read none of these two and show the group as before.
-      if (type != GroupType.other) 'type': type.name,
+      // None for the automatic ones. Version 0.6.0 knows no icons and
+      // shows such a group as of the kind Other.
+      'icon': ?icon,
       'color': ?color?.name,
     });
     return replica;

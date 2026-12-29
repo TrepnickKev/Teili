@@ -1397,48 +1397,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get groupTypeTravel => 'Travel';
-
-  @override
-  String get groupTypeTrip => 'Trip';
-
-  @override
-  String get groupTypeHome => 'Home';
-
-  @override
-  String get groupTypeCouple => 'Couple';
-
-  @override
-  String get groupTypeFamily => 'Family';
-
-  @override
-  String get groupTypeFriends => 'Friends';
-
-  @override
-  String get groupTypeParty => 'Party';
-
-  @override
-  String get groupTypeFood => 'Food';
-
-  @override
-  String get groupTypeSports => 'Sports';
-
-  @override
-  String get groupTypeGaming => 'Gaming';
-
-  @override
-  String get groupTypeCrafts => 'Crafts';
-
-  @override
-  String get groupTypeHandyman => 'Handyman';
-
-  @override
-  String get groupTypeWork => 'Project';
-
-  @override
-  String get groupTypeOther => 'Other';
-
-  @override
   String get groupColorBlue => 'Blue';
 
   @override
@@ -1484,13 +1442,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupLook => 'Look and picture';
 
   @override
-  String get groupLookType => 'Kind of group';
-
-  @override
   String get groupLookColor => 'Colour';
 
   @override
-  String get groupLookColorOfType => 'Colour of the kind';
+  String get groupLookIcon => 'Icon';
+
+  @override
+  String get groupLookColorAuto => 'Automatic colour';
+
+  @override
+  String get groupIconAutomatic => 'Automatic';
+
+  @override
+  String groupIconAutomaticNow(String icon) {
+    return 'Fits the group name, now $icon';
+  }
+
+  @override
+  String get groupIconChoose => 'Choose an icon';
+
+  @override
+  String get groupIconSearch => 'Search in English or German';
+
+  @override
+  String get groupIconSearchClear => 'Clear search';
+
+  @override
+  String groupIconNoneFound(String query) {
+    return 'No icon found for \"$query\". Try another word in English or German.';
+  }
+
+  @override
+  String groupIconResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count icons',
+      one: '1 icon',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get iconSectionTravel => 'Travel and places';
+
+  @override
+  String get iconSectionHome => 'Home';
+
+  @override
+  String get iconSectionFood => 'Food and drink';
+
+  @override
+  String get iconSectionSports => 'Sports';
+
+  @override
+  String get iconSectionHobbies => 'Hobbies and games';
+
+  @override
+  String get iconSectionNature => 'Nature and animals';
+
+  @override
+  String get iconSectionVehicles => 'Vehicles';
+
+  @override
+  String get iconSectionEvents => 'Events and people';
+
+  @override
+  String get iconSectionWork => 'Work and school';
+
+  @override
+  String get iconSectionHealth => 'Health and shopping';
+
+  @override
+  String get iconSectionMusic => 'Music and media';
+
+  @override
+  String get iconSectionMore => 'More';
 
   @override
   String get groupPicture => 'Background picture';

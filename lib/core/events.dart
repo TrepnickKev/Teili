@@ -60,10 +60,12 @@ enum EventType {
   /// phone).
   categoryRemoved,
 
-  /// A member sets what kind of group it is and its colour, as shown in
+  /// A member sets the group's icon and colour, as shown in
   /// the group list and its header. Older versions do not know it and show
-  /// every group alike. Body: type (a [GroupType] name), color (a
-  /// [GroupColor] name, or none for the type's own).
+  /// every group alike. Body: icon (an id from groupIcons, or none for
+  /// the automatic one), color (a [GroupColor] name, or none for the
+  /// automatic one). Entries of 0.6.0 have type (a [GroupType] name)
+  /// instead of icon.
   groupStyled,
 
   /// A member set the group's background picture. Only its hash, type and

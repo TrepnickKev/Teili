@@ -7,11 +7,13 @@ import 'bytes.dart';
 import 'events.dart';
 import 'lightning.dart';
 import 'split.dart';
+import 'group_icons.dart';
 import 'group_picture.dart';
 import 'group_replica.dart';
 import 'group_style.dart';
 
 export 'bill_date.dart';
+export 'group_icons.dart';
 export 'group_picture.dart' show GroupPicture;
 export 'group_style.dart';
 
@@ -258,20 +260,22 @@ class GroupState {
   String name = '';
   String currency = 'EUR';
 
-  /// What kind of group it is, as last set by a member.
-  GroupType type = GroupType.other;
+  /// The id of the icon a member picked, see [groupIcons], or null for
+  /// the automatic one that follows the name.
+  String? pickedIcon;
 
-  /// The colour a member picked, or null for the default of [type].
+  /// The colour a member picked, or null for the automatic one.
   GroupColor? pickedColor;
 
-  /// The background picture all members see, or null for the type's icon.
+  /// The background picture all members see, or null for the icon.
   GroupPicture? picture;
 
-  /// The group's colour: the one picked, or the default of its type. Groups
-  /// of the type Other without one get a colour from their id, so they
+  /// The group's icon: the one picked, or one that fits its name.
+  String get icon => pickedIcon ?? automaticIcon(name);
+
+  /// The group's colour: the one picked, or one from its id, so that groups
   /// don't all look the same.
-  GroupColor get color =>
-      pickedColor ?? type.defaultColor ?? GroupColor.fromId(groupId);
+  GroupColor get color => pickedColor ?? GroupColor.fromId(groupId);
 
   /// Relays for Nostr Relay sync; empty means Wi-Fi only.
   List<String> nostrRelays = const [];
@@ -590,6 +594,16 @@ class GroupState {
     EventType.memberClaimed,
   };
 
+  /// The icon and colour of a groupCreated or groupStyled entry. One of
+  /// 0.6.0 names a kind instead of an icon. Its group keeps the kind's icon
+  /// and, without a colour of its own, the kind's colour, both now as if
+  /// picked. An icon or colour this version doesn't know counts as none.
+  void _style(Map<String, dynamic> b) {
+    final kind = GroupType.named(b['type']);
+    pickedIcon = groupIconNamed(b['icon'])?.id ?? kindIcon(kind);
+    pickedColor = GroupColor.named(b['color']) ?? kind.defaultColor;
+  }
+
   bool _apply(GroupEvent e) {
     final b = e.body;
     switch (e.type) {
@@ -600,11 +614,9 @@ class GroupState {
         creator = e.author;
         name = b['name'] as String? ?? '';
         currency = b['currency'] as String? ?? 'EUR';
-        // A new group carries its kind and colour here, so it needs no
-        // groupStyled entry that older versions would drop. Later
-        // groupStyled entries still change them.
-        type = GroupType.named(b['type']);
-        pickedColor = GroupColor.named(b['color']);
+        // A new group carries its icon and colour here. Later groupStyled
+        // entries still change them.
+        _style(b);
         members[e.author] = Member(
           id: e.author,
           name: b['memberName'] as String? ?? '',
@@ -645,8 +657,7 @@ class GroupState {
         name = b['name'] as String? ?? name;
         return true;
       case EventType.groupStyled:
-        type = GroupType.named(b['type']);
-        pickedColor = GroupColor.named(b['color']);
+        _style(b);
         return true;
       case EventType.groupPictureSet:
         // One that is too big or broken leaves the picture as it was.

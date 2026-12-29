@@ -8,6 +8,7 @@ import '../core/group_picture.dart' show maxPictureBytes;
 import '../core/group_replica.dart';
 import '../core/group_state.dart';
 import '../l10n/app_localizations.dart';
+import 'group_icon_data.dart';
 import '../state/app_controller.dart';
 
 /// Makes a picture small enough to share, see PictureShrink.kt.
@@ -17,38 +18,30 @@ const _picture = MethodChannel('teili/picture');
 /// PictureShrink. Replaceable in tests.
 bool canSharePictures = Platform.isAndroid;
 
-IconData groupTypeIcon(GroupType t) => switch (t) {
-  GroupType.travel => Icons.flight,
-  GroupType.trip => Icons.directions_car,
-  GroupType.home => Icons.home,
-  GroupType.couple => Icons.favorite,
-  GroupType.family => Icons.family_restroom,
-  GroupType.friends => Icons.groups,
-  GroupType.party => Icons.celebration,
-  GroupType.food => Icons.restaurant,
-  GroupType.sports => Icons.sports_soccer,
-  GroupType.gaming => Icons.sports_esports,
-  GroupType.crafts => Icons.palette,
-  GroupType.handyman => Icons.handyman,
-  GroupType.work => Icons.work,
-  GroupType.other => Icons.category,
-};
+/// The Material icon of a group icon id, the neutral one for an id this
+/// version doesn't know.
+IconData groupIconGlyph(String id) =>
+    groupIconData[id] ?? groupIconData[neutralGroupIcon]!;
 
-String groupTypeName(GroupType t, AppLocalizations l) => switch (t) {
-  GroupType.travel => l.groupTypeTravel,
-  GroupType.trip => l.groupTypeTrip,
-  GroupType.home => l.groupTypeHome,
-  GroupType.couple => l.groupTypeCouple,
-  GroupType.family => l.groupTypeFamily,
-  GroupType.friends => l.groupTypeFriends,
-  GroupType.party => l.groupTypeParty,
-  GroupType.food => l.groupTypeFood,
-  GroupType.sports => l.groupTypeSports,
-  GroupType.gaming => l.groupTypeGaming,
-  GroupType.crafts => l.groupTypeCrafts,
-  GroupType.handyman => l.groupTypeHandyman,
-  GroupType.work => l.groupTypeWork,
-  GroupType.other => l.groupTypeOther,
+/// The name of a group icon in the app's language.
+String groupIconLabel(String id, BuildContext context) =>
+    (groupIconNamed(id) ?? groupIconNamed(neutralGroupIcon)!).label(
+      Localizations.localeOf(context).languageCode,
+    );
+
+String iconSectionName(IconSection s, AppLocalizations l) => switch (s) {
+  IconSection.travel => l.iconSectionTravel,
+  IconSection.home => l.iconSectionHome,
+  IconSection.food => l.iconSectionFood,
+  IconSection.sports => l.iconSectionSports,
+  IconSection.hobbies => l.iconSectionHobbies,
+  IconSection.nature => l.iconSectionNature,
+  IconSection.vehicles => l.iconSectionVehicles,
+  IconSection.events => l.iconSectionEvents,
+  IconSection.work => l.iconSectionWork,
+  IconSection.health => l.iconSectionHealth,
+  IconSection.music => l.iconSectionMusic,
+  IconSection.more => l.iconSectionMore,
 };
 
 String groupColorName(GroupColor c, AppLocalizations l) => switch (c) {
@@ -164,18 +157,19 @@ class GroupTint {
   }
 }
 
-/// The icon of a group's kind, large and fading out towards the bottom, in
-/// the background of its card and header. Decorative only, so screen
-/// readers skip it.
+/// The icon of a group, large and fading out towards the bottom, in the
+/// background of its card and header. Decorative only, so screen readers
+/// skip it.
 class GroupMark extends StatelessWidget {
   const GroupMark({
     super.key,
-    required this.type,
+    required this.icon,
     required this.size,
     required this.color,
   });
 
-  final GroupType type;
+  /// A group icon id.
+  final String icon;
   final double size;
   final Color color;
 
@@ -190,14 +184,13 @@ class GroupMark extends StatelessWidget {
           colors: [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
           stops: [0.35, 1],
         ).createShader(rect),
-        child: Icon(groupTypeIcon(type), size: size, color: color),
+        child: Icon(groupIconGlyph(icon), size: size, color: color),
       ),
     ),
   );
 }
 
-/// A group's round badge: its picture, or the icon of its kind
-/// on its colour.
+/// A group's round badge: its picture, or its icon on its colour.
 class GroupAvatar extends StatelessWidget {
   const GroupAvatar({
     super.key,
@@ -233,7 +226,7 @@ class GroupAvatar extends StatelessWidget {
         ),
         child: picture == null
             ? Icon(
-                groupTypeIcon(state.type),
+                groupIconGlyph(state.icon),
                 size: size * 0.55,
                 color: tint.onTint,
               )
@@ -243,45 +236,54 @@ class GroupAvatar extends StatelessWidget {
   }
 }
 
-/// Picks the kind of group and its colour. [color] null is the kind's own.
-class GroupTypePicker extends StatelessWidget {
-  const GroupTypePicker({
+/// Picks the icon and the colour of a group, each on its own. Null is the
+/// automatic one, the icon that fits [name] and the colour from [groupId].
+class GroupLookPicker extends StatelessWidget {
+  const GroupLookPicker({
     super.key,
     required this.groupId,
-    required this.type,
+    required this.name,
+    required this.icon,
     required this.color,
     required this.onChanged,
   });
 
+  /// Empty for a group not made yet, which has no automatic colour yet.
   final String groupId;
-  final GroupType type;
+  final String name;
+  final String? icon;
   final GroupColor? color;
-  final void Function(GroupType type, GroupColor? color) onChanged;
+  final void Function(String? icon, GroupColor? color) onChanged;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    // Other takes its colour from the group's id. A group not made yet has
-    // none, so its swatch shows no colour rather than a wrong one.
-    final ownColor =
-        type.defaultColor ??
-        (groupId.isEmpty ? null : GroupColor.fromId(groupId));
+    // A group not made yet has no id, so its automatic swatch shows no
+    // colour rather than a wrong one.
+    final autoColor = groupId.isEmpty ? null : GroupColor.fromId(groupId);
+    final shownColor = color ?? autoColor;
+    final shownIcon = icon ?? automaticIcon(name);
+    final tint = shownColor == null
+        ? null
+        : GroupTint.ofContext(context, shownColor);
+
     Widget swatch(GroupColor? c) {
-      final shown = c ?? ownColor;
+      final shown = c ?? autoColor;
       final selected = c == color;
-      final tint = shown == null ? null : GroupTint.ofContext(context, shown);
-      final fill = tint?.tint ?? theme.colorScheme.surfaceContainerHighest;
-      final on = tint?.onTint ?? theme.colorScheme.onSurfaceVariant;
+      final t = shown == null ? null : GroupTint.ofContext(context, shown);
+      final fill = t?.tint ?? theme.colorScheme.surfaceContainerHighest;
+      final on = t?.onTint ?? theme.colorScheme.onSurfaceVariant;
+      final label = c == null ? l.groupLookColorAuto : groupColorName(c, l);
       return Semantics(
         button: true,
         selected: selected,
-        label: c == null ? l.groupLookColorOfType : groupColorName(c, l),
+        label: label,
         excludeSemantics: true,
         child: Tooltip(
-          message: c == null ? l.groupLookColorOfType : groupColorName(c, l),
+          message: label,
           child: InkResponse(
-            onTap: () => onChanged(type, c),
+            onTap: () => onChanged(icon, c),
             radius: 24,
             child: Container(
               width: 40,
@@ -308,25 +310,60 @@ class GroupTypePicker extends StatelessWidget {
       );
     }
 
+    final iconName = groupIconLabel(shownIcon, context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(l.groupLookType, style: theme.textTheme.titleSmall),
+        Text(l.groupLookIcon, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            for (final t in GroupType.values)
-              ChoiceChip(
-                avatar: Icon(groupTypeIcon(t), size: 18),
-                showCheckmark: false,
-                label: Text(groupTypeName(t, l)),
-                selected: t == type,
-                onSelected: (_) => onChanged(t, color),
+        Semantics(
+          button: true,
+          label: l.groupIconChoose,
+          value: icon == null ? '${l.groupIconAutomatic}, $iconName' : iconName,
+          excludeSemantics: true,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () async {
+              final picked = await Navigator.of(context).push<IconChoice>(
+                MaterialPageRoute(
+                  builder: (_) => IconPickerScreen(
+                    name: name,
+                    selected: icon,
+                    color: shownColor,
+                  ),
+                ),
+              );
+              if (picked != null) onChanged(picked.id, color);
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  _IconTile(icon: shownIcon, tint: tint, size: 56),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          icon == null ? l.groupIconAutomatic : iconName,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        Text(
+                          icon == null
+                              ? l.groupIconAutomaticNow(iconName)
+                              : l.groupIconChoose,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right),
+                ],
               ),
-          ],
+            ),
+          ),
         ),
         const SizedBox(height: 16),
         Text(l.groupLookColor, style: theme.textTheme.titleSmall),
@@ -344,7 +381,226 @@ class GroupTypePicker extends StatelessWidget {
   }
 }
 
-/// Where the kind, colour and picture of a group are changed.
+/// An icon on the group's colour, or on a plain surface before it has one.
+class _IconTile extends StatelessWidget {
+  const _IconTile({required this.icon, required this.tint, required this.size});
+
+  final String icon;
+  final GroupTint? tint;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: tint?.fade(),
+        color: tint == null ? scheme.surfaceContainerHighest : null,
+        borderRadius: BorderRadius.circular(size * 0.3),
+      ),
+      child: Icon(
+        groupIconGlyph(icon),
+        size: size * 0.55,
+        color: tint?.onTint ?? scheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+/// What the icon picker returns: an icon id, or null for the automatic one.
+/// The picker returns no choice at all when it is left without one.
+class IconChoice {
+  const IconChoice(this.id);
+  final String? id;
+}
+
+/// The icons of each section, in the order of [groupIcons].
+final _iconsBySection = {
+  for (final s in IconSection.values)
+    s: [
+      for (final i in groupIcons)
+        if (i.section == s) i,
+    ],
+};
+
+/// Picks a group's icon from the whole set, by section or by searching in
+/// English or German. The automatic one comes first.
+class IconPickerScreen extends StatefulWidget {
+  const IconPickerScreen({
+    super.key,
+    required this.name,
+    required this.selected,
+    required this.color,
+  });
+
+  /// The group's name, for the automatic icon.
+  final String name;
+
+  /// The icon picked so far, null for the automatic one.
+  final String? selected;
+  final GroupColor? color;
+
+  @override
+  State<IconPickerScreen> createState() => _IconPickerScreenState();
+}
+
+class _IconPickerScreenState extends State<IconPickerScreen> {
+  final _query = TextEditingController();
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final tint = widget.color == null
+        ? null
+        : GroupTint.ofContext(context, widget.color!);
+    final query = _query.text.trim();
+    final results = query.isEmpty ? null : searchIcons(query);
+
+    Widget cell(GroupIconInfo i) {
+      final selected = i.id == widget.selected;
+      final label = i.label(lang);
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        excludeSemantics: true,
+        child: Tooltip(
+          message: label,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => Navigator.pop(context, IconChoice(i.id)),
+            child: Container(
+              decoration: selected
+                  ? BoxDecoration(
+                      color: tint?.tint ?? theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: theme.colorScheme.onSurface,
+                        width: 2,
+                      ),
+                    )
+                  : null,
+              child: Icon(
+                groupIconGlyph(i.id),
+                size: 28,
+                color: selected
+                    ? tint?.onTint ?? theme.colorScheme.onPrimaryContainer
+                    : theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    Widget grid(List<GroupIconInfo> icons) => SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      sliver: SliverGrid(
+        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 60,
+          mainAxisSpacing: 4,
+          crossAxisSpacing: 4,
+        ),
+        delegate: SliverChildBuilderDelegate(
+          (context, n) => cell(icons[n]),
+          childCount: icons.length,
+        ),
+      ),
+    );
+
+    Widget heading(String text) => SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+        child: Text(text, style: theme.textTheme.titleSmall),
+      ),
+    );
+
+    final auto = automaticIcon(widget.name);
+    return Scaffold(
+      appBar: AppBar(title: Text(l.groupIconChoose)),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: TextField(
+              controller: _query,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: l.groupIconSearch,
+                border: const OutlineInputBorder(),
+                suffixIcon: query.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: l.groupIconSearchClear,
+                        icon: const Icon(Icons.close),
+                        onPressed: () => setState(_query.clear),
+                      ),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          Expanded(
+            child: CustomScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                if (results == null) ...[
+                  SliverToBoxAdapter(
+                    child: ListTile(
+                      leading: _IconTile(icon: auto, tint: tint, size: 44),
+                      title: Text(l.groupIconAutomatic),
+                      subtitle: Text(
+                        l.groupIconAutomaticNow(groupIconLabel(auto, context)),
+                      ),
+                      selected: widget.selected == null,
+                      trailing: widget.selected == null
+                          ? const Icon(Icons.check)
+                          : null,
+                      onTap: () =>
+                          Navigator.pop(context, const IconChoice(null)),
+                    ),
+                  ),
+                  for (final s in IconSection.values) ...[
+                    heading(iconSectionName(s, l)),
+                    grid(_iconsBySection[s]!),
+                  ],
+                ] else if (results.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Text(
+                        l.groupIconNoneFound(query),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                    ),
+                  )
+                else ...[
+                  heading(l.groupIconResults(results.length)),
+                  grid(results),
+                ],
+                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Where the icon, colour and picture of a group are changed.
 class GroupLookScreen extends StatefulWidget {
   const GroupLookScreen({super.key, required this.app, required this.groupId});
   final AppController app;
@@ -375,11 +631,12 @@ class _GroupLookScreenState extends State<GroupLookScreen> {
               child: GroupAvatar(state: s, picture: picture, size: 96),
             ),
             const SizedBox(height: 24),
-            GroupTypePicker(
+            GroupLookPicker(
               groupId: g.groupId,
-              type: s.type,
+              name: s.name,
+              icon: s.pickedIcon,
               color: s.pickedColor,
-              onChanged: (t, c) => widget.app.styleGroup(g, t, c),
+              onChanged: (i, c) => widget.app.styleGroup(g, i, c),
             ),
             const SizedBox(height: 24),
             Text(l.groupPicture, style: Theme.of(context).textTheme.titleSmall),

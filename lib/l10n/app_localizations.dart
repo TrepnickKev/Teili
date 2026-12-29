@@ -2207,90 +2207,6 @@ abstract class AppLocalizations {
   /// **'{who} removed the group picture'**
   String activityGroupPictureRemoved(String who);
 
-  /// No description provided for @groupTypeTravel.
-  ///
-  /// In en, this message translates to:
-  /// **'Travel'**
-  String get groupTypeTravel;
-
-  /// No description provided for @groupTypeTrip.
-  ///
-  /// In en, this message translates to:
-  /// **'Trip'**
-  String get groupTypeTrip;
-
-  /// No description provided for @groupTypeHome.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get groupTypeHome;
-
-  /// No description provided for @groupTypeCouple.
-  ///
-  /// In en, this message translates to:
-  /// **'Couple'**
-  String get groupTypeCouple;
-
-  /// No description provided for @groupTypeFamily.
-  ///
-  /// In en, this message translates to:
-  /// **'Family'**
-  String get groupTypeFamily;
-
-  /// No description provided for @groupTypeFriends.
-  ///
-  /// In en, this message translates to:
-  /// **'Friends'**
-  String get groupTypeFriends;
-
-  /// No description provided for @groupTypeParty.
-  ///
-  /// In en, this message translates to:
-  /// **'Party'**
-  String get groupTypeParty;
-
-  /// No description provided for @groupTypeFood.
-  ///
-  /// In en, this message translates to:
-  /// **'Food'**
-  String get groupTypeFood;
-
-  /// No description provided for @groupTypeSports.
-  ///
-  /// In en, this message translates to:
-  /// **'Sports'**
-  String get groupTypeSports;
-
-  /// No description provided for @groupTypeGaming.
-  ///
-  /// In en, this message translates to:
-  /// **'Gaming'**
-  String get groupTypeGaming;
-
-  /// No description provided for @groupTypeCrafts.
-  ///
-  /// In en, this message translates to:
-  /// **'Crafts'**
-  String get groupTypeCrafts;
-
-  /// No description provided for @groupTypeHandyman.
-  ///
-  /// In en, this message translates to:
-  /// **'Handyman'**
-  String get groupTypeHandyman;
-
-  /// No description provided for @groupTypeWork.
-  ///
-  /// In en, this message translates to:
-  /// **'Project'**
-  String get groupTypeWork;
-
-  /// No description provided for @groupTypeOther.
-  ///
-  /// In en, this message translates to:
-  /// **'Other'**
-  String get groupTypeOther;
-
   /// No description provided for @groupColorBlue.
   ///
   /// In en, this message translates to:
@@ -2381,23 +2297,137 @@ abstract class AppLocalizations {
   /// **'Look and picture'**
   String get groupLook;
 
-  /// No description provided for @groupLookType.
-  ///
-  /// In en, this message translates to:
-  /// **'Kind of group'**
-  String get groupLookType;
-
   /// No description provided for @groupLookColor.
   ///
   /// In en, this message translates to:
   /// **'Colour'**
   String get groupLookColor;
 
-  /// No description provided for @groupLookColorOfType.
+  /// No description provided for @groupLookIcon.
   ///
   /// In en, this message translates to:
-  /// **'Colour of the kind'**
-  String get groupLookColorOfType;
+  /// **'Icon'**
+  String get groupLookIcon;
+
+  /// No description provided for @groupLookColorAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic colour'**
+  String get groupLookColorAuto;
+
+  /// No description provided for @groupIconAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get groupIconAutomatic;
+
+  /// No description provided for @groupIconAutomaticNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits the group name, now {icon}'**
+  String groupIconAutomaticNow(String icon);
+
+  /// No description provided for @groupIconChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an icon'**
+  String get groupIconChoose;
+
+  /// No description provided for @groupIconSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in English or German'**
+  String get groupIconSearch;
+
+  /// No description provided for @groupIconSearchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get groupIconSearchClear;
+
+  /// No description provided for @groupIconNoneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No icon found for \"{query}\". Try another word in English or German.'**
+  String groupIconNoneFound(String query);
+
+  /// No description provided for @groupIconResults.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 icon} other{{count} icons}}'**
+  String groupIconResults(int count);
+
+  /// No description provided for @iconSectionTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel and places'**
+  String get iconSectionTravel;
+
+  /// No description provided for @iconSectionHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get iconSectionHome;
+
+  /// No description provided for @iconSectionFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food and drink'**
+  String get iconSectionFood;
+
+  /// No description provided for @iconSectionSports.
+  ///
+  /// In en, this message translates to:
+  /// **'Sports'**
+  String get iconSectionSports;
+
+  /// No description provided for @iconSectionHobbies.
+  ///
+  /// In en, this message translates to:
+  /// **'Hobbies and games'**
+  String get iconSectionHobbies;
+
+  /// No description provided for @iconSectionNature.
+  ///
+  /// In en, this message translates to:
+  /// **'Nature and animals'**
+  String get iconSectionNature;
+
+  /// No description provided for @iconSectionVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles'**
+  String get iconSectionVehicles;
+
+  /// No description provided for @iconSectionEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Events and people'**
+  String get iconSectionEvents;
+
+  /// No description provided for @iconSectionWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work and school'**
+  String get iconSectionWork;
+
+  /// No description provided for @iconSectionHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health and shopping'**
+  String get iconSectionHealth;
+
+  /// No description provided for @iconSectionMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music and media'**
+  String get iconSectionMusic;
+
+  /// No description provided for @iconSectionMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get iconSectionMore;
 
   /// No description provided for @groupPicture.
   ///

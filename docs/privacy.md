@@ -32,7 +32,7 @@ Almost everything below happens on your phone or between the phones of your grou
 |---|---|
 | Your identity key (Ed25519) | Signs every entry you make, so nobody can change your bills. Stored in the Android Keystore via `flutter_secure_storage` |
 | Your display name and, optionally, your Lightning address or LNURL-pay | Shown to the members of your groups |
-| Your groups: name, kind, colour, currency, members, bills, payments and the group key | The bill split itself. Stored in the app's private storage |
+| Your groups: name, icon, colour, currency, members, bills, payments and the group key | The bill split itself. Stored in the app's private storage |
 | A background picture chosen for a group | Shown at the top of the group to every member. Made smaller on the phone first, without its metadata such as where it was taken, then sent encrypted with the group key like the bills, over the Wi-Fi and the group's relays. Relays only see ciphertext. Removed for everyone when a member removes it |
 | Addresses of members' phones met on the Wi-Fi, and the relays of each group | To sync again later |
 | Language, appearance, notification setting, how the groups are sorted, which groups you marked as favorites and which changes you were already told about | UI preferences. Never sent, so other members do not see your favorites |

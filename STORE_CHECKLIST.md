@@ -260,13 +260,13 @@ Remove them once they are in a changelog.
 - **Sorting and favorites**: the groups can be sorted by latest change, by
   name or with favorites first. A long press on a card or the group's menu
   marks a favorite with a star, kept on this phone only.
-- **New kinds**: Gaming with a game controller, Crafts (German Basteln)
-  with a palette and Handyman (German Heimwerken) with tools. Older
-  versions show them as Other.
+- **Icons instead of kinds**: a group gets its own icon and colour instead
+  of a kind. The icon is picked from about 380 icons with a search in
+  English and German. Without one picked it follows the group's name, so
+  "Skiing 2027" gets skis. Existing groups keep their icon and colour.
 - **More colours**: six new colours Mint, Sky, Slate, Plum, Sand and Lime
   (German Mint, Himmelblau, Schiefer, Pflaume, Sand, Limette), 14 in all,
-  sorted by hue in the picker. Older versions show the kind's own colour
-  instead.
+  sorted by hue in the picker.
 
 ## Changelog style
 

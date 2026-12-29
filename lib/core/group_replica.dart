@@ -28,6 +28,9 @@ class GroupReplica {
     Uint8List? pictureBytes,
     Map<String, PictureOnRelay> pictureOnRelays = const {},
     this.catchingUpSince,
+    this.catchUpAnchor,
+    this.catchUpOwnSeq = 0,
+    this.lightningPending = false,
   }) : // The parameter keeps a public name for callers.
        // ignore: prefer_initializing_formals
        _pictureBytes = pictureBytes,
@@ -46,14 +49,70 @@ class GroupReplica {
         lastActivity ?? (_events.isEmpty ? now() : _latestTimestamp());
   }
 
-  /// When this copy came back from a backup file and still waits to reach
-  /// another member's phone or a relay, or null. The phone that made the
-  /// backup may have written more entries after it, so this phone writes
-  /// nothing of its own until it has caught up. Otherwise it would number
-  /// new entries like ones the others already hold. Local only.
+  /// When this copy came back from a backup file and still waits, or null.
+  /// The phone that made the backup may have written more entries after
+  /// it, so this phone writes nothing of its own until it has caught up.
+  /// Otherwise it would number new entries like ones the others already
+  /// hold. The wait ends once it synced with a member's phone directly, or
+  /// a relay showed it holds everything written since the backup (see
+  /// [relayCoversBackup]), or the person chose to write anyway (see
+  /// [mayWriteAnyway]). Local only.
   int? catchingUpSince;
 
   bool get catchingUp => catchingUpSince != null;
+
+  /// The id of the newest entry the backup held. A relay that still has it
+  /// also keeps everything written after it, as it drops entries only by
+  /// age. Local only.
+  String? catchUpAnchor;
+
+  /// How many entries of this member the backup held. One with a higher
+  /// number on a relay was written after the backup. Local only.
+  int catchUpOwnSeq;
+
+  /// The Lightning address was changed on this phone while the group was
+  /// catching up, so it goes out afterwards. Local only.
+  bool lightningPending;
+
+  /// How long a restored group waits before Write anyway is offered.
+  static const writeAnywayAfter = Duration(minutes: 30);
+
+  /// Whether the person may end the wait themselves, see [writeAnywayAfter].
+  bool get mayWriteAnyway =>
+      catchingUp && now() - catchingUpSince! >= writeAnywayAfter.inMilliseconds;
+
+  /// Starts the wait after a restore for member [me], see [catchingUp].
+  void startCatchUp(String me) {
+    catchingUpSince = now();
+    GroupEvent? newest;
+    for (final e in _events.values) {
+      if (newest == null || GroupEvent.compare(e, newest) > 0) newest = e;
+    }
+    catchUpAnchor = newest?.id;
+    catchUpOwnSeq = versionVector[me] ?? 0;
+  }
+
+  /// Ends the wait, see [catchingUp].
+  void endCatchUp() {
+    catchingUpSince = null;
+    lightningPending = false;
+    catchUpAnchor = null;
+    catchUpOwnSeq = 0;
+  }
+
+  /// Whether a relay that holds the entries [onRelay] has everything
+  /// written since the backup: it still has the newest entry of the backup,
+  /// or an entry of [me] written after it. An empty relay or one that
+  /// dropped the backup's entries proves nothing.
+  bool relayCoversBackup(Set<String> onRelay, String me) {
+    if (catchUpAnchor case final anchor? when onRelay.contains(anchor)) {
+      return true;
+    }
+    final mine = _byAuthor[me] ?? const {};
+    return mine.entries.any(
+      (e) => e.key > catchUpOwnSeq && onRelay.contains(e.value.id),
+    );
+  }
 
   /// When this phone first held the group, by its own clock. Entries that
   /// arrive later but were written before it are history, as when the
@@ -338,8 +397,18 @@ class GroupReplica {
   /// Settles sequence numbers [me] used twice (see [_conflicts]). The other
   /// members already hold the remote copies, so those win; the local events
   /// they displace are written again under new sequence numbers. Returns
-  /// true if anything changed, which then needs saving and sending out.
-  Future<bool> repairOwnConflicts(Identity me) async {
+  /// whether anything changed, which then needs saving and sending out.
+  Future<bool> repairOwnConflicts(Identity me) async =>
+      (await repairOwnConflictsFrom(me)).changed;
+
+  /// Like [repairOwnConflicts], and says whether a winning entry was written
+  /// while this copy was held, so by another phone with the same identity.
+  /// Entries from before, as after deleting the group and joining it again,
+  /// are this phone's own older ones.
+  Future<({bool changed, bool otherPhone})> repairOwnConflictsFrom(
+    Identity me,
+  ) async {
+    var otherPhone = false;
     final displaced = <GroupEvent>[];
     for (final MapEntry(key: localId, value: remote)
         in _conflicts.entries.toList()) {
@@ -353,9 +422,10 @@ class GroupReplica {
       _events.remove(localId);
       _insert(remote);
       displaced.add(local);
+      if (remote.timestamp >= heldSince) otherPhone = true;
     }
     _conflicts.clear();
-    if (displaced.isEmpty) return false;
+    if (displaced.isEmpty) return (changed: false, otherPhone: false);
     displaced.sort(GroupEvent.compare);
     for (final e in displaced) {
       // A join is only needed if the older events do not make us a member.
@@ -366,7 +436,7 @@ class GroupReplica {
       }
       await append(me, e.type, e.body);
     }
-    return true;
+    return (changed: true, otherPhone: otherPhone);
   }
 
   /// Events the peer with [remote] does not have yet, oldest first per author.
@@ -404,6 +474,9 @@ class GroupReplica {
     'lastActivity': lastActivity,
     'heldSince': heldSince,
     'catchingUpSince': ?catchingUpSince,
+    'catchUpAnchor': ?catchUpAnchor,
+    if (catchUpOwnSeq > 0) 'catchUpOwnSeq': catchUpOwnSeq,
+    if (lightningPending) 'lightningPending': true,
     // Only the picture the log asks for is kept, an old one is dropped.
     if (picture case final bytes?) 'picture': base64.encode(bytes),
     if (picture != null && pictureOnRelays.isNotEmpty)
@@ -446,6 +519,9 @@ class GroupReplica {
     lastActivity: (json['lastActivity'] as num?)?.toInt(),
     heldSince: (json['heldSince'] as num?)?.toInt(),
     catchingUpSince: (json['catchingUpSince'] as num?)?.toInt(),
+    catchUpAnchor: json['catchUpAnchor'] as String?,
+    catchUpOwnSeq: (json['catchUpOwnSeq'] as num?)?.toInt() ?? 0,
+    lightningPending: json['lightningPending'] == true,
     pictureBytes: switch (json['picture']) {
       final String b64 => base64.decode(b64),
       _ => null,

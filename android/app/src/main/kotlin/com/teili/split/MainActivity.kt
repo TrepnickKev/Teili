@@ -1,6 +1,7 @@
 package com.teili.split
 
 import android.content.Intent
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
@@ -57,6 +58,24 @@ class MainActivity : FlutterActivity() {
                         result,
                     )
                     "open" -> openBackup(result)
+                    // The same password typed on another keyboard can be
+                    // other code points, NFC makes them the same.
+                    "nfc" -> result.success(
+                        java.text.Normalizer.normalize(
+                            call.argument<String>("text")!!,
+                            java.text.Normalizer.Form.NFC,
+                        ),
+                    )
+                    // No screenshots or recent-apps picture while a
+                    // backup password is on screen.
+                    "secure" -> {
+                        if (call.argument<Boolean>("on") == true) {
+                            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        } else {
+                            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        }
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -153,19 +172,13 @@ class MainActivity : FlutterActivity() {
             try {
                 if (requestCode == SAVE_BACKUP) {
                     contentResolver.openOutputStream(uri, "wt")!!.use { it.write(bytes!!) }
+                    // Read back, so a file that did not arrive whole is
+                    // never reported as saved.
+                    val back = readAll(uri)
+                    if (!back.contentEquals(bytes)) throw java.io.IOException("verify")
                     runOnUiThread { result.success(true) }
                 } else {
-                    val read = contentResolver.openInputStream(uri)!!.use { input ->
-                        val out = java.io.ByteArrayOutputStream()
-                        val buffer = ByteArray(64 * 1024)
-                        while (true) {
-                            val n = input.read(buffer)
-                            if (n < 0) break
-                            out.write(buffer, 0, n)
-                            if (out.size() > MAX_BACKUP_BYTES) throw java.io.IOException("too big")
-                        }
-                        out.toByteArray()
-                    }
+                    val read = readAll(uri)
                     runOnUiThread { result.success(read) }
                 }
             } catch (e: Exception) {
@@ -173,6 +186,19 @@ class MainActivity : FlutterActivity() {
             }
         }.start()
     }
+
+    private fun readAll(uri: android.net.Uri): ByteArray =
+        contentResolver.openInputStream(uri)!!.use { input ->
+            val out = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buffer)
+                if (n < 0) break
+                out.write(buffer, 0, n)
+                if (out.size() > MAX_BACKUP_BYTES) throw java.io.IOException("too big")
+            }
+            out.toByteArray()
+        }
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

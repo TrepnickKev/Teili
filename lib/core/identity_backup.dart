@@ -91,6 +91,9 @@ enum BackupProblem {
 
   /// A newer version of Teili wrote it.
   newer,
+
+  /// The phone has too little free memory for the key derivation.
+  memory,
 }
 
 class BackupException implements Exception {
@@ -132,13 +135,20 @@ class BackupKdf {
   final int iterations;
   final int parallelism;
 
+  /// The most a file may ask for, four times what Teili writes, so that a
+  /// made-up header cannot make a phone run out of memory or work for
+  /// minutes. Checked before any memory is reserved.
+  static const maxMemoryKiB = 256 * 1024;
+  static const maxIterations = 10;
+  static const maxParallelism = 4;
+
   bool get sensible =>
-      memoryKiB >= 8 &&
-      memoryKiB <= 1024 * 1024 &&
+      memoryKiB >= 8 * parallelism &&
+      memoryKiB <= maxMemoryKiB &&
       iterations >= 1 &&
-      iterations <= 64 &&
+      iterations <= maxIterations &&
       parallelism >= 1 &&
-      parallelism <= 16;
+      parallelism <= maxParallelism;
 }
 
 const _saltLength = 16;
@@ -191,8 +201,9 @@ Future<Uint8List> sealBackup(
   if (password.length < minBackupPasswordLength) {
     throw ArgumentError('Password too short');
   }
+  if (!kdf.sensible) throw ArgumentError('Key derivation out of range');
   final json = backup.toJson();
-  return Isolate.run(() async {
+  return _runKdf(() async {
     final salt = SecretKeyData.random(length: _saltLength).bytes;
     final nonce = SecretKeyData.random(length: _nonceLength).bytes;
     final key = await _deriveKey(password, salt, kdf);
@@ -224,7 +235,7 @@ Future<Uint8List> sealBackup(
 /// version.
 Future<IdentityBackup> openBackup(List<int> bytes, String password) {
   final data = Uint8List.fromList(bytes);
-  return Isolate.run(() async {
+  return _runKdf(() async {
     if (!looksLikeBackup(data)) {
       throw const BackupException(BackupProblem.notBackup);
     }
@@ -280,6 +291,23 @@ Future<IdentityBackup> openBackup(List<int> bytes, String password) {
       throw const BackupException(BackupProblem.damaged);
     }
   });
+}
+
+/// Runs [work] on a second isolate. Running out of memory there, which the
+/// key derivation can on a phone with little free memory, comes back as
+/// [BackupProblem.memory] rather than as a damaged file.
+Future<T> _runKdf<T>(Future<T> Function() work) async {
+  try {
+    return await Isolate.run(() async {
+      try {
+        return await work();
+      } on OutOfMemoryError {
+        throw const BackupException(BackupProblem.memory);
+      }
+    });
+  } on OutOfMemoryError {
+    throw const BackupException(BackupProblem.memory);
+  }
 }
 
 Future<List<int>> _deriveKey(

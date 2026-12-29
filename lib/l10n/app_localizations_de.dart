@@ -1750,7 +1750,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String backupReplaceText(String name, String groups, String date) {
-    return 'Du machst als $name mit $groups aus der Sicherung vom $date weiter. Dein Avatar und dein Name auf diesem Handy werden ersetzt.';
+    return 'Du machst als $name mit $groups aus der Sicherung vom $date weiter. Dein Avatar und dein Name auf diesem Handy werden ersetzt. Was du nach diesem Tag eingetragen hast, kommt nur zurück, wenn ein anderes Mitglied oder ein Relay es noch hat.';
   }
 
   @override
@@ -1770,5 +1770,43 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get groupCatchingUp =>
-      'Diese Gruppe kam aus einer Sicherung zurück. Du kannst sie wieder ändern, sobald dieses Handy ein anderes Mitglied oder ein Relay erreicht hat. So geht nichts verloren, was seit der Sicherung geschrieben wurde.';
+      'Diese Gruppe kam aus einer Sicherung zurück. Du kannst sie wieder ändern, sobald sich dieses Handy mit dem Handy eines anderen Mitglieds abgeglichen oder deine neueren Einträge auf einem Relay gefunden hat. Sonst können Rechnungen, die du nach der Sicherung eingetragen hast, mit neuen kollidieren.';
+
+  @override
+  String get groupWriteAnyway => 'Trotzdem ändern';
+
+  @override
+  String get groupWriteAnywayTitle => 'Gruppe trotzdem ändern?';
+
+  @override
+  String get groupWriteAnywayText =>
+      'Seit der Wiederherstellung wurde kein Handy eines anderen Mitglieds erreicht. Hast du nach der Sicherung auf dem alten Handy Rechnungen oder Zahlungen eingetragen und ein anderes Mitglied hat sie schon, kann ein neuer Eintrag auf manchen Handys doppelt erscheinen oder einen von deinen verdecken. Mach das nur, wenn niemand sonst die Gruppe noch nutzt oder du nach der Sicherung nichts eingetragen hast.';
+
+  @override
+  String get joinCatchingUp =>
+      'Diese Gruppe kam aus einer Sicherung zurück und hat noch kein anderes Mitglied erreicht. Versuch es noch einmal, wenn du in der Nähe der Person bist, die dich eingeladen hat.';
+
+  @override
+  String get backupMemory =>
+      'Dieses Handy hat zu wenig freien Speicher für die Sicherung. Schließe andere Apps und versuch es noch einmal.';
+
+  @override
+  String get backupVerifyFailed =>
+      'Die Sicherung ließ sich am Speicherort nicht wieder lesen und ist vielleicht unvollständig. Versuch einen anderen Ort.';
+
+  @override
+  String backupDropped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Einträge der Sicherung hatten eine falsche Signatur und wurden ausgelassen.',
+      one: '1 Eintrag der Sicherung hatte eine falsche Signatur und wurde ausgelassen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get identityRestoreUnfinished =>
+      'Eine Wiederherstellung aus einer Datei wurde abgebrochen. Stelle dieselbe Datei noch einmal wieder her, um sie abzuschließen.';
 }

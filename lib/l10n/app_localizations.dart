@@ -2774,7 +2774,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupReplaceText.
   ///
   /// In en, this message translates to:
-  /// **'You continue as {name} with {groups} from the backup of {date}. Your avatar and name on this phone are replaced.'**
+  /// **'You continue as {name} with {groups} from the backup of {date}. Your avatar and name on this phone are replaced. Bills you added after that day come back only if another member or a relay still has them.'**
   String backupReplaceText(String name, String groups, String date);
 
   /// No description provided for @backupMergeText.
@@ -2804,8 +2804,56 @@ abstract class AppLocalizations {
   /// No description provided for @groupCatchingUp.
   ///
   /// In en, this message translates to:
-  /// **'This group came back from a backup. You can change it again once this phone has reached another member or a relay, so that nothing written since the backup is missed.'**
+  /// **'This group came back from a backup. You can change it again once this phone has synced with another member\'s phone or found your newer entries on a relay. Otherwise bills you added after the backup could clash with new ones.'**
   String get groupCatchingUp;
+
+  /// No description provided for @groupWriteAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Change anyway'**
+  String get groupWriteAnyway;
+
+  /// No description provided for @groupWriteAnywayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the group anyway?'**
+  String get groupWriteAnywayTitle;
+
+  /// No description provided for @groupWriteAnywayText.
+  ///
+  /// In en, this message translates to:
+  /// **'No other member\'s phone has been reached since the restore. If you added bills or payments on your old phone after the backup and another member already has them, a new entry can show twice on some phones or hide one of yours. Only do this if nobody else uses the group any more or you added nothing after the backup.'**
+  String get groupWriteAnywayText;
+
+  /// No description provided for @joinCatchingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'This group came back from a backup and has not reached another member yet. Try again when you are near the person who invited you.'**
+  String get joinCatchingUp;
+
+  /// No description provided for @backupMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has too little free memory for the backup. Close other apps and try again.'**
+  String get backupMemory;
+
+  /// No description provided for @backupVerifyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be read back from where it was saved, so it may be incomplete. Try another place.'**
+  String get backupVerifyFailed;
+
+  /// No description provided for @backupDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry in the backup had a wrong signature and was left out.} other{{count} entries in the backup had a wrong signature and were left out.}}'**
+  String backupDropped(int count);
+
+  /// No description provided for @identityRestoreUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'A restore from a file was cut short. Restore the same file again to finish it.'**
+  String get identityRestoreUnfinished;
 }
 
 class _AppLocalizationsDelegate

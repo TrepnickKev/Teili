@@ -82,6 +82,15 @@ class IdentityScreen extends StatelessWidget {
               onTap: () => editLightningAddress(context, app),
             ),
             const Divider(),
+            if (app.restoreUnfinished)
+              ListTile(
+                leading: Icon(
+                  Icons.warning_amber,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                title: Text(l.identityRestoreUnfinished),
+                onTap: () => restoreFromFile(context, app),
+              ),
             if (app.otherPhoneSeenAt != null)
               ListTile(
                 leading: Icon(

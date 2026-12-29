@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/group_replica.dart';
 import '../core/lightning.dart';
 import '../core/group_state.dart';
 import '../core/invite.dart';
@@ -515,6 +516,31 @@ class _Bills extends StatefulWidget {
 
 class _BillsState extends State<_Bills> {
   AppController get app => widget.app;
+
+  /// Ends the wait of a restored group after a clear warning, for this
+  /// group only.
+  Future<void> _writeAnyway(BuildContext context, GroupReplica g) async {
+    final l = AppLocalizations.of(context)!;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.groupWriteAnywayTitle),
+        content: SingleChildScrollView(child: Text(l.groupWriteAnywayText)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l.commonCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.groupWriteAnyway),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await app.writeAnyway(g);
+  }
+
   String get groupId => widget.groupId;
   GroupState get state => widget.state;
 
@@ -585,13 +611,27 @@ class _BillsState extends State<_Bills> {
     final l = AppLocalizations.of(context)!;
     final all = state.expenses;
     // Back from a backup and not caught up yet, see GroupReplica.catchingUp.
-    final waiting = widget.canWrite
+    final g = app.group(groupId);
+    final waiting = g == null || !g.catchingUp
         ? null
         : Card(
             margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: ListTile(
-              leading: const Icon(Icons.cloud_sync_outlined),
-              title: Text(l.groupCatchingUp),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.cloud_sync_outlined),
+                  title: Text(l.groupCatchingUp),
+                ),
+                if (g.mayWriteAnyway)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                    child: TextButton(
+                      onPressed: () => _writeAnyway(context, g),
+                      child: Text(l.groupWriteAnyway),
+                    ),
+                  ),
+              ],
             ),
           );
     if (all.isEmpty && waiting == null) {

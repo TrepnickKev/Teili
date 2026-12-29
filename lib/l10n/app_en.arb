@@ -1358,12 +1358,21 @@
   "backupReadFailed": "The file could not be read. Nothing was changed.",
   "backupBlocked": "This phone already has groups of another member. A backup of someone else can only be restored before the first group. Nothing was changed.",
   "backupRestoreTitle": "Restore this backup?",
-  "backupReplaceText": "You continue as {name} with {groups} from the backup of {date}. Your avatar and name on this phone are replaced.",
+  "backupReplaceText": "You continue as {name} with {groups} from the backup of {date}. Your avatar and name on this phone are replaced. Bills you added after that day come back only if another member or a relay still has them.",
   "@backupReplaceText": {"placeholders": {"name": {"type": "String"}, "groups": {"type": "String"}, "date": {"type": "String"}}},
   "backupMergeText": "This backup of {date} is of you. Groups and bills missing on this phone are added from it. Nothing is removed.",
   "@backupMergeText": {"placeholders": {"date": {"type": "String"}}},
   "backupRestore": "Restore",
   "backupRestored": "Backup restored",
   "backupRestoredCatchingUp": "Backup restored. Your groups catch up with the others before you can change anything.",
-  "groupCatchingUp": "This group came back from a backup. You can change it again once this phone has reached another member or a relay, so that nothing written since the backup is missed."
+  "groupCatchingUp": "This group came back from a backup. You can change it again once this phone has synced with another member's phone or found your newer entries on a relay. Otherwise bills you added after the backup could clash with new ones.",
+  "groupWriteAnyway": "Change anyway",
+  "groupWriteAnywayTitle": "Change the group anyway?",
+  "groupWriteAnywayText": "No other member's phone has been reached since the restore. If you added bills or payments on your old phone after the backup and another member already has them, a new entry can show twice on some phones or hide one of yours. Only do this if nobody else uses the group any more or you added nothing after the backup.",
+  "joinCatchingUp": "This group came back from a backup and has not reached another member yet. Try again when you are near the person who invited you.",
+  "backupMemory": "This phone has too little free memory for the backup. Close other apps and try again.",
+  "backupVerifyFailed": "The backup could not be read back from where it was saved, so it may be incomplete. Try another place.",
+  "backupDropped": "{count, plural, =1{1 entry in the backup had a wrong signature and was left out.} other{{count} entries in the backup had a wrong signature and were left out.}}",
+  "@backupDropped": {"placeholders": {"count": {"type": "int"}}},
+  "identityRestoreUnfinished": "A restore from a file was cut short. Restore the same file again to finish it."
 }

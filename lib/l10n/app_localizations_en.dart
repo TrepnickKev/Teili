@@ -1733,7 +1733,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String backupReplaceText(String name, String groups, String date) {
-    return 'You continue as $name with $groups from the backup of $date. Your avatar and name on this phone are replaced.';
+    return 'You continue as $name with $groups from the backup of $date. Your avatar and name on this phone are replaced. Bills you added after that day come back only if another member or a relay still has them.';
   }
 
   @override
@@ -1753,5 +1753,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupCatchingUp =>
-      'This group came back from a backup. You can change it again once this phone has reached another member or a relay, so that nothing written since the backup is missed.';
+      'This group came back from a backup. You can change it again once this phone has synced with another member\'s phone or found your newer entries on a relay. Otherwise bills you added after the backup could clash with new ones.';
+
+  @override
+  String get groupWriteAnyway => 'Change anyway';
+
+  @override
+  String get groupWriteAnywayTitle => 'Change the group anyway?';
+
+  @override
+  String get groupWriteAnywayText =>
+      'No other member\'s phone has been reached since the restore. If you added bills or payments on your old phone after the backup and another member already has them, a new entry can show twice on some phones or hide one of yours. Only do this if nobody else uses the group any more or you added nothing after the backup.';
+
+  @override
+  String get joinCatchingUp =>
+      'This group came back from a backup and has not reached another member yet. Try again when you are near the person who invited you.';
+
+  @override
+  String get backupMemory =>
+      'This phone has too little free memory for the backup. Close other apps and try again.';
+
+  @override
+  String get backupVerifyFailed =>
+      'The backup could not be read back from where it was saved, so it may be incomplete. Try another place.';
+
+  @override
+  String backupDropped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count entries in the backup had a wrong signature and were left out.',
+      one: '1 entry in the backup had a wrong signature and was left out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get identityRestoreUnfinished =>
+      'A restore from a file was cut short. Restore the same file again to finish it.';
 }

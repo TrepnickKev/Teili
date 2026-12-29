@@ -145,6 +145,20 @@ class SettingsStore {
     }
   });
 
+  /// The member a restore from a file is under way for, set before its
+  /// groups are saved and cleared once the identity follows, or null.
+  Future<String?> restoringMember() async =>
+      (await _read('settings.json'))['restoringMember'] as String?;
+
+  Future<void> setRestoringMember(String? id) =>
+      _update('settings.json', (json) {
+        if (id == null) {
+          json.remove('restoringMember');
+        } else {
+          json['restoringMember'] = id;
+        }
+      });
+
   Future<Set<String>> notifiedIds() async => {
     ...((await _read('notified.json'))['ids'] as List? ?? const [])
         .whereType<String>(),

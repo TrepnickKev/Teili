@@ -299,6 +299,11 @@ class HomeScreen extends StatelessWidget {
             app.joinFromInvite(invite, keepName: keepName, onStep: onStep),
         slowText: invite.isHandover ? l.joinSlowHandover : l.joinSlow,
       );
+    } on CatchingUpException {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.joinCatchingUp)));
+      return;
     } on HandoverRefused catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

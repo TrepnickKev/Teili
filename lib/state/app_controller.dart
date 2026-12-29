@@ -96,9 +96,11 @@ class AppController extends ChangeNotifier {
     GroupStore? groupStore,
     SettingsStore? settingsStore,
     this.backgroundSync = true,
+    NostrSync? nostr,
   }) : _identityStore = identityStore ?? const IdentityStore(),
        _groupStore = groupStore ?? GroupStore(),
-       _settings = settingsStore ?? SettingsStore();
+       _settings = settingsStore ?? SettingsStore(),
+       _nostr = nostr ?? NostrSync();
 
   /// The background picture of [groupId], once it is on this phone. Null
   /// while the group has none or it has not arrived yet.
@@ -151,7 +153,7 @@ class AppController extends ChangeNotifier {
   /// Tests turn it off, so nothing writes to their folder after they end.
   bool backgroundSync;
 
-  final NostrSync _nostr = NostrSync();
+  final NostrSync _nostr;
 
   /// The sync round running per group, see [_syncPass].
   final Map<String, _SyncPass> _syncRunning = {};
@@ -267,6 +269,12 @@ class AppController extends ChangeNotifier {
     favorites = await _settings.favorites();
     lastBackupAt = await _settings.lastBackupAt();
     otherPhoneSeenAt = await _settings.otherPhoneSeenAt();
+    _restoringMember = await _settings.restoringMember();
+    if (_restoringMember == me.publicKeyHex) {
+      // Killed after the identity was saved, so the restore is complete.
+      _restoringMember = null;
+      await _settings.setRestoringMember(null);
+    }
     ready = true;
     notifyListeners();
     await _startBackgroundSync();
@@ -408,8 +416,12 @@ class AppController extends ChangeNotifier {
 
     Future<void> relay(String url) async {
       try {
-        final r = await _nostr.sync(g, [url]);
-        if (r.received > 0 || r.picture) await _commit(g);
+        if (g.catchingUp) {
+          await _readRelaysWhileCatchingUp(g, [url]);
+        } else {
+          final r = await _nostr.sync(g, [url]);
+          if (r.received > 0 || r.picture) await _commit(g);
+        }
         pass.reached = true;
       } catch (_) {
         // Offline or the relay is down; next round.
@@ -429,29 +441,59 @@ class AppController extends ChangeNotifier {
     if (lanReceived > 0 && relays.isNotEmpty) {
       await Future.wait([for (final url in relays) relay(url)]);
     }
-    if (pass.reached && g.catchingUp) await caughtUp(g);
   }
 
-  /// Ends the wait of a group restored from a backup file, once a member's
-  /// phone or a relay answered and its entries are here. From now on this
-  /// phone writes again, numbered after everything that came in. A
-  /// Lightning address set meanwhile goes out now.
+  /// While [g] catches up, its relays are only read. What this phone would
+  /// put there is old, and a relay holding it because this phone put it
+  /// there would prove nothing. Ends the wait once a relay holds everything
+  /// written since the backup, see [GroupReplica.relayCoversBackup].
+  /// Throws [SyncException] if no relay answered.
+  Future<void> _readRelaysWhileCatchingUp(
+    GroupReplica g,
+    List<String> relays,
+  ) async {
+    final events = await _nostr.fetch(g, relays);
+    if (await g.merge(events) > 0) await _commit(g);
+    if (g.catchingUp &&
+        g.relayCoversBackup({for (final e in events) e.id}, me.publicKeyHex)) {
+      await caughtUp(g);
+    }
+  }
+
+  /// Ends the wait of a group restored from a backup file, see
+  /// [GroupReplica.catchingUp]. From now on this phone writes again,
+  /// numbered after everything that came in. A Lightning address set on
+  /// this phone meanwhile goes out now. Otherwise one that differs in the
+  /// group was set by the old phone after the backup, so this phone takes
+  /// it on.
   Future<void> caughtUp(GroupReplica g) async {
     if (!g.catchingUp) return;
-    g.catchingUpSince = null;
+    final pending = g.lightningPending;
+    g.endCatchUp();
     await _commit(g);
     final mine = g.state.members[me.publicKeyHex];
-    if (mine != null &&
-        !mine.left &&
-        (mine.lightningAddress ?? '') != (lightningAddress ?? '')) {
-      await g.append(me, EventType.memberRenamed, {
-        'name': mine.name,
-        'lightningAddress': lightningAddress ?? '',
-      });
-      await _commit(g);
+    final there = mine?.lightningAddress ?? '';
+    if (mine != null && !mine.left && there != (lightningAddress ?? '')) {
+      if (pending) {
+        await g.append(me, EventType.memberRenamed, {
+          'name': mine.name,
+          'lightningAddress': lightningAddress ?? '',
+        });
+        await _commit(g);
+      } else {
+        try {
+          await setLightningAddress(there);
+        } on FormatException {
+          // Not one this version understands, so the phone keeps its own.
+        }
+      }
     }
     _pushChanges(g);
   }
+
+  /// Ends the wait of [g] without having reached anyone, after the person
+  /// was warned, see [GroupReplica.mayWriteAnyway].
+  Future<void> writeAnyway(GroupReplica g) => caughtUp(g);
 
   /// Where others can pay this member back; shared with every group.
   String? lightningAddress;
@@ -469,7 +511,11 @@ class AppController extends ChangeNotifier {
     await _identityStore.setLightningAddress(address);
     for (final g in _groups.values.toList()) {
       // It follows once the group has caught up, see [caughtUp].
-      if (g.catchingUp) continue;
+      if (g.catchingUp) {
+        g.lightningPending = true;
+        await _commit(g);
+        continue;
+      }
       final mine = g.state.members[me.publicKeyHex];
       if (mine == null || mine.left) continue;
       if (mine.lightningAddress == address) continue;
@@ -524,9 +570,14 @@ class AppController extends ChangeNotifier {
   /// happens right before each change.
   Future<void> _identityChange = Future.value();
 
-  Future<void> _changeIdentity(Future<void> Function() change) {
+  Future<void> _changeIdentity(
+    Future<void> Function() change, {
+    String? restoring,
+  }) {
     final next = _identityChange.then((_) async {
-      if (!canChangeIdentity) {
+      // A restore cut short may go on over its own groups.
+      if (!canChangeIdentity &&
+          (restoring == null || restoring != _restoringMember)) {
         throw StateError('This phone already has groups');
       }
       await change();
@@ -637,34 +688,54 @@ class AppController extends ChangeNotifier {
     await _settings.setLastBackupAt(lastBackupAt!);
   }
 
+  /// The member of a restore from a file that was cut short, or null. Its
+  /// groups are here, the identity is not yet. Restoring the same member
+  /// again finishes it.
+  String? _restoringMember;
+
+  /// Whether a restore from a file was cut short, see [_restoringMember].
+  bool get restoreUnfinished => _restoringMember != null;
+
   /// What a restore of [backup] would do on this phone.
-  BackupFit backupFit(IdentityBackup backup) {
+  Future<BackupFit> backupFit(IdentityBackup backup) async {
     if (toB64Url(backup.seed) == toB64Url(me.seed)) return BackupFit.same;
-    return canChangeIdentity ? BackupFit.replace : BackupFit.blocked;
+    if (canChangeIdentity) return BackupFit.replace;
+    final id = await backupMemberId(backup);
+    return id == _restoringMember ? BackupFit.replace : BackupFit.blocked;
   }
 
   /// Continues as the member of [backup] on this phone, or, if it is this
   /// member already, adds what it holds to the groups here. Nothing is
   /// removed: merging keeps every entry of both. Groups that come back
   /// whole wait to catch up before this phone writes in them again, see
-  /// [GroupReplica.catchingUp]. Returns how many groups were added.
-  Future<int> restoreBackup(IdentityBackup backup) async {
-    switch (backupFit(backup)) {
+  /// [GroupReplica.catchingUp]. Every entry is checked again, and forged
+  /// ones are left out and counted.
+  ///
+  /// The groups are saved first and the identity last. A restore cut short
+  /// leaves groups this identity is no member of, and restoring the same
+  /// member again finishes it, see [restoreUnfinished].
+  Future<RestoreResult> restoreBackup(IdentityBackup backup) async {
+    switch (await backupFit(backup)) {
       case BackupFit.blocked:
         throw StateError('This phone already has groups');
       case BackupFit.replace:
-        var added = 0;
+        final id = await backupMemberId(backup);
+        var result = const RestoreResult(added: 0, dropped: 0);
         await _changeIdentity(() async {
+          _restoringMember = id;
+          await _settings.setRestoringMember(id);
+          result = await _addBackupGroups(backup, id);
           await _restoreIdentityOf(backup);
-          added = await _addBackupGroups(backup);
-        });
+          _restoringMember = null;
+          await _settings.setRestoringMember(null);
+        }, restoring: id);
         unawaited(syncAllInBackground());
-        return added;
+        return result;
       case BackupFit.same:
-        final added = await _addBackupGroups(backup);
+        final result = await _addBackupGroups(backup, me.publicKeyHex);
         notifyListeners();
         unawaited(syncAllInBackground());
-        return added;
+        return result;
     }
   }
 
@@ -684,12 +755,28 @@ class AppController extends ChangeNotifier {
     if (order != null) await setGroupOrder(order);
   }
 
-  Future<int> _addBackupGroups(IdentityBackup backup) async {
+  Future<RestoreResult> _addBackupGroups(
+    IdentityBackup backup,
+    String member,
+  ) async {
     var added = 0;
+    var dropped = 0;
     for (final json in backup.groups) {
       final GroupReplica copy;
       try {
-        copy = GroupReplica.fromJson({...json, 'heldSince': 0});
+        final groupId = json['groupId'] as String;
+        // Checked again here, as anyone who knows the password could have
+        // changed the file. A forged entry is left out.
+        final good = <Map<String, Object?>>[];
+        for (final raw in (json['events'] as List? ?? const [])) {
+          final e = GroupEvent.tryFromJson(raw);
+          if (e != null && e.groupId == groupId && await e.verify()) {
+            good.add(e.toJson());
+          } else {
+            dropped++;
+          }
+        }
+        copy = GroupReplica.fromJson({...json, 'events': good, 'heldSince': 0});
       } catch (_) {
         continue;
       }
@@ -703,9 +790,7 @@ class AppController extends ChangeNotifier {
         continue;
       }
       _deleted.remove(copy.groupId);
-      if (_mayHaveMore(copy)) {
-        copy.catchingUpSince = DateTime.now().millisecondsSinceEpoch;
-      }
+      if (_mayHaveMore(copy, member)) copy.startCatchUp(member);
       await _commit(copy);
       added++;
     }
@@ -713,18 +798,16 @@ class AppController extends ChangeNotifier {
       favorites = {...favorites, ...backup.favorites};
       await _settings.setFavorites(favorites);
     }
-    return added;
+    return RestoreResult(added: added, dropped: dropped);
   }
 
   /// Whether entries newer than the backup can be anywhere else: on the
   /// relays or the phones of other members. A group of one person on Wi-Fi
   /// only has no one to wait for.
-  bool _mayHaveMore(GroupReplica g) {
+  bool _mayHaveMore(GroupReplica g, String member) {
     final s = g.state;
     if (s.nostrRelays.isNotEmpty || g.bootstrapRelays.isNotEmpty) return true;
-    return s.members.values.any(
-      (m) => m.id != me.publicKeyHex && !m.managed && !m.left,
-    );
+    return s.members.values.any((m) => m.id != member && !m.managed && !m.left);
   }
 
   Future<GroupReplica> createGroup(
@@ -1021,7 +1104,13 @@ class AppController extends ChangeNotifier {
           lookup: _groupByLanTag,
           onSynced: (g, r, peerAddress) {
             final newPeer = peerAddress != null && g.rememberPeer(peerAddress);
-            if (r.received > 0 || r.picture || newPeer) _commit(g);
+            // A member's phone that synced with this one ends the wait of
+            // a restored group, see [caughtUp].
+            if (g.catchingUp) {
+              unawaited(caughtUp(g));
+            } else if (r.received > 0 || r.picture || newPeer) {
+              _commit(g);
+            }
           },
         ).then(
           (s) => _server = s,
@@ -1121,6 +1210,8 @@ class AppController extends ChangeNotifier {
             g,
             listenPort: _server?.port,
           );
+          // The inviter is a member, so a restored group has caught up.
+          if (g.catchingUp) await caughtUp(g);
         }
       } catch (_) {
         // Not reachable now; try the relays, if the group uses them.
@@ -1129,7 +1220,11 @@ class AppController extends ChangeNotifier {
     if (result == null && inv.relays.isNotEmpty) {
       onStep?.call(JoinStep.relays);
       try {
-        result = await _nostr.sync(g, inv.relays);
+        if (g.catchingUp) {
+          await _readRelaysWhileCatchingUp(g, inv.relays);
+        } else {
+          result = await _nostr.sync(g, inv.relays);
+        }
       } catch (_) {
         // Offline; the next sync will bring the history.
       }
@@ -1137,6 +1232,7 @@ class AppController extends ChangeNotifier {
     if (inv.isHandover && !g.state.isActiveMember(me.publicKeyHex)) {
       final known = _groups.containsKey(g.groupId);
       if (!g.state.wasTakenOver(inv.managedId!)) {
+        await _refuseWhileCatchingUp(g);
         await g.append(me, EventType.memberClaimed, {
           'memberId': inv.managedId,
           'token': inv.token,
@@ -1158,6 +1254,7 @@ class AppController extends ChangeNotifier {
         throw HandoverRefused(outcome);
       }
     } else if (!joined && !g.state.isActiveMember(me.publicKeyHex)) {
+      await _refuseWhileCatchingUp(g);
       await g.append(me, EventType.memberJoined, {
         'name': displayName,
         'invitedBy': inv.inviter,
@@ -1169,6 +1266,14 @@ class AppController extends ChangeNotifier {
     await _commit(g);
     _pushChanges(g);
     return (g, result);
+  }
+
+  /// A restored group that has not caught up cannot be joined again or
+  /// taken over yet. What came in so far is kept.
+  Future<void> _refuseWhileCatchingUp(GroupReplica g) async {
+    if (!g.catchingUp) return;
+    await _commit(g);
+    throw const CatchingUpException();
   }
 
   Future<SyncResult> syncWith(
@@ -1186,6 +1291,8 @@ class AppController extends ChangeNotifier {
     );
     final newPeer = g.rememberPeer('$host:$port');
     if (r.received > 0 || r.picture || newPeer) await _commit(g);
+    // A member's phone answered, so a restored group has caught up.
+    if (g.catchingUp) await caughtUp(g);
     return r;
   }
 
@@ -1205,8 +1312,15 @@ class AppController extends ChangeNotifier {
   Future<void> _commit(GroupReplica g) async {
     if (_deleted.contains(g.groupId)) return;
     // A group still catching up writes nothing, its repair waits too.
-    final repaired = !g.catchingUp && await g.repairOwnConflicts(me);
-    if (repaired) unawaited(_noticeOtherPhone());
+    var repaired = false;
+    if (!g.catchingUp) {
+      final repair = await g.repairOwnConflictsFrom(me);
+      repaired = repair.changed;
+      // Only entries written while this phone held the group come from
+      // another phone. Older ones are this phone's own, as after deleting
+      // the group and joining it again.
+      if (repair.otherPhone) unawaited(_noticeOtherPhone());
+    }
     // Checked again: the group may have been deleted during the repair.
     // No await between this check and queuing the save.
     if (_deleted.contains(g.groupId)) return;
@@ -1225,6 +1339,14 @@ class AppController extends ChangeNotifier {
     _server?.stop();
     super.dispose();
   }
+}
+
+/// What a restore from a file did: how many groups it added and how many
+/// entries it left out because their signature did not fit.
+class RestoreResult {
+  const RestoreResult({required this.added, required this.dropped});
+  final int added;
+  final int dropped;
 }
 
 /// A sync round of one group, which the sync button can join.

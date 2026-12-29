@@ -14,6 +14,45 @@ const _channel = MethodChannel('teili/backup');
 @visibleForTesting
 BackupKdf backupKdfForFiles = const BackupKdf();
 
+/// The same password typed on another keyboard can be other code points.
+/// NFC makes them the same before the key is derived.
+Future<String> _nfc(String text) async {
+  try {
+    return await _channel.invokeMethod<String>('nfc', {'text': text}) ?? text;
+  } on MissingPluginException {
+    return text;
+  }
+}
+
+/// Shows [dialog] with screenshots and the picture in recent apps blocked.
+Future<String?> _secretDialog(BuildContext context, Widget dialog) async {
+  Future<void> secure(bool on) async {
+    try {
+      await _channel.invokeMethod<void>('secure', {'on': on});
+    } on MissingPluginException {
+      // Not on this platform.
+    }
+  }
+
+  await secure(true);
+  try {
+    if (!context.mounted) return null;
+    return await showDialog<String>(context: context, builder: (_) => dialog);
+  } finally {
+    await secure(false);
+  }
+}
+
+/// The message for a problem with a backup file.
+String _problemText(AppLocalizations l, BackupProblem problem) =>
+    switch (problem) {
+      BackupProblem.notBackup => l.backupNotBackup,
+      BackupProblem.newer => l.backupNewer,
+      BackupProblem.memory => l.backupMemory,
+      BackupProblem.wrongPassword => l.backupWrongPassword,
+      BackupProblem.damaged => l.backupDamaged,
+    };
+
 /// The day of a backup, in the app's language.
 String backupDate(BuildContext context, int at) =>
     DateFormat.yMMMd(AppLocalizations.of(context)!.localeName)
@@ -24,11 +63,15 @@ String backupDate(BuildContext context, int at) =>
 /// ever leave memory.
 Future<void> backUpToFile(BuildContext context, AppController app) async {
   final l = AppLocalizations.of(context)!;
-  final password = await showDialog<String>(
-    context: context,
-    builder: (_) => const _BackupPasswordDialog(),
-  );
-  if (password == null || !context.mounted) return;
+  final typed = await _secretDialog(context, const _BackupPasswordDialog());
+  if (typed == null || !context.mounted) return;
+  final password = await _nfc(typed);
+  if (!context.mounted) return;
+  // Letters typed with separate marks count once after NFC.
+  if (password.length < minBackupPasswordLength) {
+    _tell(context, l.passphraseMinLength(minBackupPasswordLength));
+    return;
+  }
   final close = showWaitingDialog(context, l.identityEncrypting);
   final Uint8List bytes;
   try {
@@ -37,6 +80,9 @@ Future<void> backUpToFile(BuildContext context, AppController app) async {
       password,
       kdf: backupKdfForFiles,
     );
+  } on BackupException catch (e) {
+    if (context.mounted) _tell(context, _problemText(l, e.problem));
+    return;
   } catch (_) {
     if (context.mounted) _tell(context, l.backupSaveFailed);
     return;
@@ -50,10 +96,15 @@ Future<void> backUpToFile(BuildContext context, AppController app) async {
       'name': backupFileName(DateTime.now()),
       'bytes': bytes,
     });
-  } on PlatformException {
-    if (context.mounted) _tell(context, l.backupSaveFailed);
+  } on PlatformException catch (e) {
+    // Written, but what came back was not the same.
+    final text = e.message == 'verify'
+        ? l.backupVerifyFailed
+        : l.backupSaveFailed;
+    if (context.mounted) _tell(context, text);
     return;
   }
+  // Only once the file was written and read back whole.
   if (saved != true) return;
   await app.backupSaved();
   if (context.mounted) _tell(context, l.backupSaved);
@@ -80,23 +131,19 @@ Future<bool> restoreFromFile(BuildContext context, AppController app) async {
   String? error;
   IdentityBackup? backup;
   while (backup == null) {
-    final password = await showDialog<String>(
-      context: context,
-      builder: (_) => _OpenPasswordDialog(error: error),
+    final typed = await _secretDialog(
+      context,
+      _OpenPasswordDialog(error: error),
     );
-    if (password == null || !context.mounted) return false;
+    if (typed == null || !context.mounted) return false;
+    final password = await _nfc(typed);
+    if (!context.mounted) return false;
     final close = showWaitingDialog(context, l.identityDecrypting);
     try {
       backup = await openBackup(bytes, password);
     } on BackupException catch (e) {
       if (e.problem != BackupProblem.wrongPassword) {
-        if (context.mounted) {
-          _tell(context, switch (e.problem) {
-            BackupProblem.notBackup => l.backupNotBackup,
-            BackupProblem.newer => l.backupNewer,
-            _ => l.backupDamaged,
-          });
-        }
+        if (context.mounted) _tell(context, _problemText(l, e.problem));
         return false;
       }
       error = l.backupWrongPassword;
@@ -119,7 +166,8 @@ Future<bool> confirmAndRestore(
   IdentityBackup backup,
 ) async {
   final l = AppLocalizations.of(context)!;
-  final fit = app.backupFit(backup);
+  final fit = await app.backupFit(backup);
+  if (!context.mounted) return false;
   if (fit == BackupFit.blocked) {
     _tell(context, l.backupBlocked);
     return false;
@@ -163,16 +211,28 @@ Future<bool> confirmAndRestore(
     ),
   );
   if (ok != true || !context.mounted) return false;
+  // Taken now: on the welcome screen the restore replaces this screen with
+  // the main one, and the message shows there.
+  final messenger = ScaffoldMessenger.of(context);
+  final RestoreResult result;
   try {
-    await app.restoreBackup(backup);
+    result = await app.restoreBackup(backup);
   } on StateError {
-    if (context.mounted) _tell(context, l.backupBlocked);
+    messenger.showSnackBar(SnackBar(content: Text(l.backupBlocked)));
     return false;
   }
-  if (context.mounted) {
-    final waiting = app.groups.any((g) => g.catchingUp);
-    _tell(context, waiting ? l.backupRestoredCatchingUp : l.backupRestored);
-  }
+  final waiting = app.groups.any((g) => g.catchingUp);
+  messenger.showSnackBar(
+    SnackBar(
+      duration: const Duration(seconds: 8),
+      content: Text(
+        [
+          waiting ? l.backupRestoredCatchingUp : l.backupRestored,
+          if (result.dropped > 0) l.backupDropped(result.dropped),
+        ].join('\n'),
+      ),
+    ),
+  );
   return true;
 }
 

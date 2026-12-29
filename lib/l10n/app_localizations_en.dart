@@ -1430,6 +1430,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupTypeCrafts => 'Crafts';
 
   @override
+  String get groupTypeHandyman => 'Handyman';
+
+  @override
   String get groupTypeWork => 'Project';
 
   @override

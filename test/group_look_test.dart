@@ -217,17 +217,26 @@ void main() {
       await syncInMemory(a, b);
       expect(a.state.type, GroupType.crafts);
       expect(a.state.color, GroupColor.amber);
+      await style(a, alice, 'handyman');
+      await syncInMemory(a, b);
+      expect(b.state.type, GroupType.handyman);
+      expect(b.state.color, GroupColor.orange);
     });
 
     test('a version without gaming and crafts shows them as Other', () {
       // What an older version does with a kind it does not know.
       final older = GroupType.values.where(
-        (t) => t != GroupType.gaming && t != GroupType.crafts,
+        (t) =>
+            t != GroupType.gaming &&
+            t != GroupType.crafts &&
+            t != GroupType.handyman,
       );
       GroupType olderNamed(String name) =>
           older.where((t) => t.name == name).firstOrNull ?? GroupType.other;
       expect(olderNamed('gaming'), GroupType.other);
       expect(olderNamed('crafts'), GroupType.other);
+      expect(olderNamed('handyman'), GroupType.other);
+      expect(GroupType.named('handyman'), GroupType.handyman);
       expect(GroupType.named('gaming'), GroupType.gaming);
       expect(GroupType.named('crafts'), GroupType.crafts);
     });

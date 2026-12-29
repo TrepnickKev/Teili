@@ -11,6 +11,7 @@ enum GroupType {
   sports(GroupColor.teal),
   gaming(GroupColor.purple),
   crafts(GroupColor.amber),
+  handyman(GroupColor.orange),
   work(GroupColor.blue),
   other(null);
 

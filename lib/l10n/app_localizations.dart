@@ -2273,6 +2273,12 @@ abstract class AppLocalizations {
   /// **'Crafts'**
   String get groupTypeCrafts;
 
+  /// No description provided for @groupTypeHandyman.
+  ///
+  /// In en, this message translates to:
+  /// **'Handyman'**
+  String get groupTypeHandyman;
+
   /// No description provided for @groupTypeWork.
   ///
   /// In en, this message translates to:

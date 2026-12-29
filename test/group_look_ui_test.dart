@@ -107,7 +107,13 @@ void main() {
     expect(t.takeException(), isNull);
     final chips = find.byType(ChoiceChip);
     expect(chips, findsNWidgets(GroupType.values.length));
-    for (final name in ['Sport', 'Gaming', 'Basteln', 'Sonstiges']) {
+    for (final name in [
+      'Sport',
+      'Gaming',
+      'Basteln',
+      'Heimwerken',
+      'Sonstiges',
+    ]) {
       expect(find.widgetWithText(ChoiceChip, name), findsOneWidget);
     }
     // Every chip is on the screen and none is cut, Sonstiges comes last.

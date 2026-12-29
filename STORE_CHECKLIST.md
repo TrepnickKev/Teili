@@ -260,8 +260,9 @@ Remove them once they are in a changelog.
 - **Sorting and favorites**: the groups can be sorted by latest change, by
   name or with favorites first. A long press on a card or the group's menu
   marks a favorite with a star, kept on this phone only.
-- **New kinds**: Gaming with a game controller and Crafts (German Basteln)
-  with a palette. Older versions show them as Other.
+- **New kinds**: Gaming with a game controller, Crafts (German Basteln)
+  with a palette and Handyman (German Heimwerken) with tools. Older
+  versions show them as Other.
 - **More colours**: six new colours Mint, Sky, Slate, Plum, Sand and Lime
   (German Mint, Himmelblau, Schiefer, Pflaume, Sand, Limette), 14 in all,
   sorted by hue in the picker. Older versions show the kind's own colour

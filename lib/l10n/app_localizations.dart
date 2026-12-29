@@ -2678,7 +2678,7 @@ abstract class AppLocalizations {
   /// No description provided for @identityOtherPhoneInfo.
   ///
   /// In en, this message translates to:
-  /// **'Entries of yours from another phone clashed with this one. Use your identity on one phone only, or bills can show twice. Tap to hide this.'**
+  /// **'Entries of yours from another phone clashed with this one. Use your identity on one phone only, or some entries can be missing on other phones. Tap to hide this.'**
   String get identityOtherPhoneInfo;
 
   /// No description provided for @backupIntro.
@@ -2822,7 +2822,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupWriteAnywayText.
   ///
   /// In en, this message translates to:
-  /// **'No other member\'s phone has been reached since the restore. If you added bills or payments on your old phone after the backup and another member already has them, a new entry can show twice on some phones or hide one of yours. Only do this if nobody else uses the group any more or you added nothing after the backup.'**
+  /// **'No other member\'s phone has been reached since the restore. If you added bills or payments on your old phone after the backup and another member already has them, one of them or a new entry can stay missing on some phones. Only do this if nobody else uses the group any more or you added nothing after the backup.'**
   String get groupWriteAnywayText;
 
   /// No description provided for @joinCatchingUp.

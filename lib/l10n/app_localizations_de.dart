@@ -1692,7 +1692,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get identityOtherPhoneInfo =>
-      'Einträge von dir auf einem anderen Handy haben sich mit diesem überschnitten. Nutze deine Identität nur auf einem Handy, sonst können Rechnungen doppelt erscheinen. Tippe, um das auszublenden.';
+      'Einträge von dir auf einem anderen Handy haben sich mit diesem überschnitten. Nutze deine Identität nur auf einem Handy, sonst können Einträge auf anderen Handys fehlen. Tippe, um das auszublenden.';
 
   @override
   String get backupIntro =>
@@ -1780,7 +1780,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get groupWriteAnywayText =>
-      'Seit der Wiederherstellung wurde kein Handy eines anderen Mitglieds erreicht. Hast du nach der Sicherung auf dem alten Handy Rechnungen oder Zahlungen eingetragen und ein anderes Mitglied hat sie schon, kann ein neuer Eintrag auf manchen Handys doppelt erscheinen oder einen von deinen verdecken. Mach das nur, wenn niemand sonst die Gruppe noch nutzt oder du nach der Sicherung nichts eingetragen hast.';
+      'Seit der Wiederherstellung wurde kein Handy eines anderen Mitglieds erreicht. Hast du nach der Sicherung auf dem alten Handy Rechnungen oder Zahlungen eingetragen und ein anderes Mitglied hat sie schon, kann einer davon oder ein neuer Eintrag auf manchen Handys fehlen. Mach das nur, wenn niemand sonst die Gruppe noch nutzt oder du nach der Sicherung nichts eingetragen hast.';
 
   @override
   String get joinCatchingUp =>

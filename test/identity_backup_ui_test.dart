@@ -195,7 +195,7 @@ void main() {
     await t.tap(find.text('Change anyway'));
     await t.pumpAndSettle();
     expect(find.text('Change the group anyway?'), findsOneWidget);
-    expect(find.textContaining('show twice'), findsOneWidget);
+    expect(find.textContaining('stay missing'), findsOneWidget);
     await t.runAsync(() async {
       await t.tap(find.text('Change anyway').last);
       for (var i = 0; i < 50 && g.catchingUp; i++) {

@@ -9,13 +9,19 @@ import io.flutter.plugin.common.MethodChannel
 /// Hands invite links that open Teili (teili:// or the https join page) to
 /// Flutter, opens the system share sheet for an invite link, and reads
 /// receipt photos and PDFs with on-device OCR (see ReceiptOcr) and makes
-/// group pictures small enough to share (see PictureShrink).
+/// group pictures small enough to share (see PictureShrink), and saves and
+/// opens backup files through the system's dialogs.
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var initialLink: String? = null
 
     /// Waits for the document picker of pickPdf.
     private var pendingPdf: MethodChannel.Result? = null
+
+    /// Waits for the system's save or open dialog of a backup file, with
+    /// the bytes to write for a save.
+    private var pendingBackup: MethodChannel.Result? = null
+    private var backupBytes: ByteArray? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -39,6 +45,18 @@ class MainActivity : FlutterActivity() {
                         call.argument<List<Int>>("pages")!!,
                         result,
                     )
+                    else -> result.notImplemented()
+                }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "teili/backup")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "save" -> saveBackup(
+                        call.argument<String>("name")!!,
+                        call.argument<ByteArray>("bytes")!!,
+                        result,
+                    )
+                    "open" -> openBackup(result)
                     else -> result.notImplemented()
                 }
             }
@@ -83,9 +101,86 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /// Lets the person choose where to save a backup file with the system's
+    /// dialog, which needs no storage permission, and writes [bytes] there.
+    /// Answers true once written, false when they cancel.
+    private fun saveBackup(name: String, bytes: ByteArray, result: MethodChannel.Result) {
+        pendingBackup?.success(null)
+        pendingBackup = result
+        backupBytes = bytes
+        val create = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/octet-stream"
+            putExtra(Intent.EXTRA_TITLE, name)
+        }
+        try {
+            startActivityForResult(create, SAVE_BACKUP)
+        } catch (e: Exception) {
+            pendingBackup = null
+            backupBytes = null
+            result.error("no_picker", e.message, null)
+        }
+    }
+
+    /// Lets the person pick a backup file and answers with its bytes, or
+    /// null when they cancel.
+    private fun openBackup(result: MethodChannel.Result) {
+        pendingBackup?.success(null)
+        pendingBackup = result
+        val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        try {
+            startActivityForResult(pick, OPEN_BACKUP)
+        } catch (e: Exception) {
+            pendingBackup = null
+            result.error("no_picker", e.message, null)
+        }
+    }
+
+    private fun finishBackup(requestCode: Int, resultCode: Int, data: Intent?) {
+        val result = pendingBackup ?: return
+        pendingBackup = null
+        val bytes = backupBytes
+        backupBytes = null
+        val uri = if (resultCode == RESULT_OK) data?.data else null
+        if (uri == null) {
+            result.success(if (requestCode == SAVE_BACKUP) false else null)
+            return
+        }
+        Thread {
+            try {
+                if (requestCode == SAVE_BACKUP) {
+                    contentResolver.openOutputStream(uri, "wt")!!.use { it.write(bytes!!) }
+                    runOnUiThread { result.success(true) }
+                } else {
+                    val read = contentResolver.openInputStream(uri)!!.use { input ->
+                        val out = java.io.ByteArrayOutputStream()
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = input.read(buffer)
+                            if (n < 0) break
+                            out.write(buffer, 0, n)
+                            if (out.size() > MAX_BACKUP_BYTES) throw java.io.IOException("too big")
+                        }
+                        out.toByteArray()
+                    }
+                    runOnUiThread { result.success(read) }
+                }
+            } catch (e: Exception) {
+                runOnUiThread { result.error("io", e.message, null) }
+            }
+        }.start()
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == SAVE_BACKUP || requestCode == OPEN_BACKUP) {
+            finishBackup(requestCode, resultCode, data)
+            return
+        }
         if (requestCode != PICK_PDF) return
         val uri = if (resultCode == RESULT_OK) data?.data?.toString() else null
         pendingPdf?.success(uri)
@@ -107,5 +202,10 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val PICK_PDF = 4711
+        const val SAVE_BACKUP = 4712
+        const val OPEN_BACKUP = 4713
+
+        /// Larger files are no backup of Teili.
+        const val MAX_BACKUP_BYTES = 64 * 1024 * 1024
     }
 }

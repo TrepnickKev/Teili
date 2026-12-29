@@ -254,7 +254,11 @@ always take the way through the join page.
 Things the next release's changelog has to say, collected as they come up.
 Remove them once they are in a changelog.
 
-None yet.
+- **Backup to a file**: under Your identity the identity, the groups with all
+  their bills and pictures and the favorites can be saved in a file
+  encrypted with a password, and restored from it on a new phone even when
+  the old one is lost. Restored groups catch up with the others before
+  anything can be changed in them.
 
 ## Changelog style
 

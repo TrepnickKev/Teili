@@ -1667,4 +1667,108 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get groupFavoriteRemoved => 'Aus Favoriten entfernt';
+
+  @override
+  String get identityBackup => 'In einer Datei sichern';
+
+  @override
+  String get identityBackupNever => 'Noch nicht gesichert';
+
+  @override
+  String identityBackupLast(String date) {
+    return 'Zuletzt gesichert am $date';
+  }
+
+  @override
+  String get identityRestoreFile => 'Aus einer Datei wiederherstellen';
+
+  @override
+  String get identityRestoreFileInfo =>
+      'Als das Mitglied einer Sicherung weitermachen, auch ohne das alte Handy';
+
+  @override
+  String get identityOtherPhone =>
+      'Ein anderes Handy nutzt deine Identität auch';
+
+  @override
+  String get identityOtherPhoneInfo =>
+      'Einträge von dir auf einem anderen Handy haben sich mit diesem überschnitten. Nutze deine Identität nur auf einem Handy, sonst können Rechnungen doppelt erscheinen. Tippe, um das auszublenden.';
+
+  @override
+  String get backupIntro =>
+      'Die Datei enthält deine Identität, deine Favoriten sowie deine Gruppen mit allen Rechnungen und Bildern. Damit machst du auf einem neuen Handy weiter, auch wenn dieses verloren oder kaputt ist. Bewahre sie sicher auf, etwa auf einem USB-Stick oder in deiner Cloud. Sie liegt nur dort, wo du sie speicherst.';
+
+  @override
+  String get backupPasswordTitle => 'Passwort für die Sicherung';
+
+  @override
+  String get backupPasswordInfo =>
+      'Niemand kann ein vergessenes Passwort wiederherstellen, auch Teili nicht. Wer die Datei und das Passwort hat, kann in deinen Gruppen als du auftreten.';
+
+  @override
+  String get backupPassword => 'Passwort';
+
+  @override
+  String get backupPasswordAgain => 'Dasselbe Passwort noch einmal';
+
+  @override
+  String get backupSave => 'Speichern';
+
+  @override
+  String get backupSaved => 'Sicherung gespeichert';
+
+  @override
+  String get backupSaveFailed =>
+      'Die Sicherung konnte nicht gespeichert werden. Versuch einen anderen Ort.';
+
+  @override
+  String get backupWrongPassword =>
+      'Falsches Passwort. Versuch es noch einmal.';
+
+  @override
+  String get backupDamaged =>
+      'Diese Sicherung ist beschädigt und kann nicht gelesen werden. Es wurde nichts geändert.';
+
+  @override
+  String get backupNotBackup =>
+      'Diese Datei ist keine Teili-Sicherung. Es wurde nichts geändert.';
+
+  @override
+  String get backupNewer =>
+      'Diese Sicherung stammt von einer neueren Version von Teili. Aktualisiere Teili und versuch es noch einmal. Es wurde nichts geändert.';
+
+  @override
+  String get backupReadFailed =>
+      'Die Datei konnte nicht gelesen werden. Es wurde nichts geändert.';
+
+  @override
+  String get backupBlocked =>
+      'Auf diesem Handy gibt es schon Gruppen eines anderen Mitglieds. Die Sicherung einer anderen Person lässt sich nur vor der ersten Gruppe wiederherstellen. Es wurde nichts geändert.';
+
+  @override
+  String get backupRestoreTitle => 'Diese Sicherung wiederherstellen?';
+
+  @override
+  String backupReplaceText(String name, String groups, String date) {
+    return 'Du machst als $name mit $groups aus der Sicherung vom $date weiter. Dein Avatar und dein Name auf diesem Handy werden ersetzt.';
+  }
+
+  @override
+  String backupMergeText(String date) {
+    return 'Diese Sicherung vom $date ist von dir. Gruppen und Rechnungen, die auf diesem Handy fehlen, kommen aus ihr dazu. Es wird nichts entfernt.';
+  }
+
+  @override
+  String get backupRestore => 'Wiederherstellen';
+
+  @override
+  String get backupRestored => 'Sicherung wiederhergestellt';
+
+  @override
+  String get backupRestoredCatchingUp =>
+      'Sicherung wiederhergestellt. Deine Gruppen gleichen sich erst mit den anderen ab, bevor du etwas ändern kannst.';
+
+  @override
+  String get groupCatchingUp =>
+      'Diese Gruppe kam aus einer Sicherung zurück. Du kannst sie wieder ändern, sobald dieses Handy ein anderes Mitglied oder ein Relay erreicht hat. So geht nichts verloren, was seit der Sicherung geschrieben wurde.';
 }

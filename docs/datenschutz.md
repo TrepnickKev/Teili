@@ -5,7 +5,7 @@ permalink: /datenschutz
 
 # Teili — Datenschutzerklärung
 
-*Stand: 26. Dezember 2026*
+*Stand: 29. Dezember 2026*
 
 Teili ist eine Open-Source-App, mit der du Rechnungen in einer Gruppe aufteilst, mit Freunden, Familie oder der WG. Hier steht genau, welche Daten Teili verarbeitet, wohin sie gehen und was Teili **nicht** tut. Diese deutsche Fassung ist die maßgebliche. Eine englische Fassung gibt es unter [Privacy Policy](privacy).
 
@@ -15,7 +15,7 @@ Teili ist eine Open-Source-App, mit der du Rechnungen in einer Gruppe aufteilst,
 - Eine Gruppe liegt nur auf den Handys ihrer Mitglieder. Die Handys tauschen sie direkt im selben WLAN aus oder über öffentliche Nostr-Relays, die nur verschlüsselte Daten sehen.
 - Teili verwahrt und bewegt nie Geld. Bezahlt wird mit Lightning in deiner eigenen Wallet-App.
 - **Keine Analyse, keine Werbung, keine fremden SDKs, keine Telemetrie.**
-- Die Cloud-Sicherung bei Google und die Übertragung von Gerät zu Gerät sind ausgeschaltet. Auf ein neues Handy ziehst du mit dem Umzugscode um.
+- Die Cloud-Sicherung bei Google und die Übertragung von Gerät zu Gerät sind ausgeschaltet. Auf ein neues Handy ziehst du mit dem Umzugscode oder einer Sicherungsdatei um.
 
 ## Verantwortlicher
 
@@ -66,6 +66,10 @@ Teili spricht mit **keinem** Server, den wir selbst betreiben.
 
 Unter deinem Avatar → Deine Identität → Auf ein neues Handy umziehen zeigt Teili einen Code mit deinem Schlüssel, deinem Namen und den Schlüsseln deiner Gruppen, auf Wunsch mit einer Passphrase verschlüsselt. Der Code wird nur angezeigt, und was du damit machst, entscheidest du. Wer ihn hat, kann in deinen Gruppen als du auftreten. Zeig ihn deshalb nur deinem neuen Handy.
 
+## Sicherung in einer Datei
+
+Unter deinem Avatar → Deine Identität → In einer Datei sichern schreibt Teili eine Datei mit deinem Schlüssel, deinem Namen und deiner Lightning-Adresse, deinen Favoriten und der Sortierung sowie allen deinen Gruppen mit ihrem Schlüssel, allen Rechnungen, den Mitgliedern und dem Gruppenbild. Die Datei ist immer mit einem Passwort verschlüsselt, das du wählst, über Argon2id und XChaCha20-Poly1305. Unverschlüsselt schreibt Teili ihren Inhalt nirgends hin. Wo sie liegt, wählst du im Speichern-Dialog des Systems, und nur dort wird sie gespeichert. Teili schickt sie nirgends hin und behält keine Kopie. Ein vergessenes Passwort kann niemand wiederherstellen. Wer die Datei und das Passwort hat, kann in deinen Gruppen als du auftreten. Auf diesem Handy bleibt nur das Datum deiner letzten Sicherung.
+
 ## Rechtsgrundlagen
 
 - Das Aufteilen, Synchronisieren und Bezahlen mit Lightning sind die Funktionen, für die du Teili nutzt. Die dafür nötige Verarbeitung stützt sich auf Art. 6 Abs. 1 lit. b DSGVO.
@@ -86,7 +90,7 @@ Unter deinem Avatar → Deine Identität → Auf ein neues Handy umziehen zeigt 
 
 ## Cloud-Sicherung
 
-Teili schaltet die automatische Sicherung bei Google Drive und die Übertragung von Gerät zu Gerät ab (`android:allowBackup="false"` und Regeln, die alle Speicherbereiche ausschließen). Der Identitätsschlüssel ließe sich auf einem anderen Handy ohnehin nicht wiederherstellen, und eine Kopie der Gruppenschlüssel in der Cloud würde die Handys der Mitglieder verlassen.
+Teili schaltet die automatische Sicherung bei Google Drive und die Übertragung von Gerät zu Gerät ab (`android:allowBackup="false"` und Regeln, die alle Speicherbereiche ausschließen). Eine Kopie des Identitätsschlüssels und der Gruppenschlüssel in der Cloud würde die Handys der Mitglieder verlassen, ohne dass ein Passwort von dir sie schützt. Für eine eigene Sicherung gibt es die Sicherungsdatei oben.
 
 ## App-Stores
 

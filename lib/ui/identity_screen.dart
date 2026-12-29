@@ -5,6 +5,7 @@ import '../core/lightning.dart';
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import 'avatar.dart';
+import 'backup_file.dart';
 import 'close_route.dart';
 import 'paste_code_dialog.dart';
 import 'qr_scan_screen.dart';
@@ -81,11 +82,34 @@ class IdentityScreen extends StatelessWidget {
               onTap: () => editLightningAddress(context, app),
             ),
             const Divider(),
+            if (app.otherPhoneSeenAt != null)
+              ListTile(
+                leading: Icon(
+                  Icons.warning_amber,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                title: Text(l.identityOtherPhone),
+                subtitle: Text(l.identityOtherPhoneInfo),
+                isThreeLine: true,
+                onTap: app.dismissOtherPhone,
+              ),
             ListTile(
               leading: const Icon(Icons.phonelink_setup),
               title: Text(l.identityMove),
               subtitle: Text(l.identityMoveInfo),
               onTap: () => exportIdentity(context, app),
+            ),
+            ListTile(
+              leading: const Icon(Icons.save_alt),
+              title: Text(l.identityBackup),
+              subtitle: Text(
+                app.lastBackupAt == null
+                    ? l.identityBackupNever
+                    : l.identityBackupLast(
+                        backupDate(context, app.lastBackupAt!),
+                      ),
+              ),
+              onTap: () => backUpToFile(context, app),
             ),
             ListTile(
               leading: const Icon(Icons.restore),
@@ -97,6 +121,12 @@ class IdentityScreen extends StatelessWidget {
               ),
               enabled: app.canChangeIdentity,
               onTap: () => restoreIdentity(context, app),
+            ),
+            ListTile(
+              leading: const Icon(Icons.file_open_outlined),
+              title: Text(l.identityRestoreFile),
+              subtitle: Text(l.identityRestoreFileInfo),
+              onTap: () => restoreFromFile(context, app),
             ),
             if (app.canChangeIdentity)
               ListTile(

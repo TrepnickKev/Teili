@@ -27,6 +27,7 @@ class GroupReplica {
     int? heldSince,
     Uint8List? pictureBytes,
     Map<String, PictureOnRelay> pictureOnRelays = const {},
+    this.catchingUpSince,
   }) : // The parameter keeps a public name for callers.
        // ignore: prefer_initializing_formals
        _pictureBytes = pictureBytes,
@@ -44,6 +45,15 @@ class GroupReplica {
     this.lastActivity =
         lastActivity ?? (_events.isEmpty ? now() : _latestTimestamp());
   }
+
+  /// When this copy came back from a backup file and still waits to reach
+  /// another member's phone or a relay, or null. The phone that made the
+  /// backup may have written more entries after it, so this phone writes
+  /// nothing of its own until it has caught up. Otherwise it would number
+  /// new entries like ones the others already hold. Local only.
+  int? catchingUpSince;
+
+  bool get catchingUp => catchingUpSince != null;
 
   /// When this phone first held the group, by its own clock. Entries that
   /// arrive later but were written before it are history, as when the
@@ -267,6 +277,7 @@ class GroupReplica {
     Map<String, Object?> body, {
     int? minLamport,
   }) async {
+    if (catchingUp) throw const CatchingUpException();
     final own = _byAuthor[me.publicKeyHex] ?? const {};
     var lamport = maxLamport + 1;
     if (minLamport != null && minLamport > lamport) lamport = minLamport;
@@ -392,6 +403,7 @@ class GroupReplica {
     if (bootstrapRelays.isNotEmpty) 'bootstrapRelays': bootstrapRelays,
     'lastActivity': lastActivity,
     'heldSince': heldSince,
+    'catchingUpSince': ?catchingUpSince,
     // Only the picture the log asks for is kept, an old one is dropped.
     if (picture case final bytes?) 'picture': base64.encode(bytes),
     if (picture != null && pictureOnRelays.isNotEmpty)
@@ -399,6 +411,20 @@ class GroupReplica {
         for (final MapEntry(:key, :value) in pictureOnRelays.entries)
           key: value.toJson(),
       },
+  };
+
+  /// The group for a backup file: the key, every entry, the picture and
+  /// what this member already answered. What only fits this phone stays
+  /// out, such as when it got the group and what it knows about relays.
+  Map<String, Object?> toBackupJson() => {
+    'groupId': groupId,
+    'key': toB64Url(groupKey),
+    'events': [for (final e in _events.values) e.toJson()],
+    'handledJoinPrompts': handledJoinPrompts.toList(),
+    'peerAddresses': peerAddresses,
+    if (bootstrapRelays.isNotEmpty) 'bootstrapRelays': bootstrapRelays,
+    'lastActivity': lastActivity,
+    if (picture case final bytes?) 'picture': base64.encode(bytes),
   };
 
   static GroupReplica fromJson(Map<String, Object?> json) => GroupReplica(
@@ -419,6 +445,7 @@ class GroupReplica {
     ],
     lastActivity: (json['lastActivity'] as num?)?.toInt(),
     heldSince: (json['heldSince'] as num?)?.toInt(),
+    catchingUpSince: (json['catchingUpSince'] as num?)?.toInt(),
     pictureBytes: switch (json['picture']) {
       final String b64 => base64.decode(b64),
       _ => null,
@@ -429,4 +456,13 @@ class GroupReplica {
         if (key is String) key: ?PictureOnRelay.fromJson(value),
     },
   );
+}
+
+/// This copy came back from a backup and has not caught up yet, see
+/// [GroupReplica.catchingUp].
+class CatchingUpException implements Exception {
+  const CatchingUpException();
+
+  @override
+  String toString() => 'The group is still catching up after a restore';
 }

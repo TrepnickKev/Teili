@@ -4,6 +4,7 @@ import 'background/background_check.dart';
 import 'l10n/app_localizations.dart';
 import 'state/app_controller.dart';
 import 'ui/avatar.dart';
+import 'ui/backup_file.dart';
 import 'ui/home_screen.dart';
 import 'ui/identity_screen.dart';
 import 'ui/incoming_links.dart';
@@ -119,6 +120,14 @@ class _WelcomeState extends State<_Welcome> {
                   onPressed: _rolling
                       ? null
                       : () => restoreIdentity(context, widget.app),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.file_open_outlined),
+                  label: Text(l.identityRestoreFile),
+                  onPressed: _rolling
+                      ? null
+                      : () => restoreFromFile(context, widget.app),
                 ),
               ],
             ),

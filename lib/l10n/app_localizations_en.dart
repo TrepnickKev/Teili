@@ -1652,4 +1652,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupFavoriteRemoved => 'Removed from favorites';
+
+  @override
+  String get identityBackup => 'Back up to a file';
+
+  @override
+  String get identityBackupNever => 'Not backed up yet';
+
+  @override
+  String identityBackupLast(String date) {
+    return 'Last backup on $date';
+  }
+
+  @override
+  String get identityRestoreFile => 'Restore from a file';
+
+  @override
+  String get identityRestoreFileInfo =>
+      'Continue as the member of a backup, also without the old phone';
+
+  @override
+  String get identityOtherPhone => 'Another phone uses your identity too';
+
+  @override
+  String get identityOtherPhoneInfo =>
+      'Entries of yours from another phone clashed with this one. Use your identity on one phone only, or bills can show twice. Tap to hide this.';
+
+  @override
+  String get backupIntro =>
+      'The file holds your identity, your favorites and your groups with all their bills and pictures. With it you can continue on a new phone even if this one is lost or broken. Keep it somewhere safe, such as on a USB stick or in your cloud. It is only stored where you put it.';
+
+  @override
+  String get backupPasswordTitle => 'Password for the backup';
+
+  @override
+  String get backupPasswordInfo =>
+      'Nobody can recover a forgotten password, not even Teili. Anyone with the file and the password can act as you in your groups.';
+
+  @override
+  String get backupPassword => 'Password';
+
+  @override
+  String get backupPasswordAgain => 'Same password again';
+
+  @override
+  String get backupSave => 'Save';
+
+  @override
+  String get backupSaved => 'Backup saved';
+
+  @override
+  String get backupSaveFailed =>
+      'The backup could not be saved. Try another place.';
+
+  @override
+  String get backupWrongPassword => 'Wrong password. Try again.';
+
+  @override
+  String get backupDamaged =>
+      'This backup is damaged and cannot be read. Nothing was changed.';
+
+  @override
+  String get backupNotBackup =>
+      'This file is no Teili backup. Nothing was changed.';
+
+  @override
+  String get backupNewer =>
+      'This backup is from a newer version of Teili. Update Teili and try again. Nothing was changed.';
+
+  @override
+  String get backupReadFailed =>
+      'The file could not be read. Nothing was changed.';
+
+  @override
+  String get backupBlocked =>
+      'This phone already has groups of another member. A backup of someone else can only be restored before the first group. Nothing was changed.';
+
+  @override
+  String get backupRestoreTitle => 'Restore this backup?';
+
+  @override
+  String backupReplaceText(String name, String groups, String date) {
+    return 'You continue as $name with $groups from the backup of $date. Your avatar and name on this phone are replaced.';
+  }
+
+  @override
+  String backupMergeText(String date) {
+    return 'This backup of $date is of you. Groups and bills missing on this phone are added from it. Nothing is removed.';
+  }
+
+  @override
+  String get backupRestore => 'Restore';
+
+  @override
+  String get backupRestored => 'Backup restored';
+
+  @override
+  String get backupRestoredCatchingUp =>
+      'Backup restored. Your groups catch up with the others before you can change anything.';
+
+  @override
+  String get groupCatchingUp =>
+      'This group came back from a backup. You can change it again once this phone has reached another member or a relay, so that nothing written since the backup is missed.';
 }

@@ -2638,6 +2638,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed from favorites'**
   String get groupFavoriteRemoved;
+
+  /// No description provided for @identityBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up to a file'**
+  String get identityBackup;
+
+  /// No description provided for @identityBackupNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Not backed up yet'**
+  String get identityBackupNever;
+
+  /// No description provided for @identityBackupLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup on {date}'**
+  String identityBackupLast(String date);
+
+  /// No description provided for @identityRestoreFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a file'**
+  String get identityRestoreFile;
+
+  /// No description provided for @identityRestoreFileInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue as the member of a backup, also without the old phone'**
+  String get identityRestoreFileInfo;
+
+  /// No description provided for @identityOtherPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Another phone uses your identity too'**
+  String get identityOtherPhone;
+
+  /// No description provided for @identityOtherPhoneInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries of yours from another phone clashed with this one. Use your identity on one phone only, or bills can show twice. Tap to hide this.'**
+  String get identityOtherPhoneInfo;
+
+  /// No description provided for @backupIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The file holds your identity, your favorites and your groups with all their bills and pictures. With it you can continue on a new phone even if this one is lost or broken. Keep it somewhere safe, such as on a USB stick or in your cloud. It is only stored where you put it.'**
+  String get backupIntro;
+
+  /// No description provided for @backupPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password for the backup'**
+  String get backupPasswordTitle;
+
+  /// No description provided for @backupPasswordInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody can recover a forgotten password, not even Teili. Anyone with the file and the password can act as you in your groups.'**
+  String get backupPasswordInfo;
+
+  /// No description provided for @backupPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get backupPassword;
+
+  /// No description provided for @backupPasswordAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Same password again'**
+  String get backupPasswordAgain;
+
+  /// No description provided for @backupSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get backupSave;
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved'**
+  String get backupSaved;
+
+  /// No description provided for @backupSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be saved. Try another place.'**
+  String get backupSaveFailed;
+
+  /// No description provided for @backupWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password. Try again.'**
+  String get backupWrongPassword;
+
+  /// No description provided for @backupDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is damaged and cannot be read. Nothing was changed.'**
+  String get backupDamaged;
+
+  /// No description provided for @backupNotBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is no Teili backup. Nothing was changed.'**
+  String get backupNotBackup;
+
+  /// No description provided for @backupNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is from a newer version of Teili. Update Teili and try again. Nothing was changed.'**
+  String get backupNewer;
+
+  /// No description provided for @backupReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be read. Nothing was changed.'**
+  String get backupReadFailed;
+
+  /// No description provided for @backupBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone already has groups of another member. A backup of someone else can only be restored before the first group. Nothing was changed.'**
+  String get backupBlocked;
+
+  /// No description provided for @backupRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this backup?'**
+  String get backupRestoreTitle;
+
+  /// No description provided for @backupReplaceText.
+  ///
+  /// In en, this message translates to:
+  /// **'You continue as {name} with {groups} from the backup of {date}. Your avatar and name on this phone are replaced.'**
+  String backupReplaceText(String name, String groups, String date);
+
+  /// No description provided for @backupMergeText.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup of {date} is of you. Groups and bills missing on this phone are added from it. Nothing is removed.'**
+  String backupMergeText(String date);
+
+  /// No description provided for @backupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get backupRestore;
+
+  /// No description provided for @backupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored'**
+  String get backupRestored;
+
+  /// No description provided for @backupRestoredCatchingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored. Your groups catch up with the others before you can change anything.'**
+  String get backupRestoredCatchingUp;
+
+  /// No description provided for @groupCatchingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'This group came back from a backup. You can change it again once this phone has reached another member or a relay, so that nothing written since the backup is missed.'**
+  String get groupCatchingUp;
 }
 
 class _AppLocalizationsDelegate

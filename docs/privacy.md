@@ -5,7 +5,7 @@ permalink: /privacy
 
 # Teili — Privacy Policy
 
-*Last updated: 2026-12-26*
+*Last updated: 2026-12-29*
 
 Teili is an open-source app for splitting bills within a group of friends, family or flatmates. It is published by the Teili project on GitHub. This policy describes exactly what data Teili handles, where it goes, and what it does **not** do. The German version, [Datenschutzerklärung](datenschutz), is the binding one.
 
@@ -15,7 +15,7 @@ Teili is an open-source app for splitting bills within a group of friends, famil
 - A group lives only on its members' phones. Phones exchange it directly on the same Wi-Fi, or through public Nostr relays that only see encrypted data.
 - Teili never holds or moves money. Lightning payments happen in your own wallet app.
 - **No analytics, no ads, no third-party SDKs, no telemetry.**
-- Auto-backup to Google Drive and device-to-device transfer are **disabled**. Moving to a new phone goes through the move code under your avatar → Your identity.
+- Auto-backup to Google Drive and device-to-device transfer are **disabled**. Moving to a new phone goes through the move code or a backup file under your avatar → Your identity.
 
 ## Controller
 
@@ -78,7 +78,11 @@ The camera is marked optional, so the app still installs on devices without one.
 
 ## Auto-backup and device transfer
 
-Teili opts **out** of Android Auto Backup to Google Drive and of device-to-device transfer (`android:allowBackup="false"` and data-extraction rules that exclude all storage). The identity key cannot be restored on another phone anyway, and a cloud copy of the group keys would leave the members' phones. To move to a new phone, tap your avatar → Your identity → Move to a new phone.
+Teili opts **out** of Android Auto Backup to Google Drive and of device-to-device transfer (`android:allowBackup="false"` and data-extraction rules that exclude all storage). A cloud copy of the identity key and the group keys would leave the members' phones without a password of yours protecting it. To move to a new phone, tap your avatar → Your identity → Move to a new phone.
+
+## Backup files
+
+Under your avatar → Your identity → Back up to a file, Teili writes a file with your identity key, your name and Lightning address, your favorites and sort order, and every group you are in with its key, all its bills, its members and its picture. The file is always encrypted with a password you choose, using Argon2id and XChaCha20-Poly1305. Teili never writes its content unencrypted anywhere. You choose where it goes with the system's save dialog, and it is only stored there. Teili sends it nowhere and keeps no copy. Nobody can recover a forgotten password. Anyone with the file and the password can act as you in your groups. Only the date of your last backup stays on this phone.
 
 ## App stores
 

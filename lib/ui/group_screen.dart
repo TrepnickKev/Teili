@@ -81,7 +81,10 @@ class GroupScreen extends StatelessWidget {
       if (g == null) return const Scaffold(body: SizedBox());
       final s = g.state;
       final joined = s.isActiveMember(app.me.publicKeyHex);
-      if (joined && _asking.isEmpty) {
+      // Back from a backup, it shows everything but changes nothing until
+      // it has caught up, see GroupReplica.catchingUp.
+      final canWrite = joined && !g.catchingUp;
+      if (canWrite && _asking.isEmpty) {
         WidgetsBinding.instance.addPostFrameCallback(
           (_) => _maybeAskAboutNewcomers(context),
         );
@@ -142,24 +145,24 @@ class GroupScreen extends StatelessWidget {
                       _ => null,
                     },
                     itemBuilder: (_) => [
-                      if (joined)
+                      if (canWrite)
                         PopupMenuItem(
                           value: 'invite',
                           child: Text(l.groupInvite),
                         ),
-                      if (joined)
+                      if (canWrite)
                         PopupMenuItem(
                           value: 'payment',
                           child: Text(l.paymentTitle),
                         ),
-                      if (joined)
+                      if (canWrite)
                         PopupMenuItem(value: 'look', child: Text(l.groupLook)),
-                      if (joined)
+                      if (canWrite)
                         PopupMenuItem(
                           value: 'categories',
                           child: Text(l.groupCategories),
                         ),
-                      if (joined)
+                      if (canWrite)
                         PopupMenuItem(
                           value: 'remote',
                           child: Text(l.groupSyncMode),
@@ -217,14 +220,29 @@ class GroupScreen extends StatelessWidget {
                   )
                 : TabBarView(
                     children: [
-                      _Bills(app: app, groupId: groupId, state: s),
-                      _Balances(app: app, groupId: groupId, state: s),
-                      _Members(app: app, groupId: groupId, state: s),
+                      _Bills(
+                        app: app,
+                        groupId: groupId,
+                        state: s,
+                        canWrite: canWrite,
+                      ),
+                      _Balances(
+                        app: app,
+                        groupId: groupId,
+                        state: s,
+                        canWrite: canWrite,
+                      ),
+                      _Members(
+                        app: app,
+                        groupId: groupId,
+                        state: s,
+                        canWrite: canWrite,
+                      ),
                       GroupStatistics(state: s),
                     ],
                   ),
           ),
-          floatingActionButton: joined
+          floatingActionButton: canWrite
               ? Builder(
                   // Below the tab controller, so it follows the tab shown.
                   builder: (context) {
@@ -480,10 +498,16 @@ class GroupScreen extends StatelessWidget {
 }
 
 class _Bills extends StatefulWidget {
-  const _Bills({required this.app, required this.groupId, required this.state});
+  const _Bills({
+    required this.app,
+    required this.groupId,
+    required this.state,
+    required this.canWrite,
+  });
   final AppController app;
   final String groupId;
   final GroupState state;
+  final bool canWrite;
 
   @override
   State<_Bills> createState() => _BillsState();
@@ -560,8 +584,29 @@ class _BillsState extends State<_Bills> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final all = state.expenses;
-    if (all.isEmpty) {
+    // Back from a backup and not caught up yet, see GroupReplica.catchingUp.
+    final waiting = widget.canWrite
+        ? null
+        : Card(
+            margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: ListTile(
+              leading: const Icon(Icons.cloud_sync_outlined),
+              title: Text(l.groupCatchingUp),
+            ),
+          );
+    if (all.isEmpty && waiting == null) {
       return Center(child: Text(l.billsEmpty));
+    }
+    if (all.isEmpty) {
+      return ListView(
+        children: [
+          waiting!,
+          Padding(
+            padding: const EdgeInsets.all(32),
+            child: Text(l.billsEmpty, textAlign: TextAlign.center),
+          ),
+        ],
+      );
     }
     final bills = _searching
         ? all
@@ -588,6 +633,7 @@ class _BillsState extends State<_Bills> {
     return ListView(
       padding: const EdgeInsets.only(bottom: 88),
       children: [
+        ?waiting,
         if (_searching)
           _searchBar(l)
         else
@@ -680,34 +726,38 @@ class _BillsState extends State<_Bills> {
               ].join(' · '),
       ),
       trailing: Text(formatMoney(e.amount, state.currency, l)),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => e.settlement
-              ? PaymentScreen(app: app, groupId: groupId, existing: e)
-              : AddExpenseScreen(app: app, groupId: groupId, existing: e),
-        ),
-      ),
-      onLongPress: () async {
-        final ok = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(l.billDeleteTitle(expenseTitle(e, state, l))),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(l.commonCancel),
+      onTap: !widget.canWrite
+          ? null
+          : () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => e.settlement
+                    ? PaymentScreen(app: app, groupId: groupId, existing: e)
+                    : AddExpenseScreen(app: app, groupId: groupId, existing: e),
               ),
-              FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(l.commonDelete),
-              ),
-            ],
-          ),
-        );
-        if (ok == true) {
-          await app.deleteExpense(app.group(groupId)!, e.id);
-        }
-      },
+            ),
+      onLongPress: !widget.canWrite
+          ? null
+          : () async {
+              final ok = await showDialog<bool>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text(l.billDeleteTitle(expenseTitle(e, state, l))),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: Text(l.commonCancel),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: Text(l.commonDelete),
+                    ),
+                  ],
+                ),
+              );
+              if (ok == true) {
+                await app.deleteExpense(app.group(groupId)!, e.id);
+              }
+            },
     );
   }
 }
@@ -803,10 +853,12 @@ class _Balances extends StatelessWidget {
     required this.app,
     required this.groupId,
     required this.state,
+    required this.canWrite,
   });
   final AppController app;
   final String groupId;
   final GroupState state;
+  final bool canWrite;
 
   @override
   Widget build(BuildContext context) {
@@ -847,41 +899,42 @@ class _Balances extends StatelessWidget {
             title: Text(l.balancesPays(name(t.from), name(t.to))),
             trailing: Text(formatMoney(t.amount, state.currency, l)),
           ),
-          Padding(
-            padding: const EdgeInsets.only(left: 56, right: 16, bottom: 8),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.handshake_outlined),
-                  label: Text(l.balancesPay),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => PaymentScreen(
-                        app: app,
-                        groupId: groupId,
-                        transfer: t,
+          if (canWrite)
+            Padding(
+              padding: const EdgeInsets.only(left: 56, right: 16, bottom: 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.handshake_outlined),
+                    label: Text(l.balancesPay),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => PaymentScreen(
+                          app: app,
+                          groupId: groupId,
+                          transfer: t,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                if (t.from == app.me.publicKeyHex &&
-                    state.members[t.to]?.lightningAddress != null)
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.bolt, color: Color(0xFFF7931A)),
-                    label: Text(l.balancesPayWithLightning),
-                    onPressed: () => payWithLightning(
-                      context,
-                      app,
-                      app.group(groupId)!,
-                      t: t,
-                      target: state.members[t.to]!.lightningAddress!,
+                  if (t.from == app.me.publicKeyHex &&
+                      state.members[t.to]?.lightningAddress != null)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.bolt, color: Color(0xFFF7931A)),
+                      label: Text(l.balancesPayWithLightning),
+                      onPressed: () => payWithLightning(
+                        context,
+                        app,
+                        app.group(groupId)!,
+                        t: t,
+                        target: state.members[t.to]!.lightningAddress!,
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
         ],
       ],
     );
@@ -893,10 +946,12 @@ class _Members extends StatelessWidget {
     required this.app,
     required this.groupId,
     required this.state,
+    required this.canWrite,
   });
   final AppController app;
   final String groupId;
   final GroupState state;
+  final bool canWrite;
 
   @override
   Widget build(BuildContext context) {
@@ -915,10 +970,10 @@ class _Members extends StatelessWidget {
                         '${m.lightningAddress == null ? '' : '\n⚡ ${shortPayTarget(m.lightningAddress!)}'}',
             ),
             isThreeLine: m.lightningAddress != null,
-            onTap: state.isGuardian(m.id, me)
+            onTap: canWrite && state.isGuardian(m.id, me)
                 ? () => _manage(context, m.id)
                 : null,
-            trailing: state.earlierBillsWithout(m.id).isEmpty
+            trailing: !canWrite || state.earlierBillsWithout(m.id).isEmpty
                 ? null
                 : IconButton(
                     tooltip: l.membersAddToEarlierBills,
@@ -927,7 +982,7 @@ class _Members extends StatelessWidget {
                         showEarlierBillsDialog(context, app, groupId, m.id),
                   ),
           ),
-        if (state.isActiveMember(me))
+        if (canWrite)
           ListTile(
             leading: const CircleAvatar(child: Icon(Icons.person_add_alt)),
             title: Text(l.membersAddManaged),

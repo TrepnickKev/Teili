@@ -125,6 +125,26 @@ class SettingsStore {
     (json) => json['favorites'] = (ids.toList()..sort()),
   );
 
+  /// When this phone last saved a backup file, or null. Never in the file.
+  Future<int?> lastBackupAt() async =>
+      ((await _read('settings.json'))['lastBackupAt'] as num?)?.toInt();
+
+  Future<void> setLastBackupAt(int at) =>
+      _update('settings.json', (json) => json['lastBackupAt'] = at);
+
+  /// When this phone last noticed another phone writing as the same
+  /// member, or null.
+  Future<int?> otherPhoneSeenAt() async =>
+      ((await _read('settings.json'))['otherPhoneSeenAt'] as num?)?.toInt();
+
+  Future<void> setOtherPhoneSeenAt(int? at) => _update('settings.json', (json) {
+    if (at == null) {
+      json.remove('otherPhoneSeenAt');
+    } else {
+      json['otherPhoneSeenAt'] = at;
+    }
+  });
+
   Future<Set<String>> notifiedIds() async => {
     ...((await _read('notified.json'))['ids'] as List? ?? const [])
         .whereType<String>(),

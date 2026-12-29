@@ -9,6 +9,7 @@ import '../core/events.dart';
 import '../core/group_replica.dart';
 import '../core/group_state.dart';
 import '../core/identity.dart';
+import '../core/identity_backup.dart';
 import '../core/identity_move.dart';
 import '../core/invite.dart';
 import '../core/lightning.dart';
@@ -264,6 +265,8 @@ class AppController extends ChangeNotifier {
     // Kept as stored, also for a group that could not be read this time,
     // so its mark is still there once it loads again.
     favorites = await _settings.favorites();
+    lastBackupAt = await _settings.lastBackupAt();
+    otherPhoneSeenAt = await _settings.otherPhoneSeenAt();
     ready = true;
     notifyListeners();
     await _startBackgroundSync();
@@ -426,6 +429,28 @@ class AppController extends ChangeNotifier {
     if (lanReceived > 0 && relays.isNotEmpty) {
       await Future.wait([for (final url in relays) relay(url)]);
     }
+    if (pass.reached && g.catchingUp) await caughtUp(g);
+  }
+
+  /// Ends the wait of a group restored from a backup file, once a member's
+  /// phone or a relay answered and its entries are here. From now on this
+  /// phone writes again, numbered after everything that came in. A
+  /// Lightning address set meanwhile goes out now.
+  Future<void> caughtUp(GroupReplica g) async {
+    if (!g.catchingUp) return;
+    g.catchingUpSince = null;
+    await _commit(g);
+    final mine = g.state.members[me.publicKeyHex];
+    if (mine != null &&
+        !mine.left &&
+        (mine.lightningAddress ?? '') != (lightningAddress ?? '')) {
+      await g.append(me, EventType.memberRenamed, {
+        'name': mine.name,
+        'lightningAddress': lightningAddress ?? '',
+      });
+      await _commit(g);
+    }
+    _pushChanges(g);
   }
 
   /// Where others can pay this member back; shared with every group.
@@ -443,6 +468,8 @@ class AppController extends ChangeNotifier {
     lightningAddress = address;
     await _identityStore.setLightningAddress(address);
     for (final g in _groups.values.toList()) {
+      // It follows once the group has caught up, see [caughtUp].
+      if (g.catchingUp) continue;
       final mine = g.state.members[me.publicKeyHex];
       if (mine == null || mine.left) continue;
       if (mine.lightningAddress == address) continue;
@@ -569,6 +596,135 @@ class AppController extends ChangeNotifier {
         ),
       );
     }
+  }
+
+  /// When this phone last saved a backup file, in milliseconds since 1970,
+  /// or null.
+  int? lastBackupAt;
+
+  /// When this phone last saw another phone write as this member, so that
+  /// entries had to be renumbered, or null.
+  int? otherPhoneSeenAt;
+
+  Future<void> _noticeOtherPhone() async {
+    otherPhoneSeenAt = DateTime.now().millisecondsSinceEpoch;
+    notifyListeners();
+    await _settings.setOtherPhoneSeenAt(otherPhoneSeenAt);
+  }
+
+  /// Hides the warning about another phone until it happens again.
+  Future<void> dismissOtherPhone() async {
+    otherPhoneSeenAt = null;
+    notifyListeners();
+    await _settings.setOtherPhoneSeenAt(null);
+  }
+
+  /// Everything for a backup file, see [IdentityBackup].
+  IdentityBackup identityBackup() => IdentityBackup(
+    seed: me.seed,
+    name: displayName,
+    lightningAddress: lightningAddress,
+    createdAt: DateTime.now().millisecondsSinceEpoch,
+    groups: [for (final g in _groups.values) g.toBackupJson()],
+    favorites: favorites,
+    groupOrder: groupOrder == GroupOrder.latest ? null : groupOrder.name,
+  );
+
+  /// Notes that a backup file was saved just now.
+  Future<void> backupSaved() async {
+    lastBackupAt = DateTime.now().millisecondsSinceEpoch;
+    notifyListeners();
+    await _settings.setLastBackupAt(lastBackupAt!);
+  }
+
+  /// What a restore of [backup] would do on this phone.
+  BackupFit backupFit(IdentityBackup backup) {
+    if (toB64Url(backup.seed) == toB64Url(me.seed)) return BackupFit.same;
+    return canChangeIdentity ? BackupFit.replace : BackupFit.blocked;
+  }
+
+  /// Continues as the member of [backup] on this phone, or, if it is this
+  /// member already, adds what it holds to the groups here. Nothing is
+  /// removed: merging keeps every entry of both. Groups that come back
+  /// whole wait to catch up before this phone writes in them again, see
+  /// [GroupReplica.catchingUp]. Returns how many groups were added.
+  Future<int> restoreBackup(IdentityBackup backup) async {
+    switch (backupFit(backup)) {
+      case BackupFit.blocked:
+        throw StateError('This phone already has groups');
+      case BackupFit.replace:
+        var added = 0;
+        await _changeIdentity(() async {
+          await _restoreIdentityOf(backup);
+          added = await _addBackupGroups(backup);
+        });
+        unawaited(syncAllInBackground());
+        return added;
+      case BackupFit.same:
+        final added = await _addBackupGroups(backup);
+        notifyListeners();
+        unawaited(syncAllInBackground());
+        return added;
+    }
+  }
+
+  Future<void> _restoreIdentityOf(IdentityBackup backup) async {
+    final id = await Identity.fromSeed(backup.seed);
+    await _identityStore.save(id);
+    me = id;
+    if (backup.name.trim().isNotEmpty) {
+      displayName = backup.name.trim();
+      await _identityStore.setDisplayName(displayName);
+    }
+    final address = normalizePayTarget(backup.lightningAddress ?? '');
+    lightningAddress = address;
+    await _identityStore.setLightningAddress(address);
+    await _keepNotificationsFor(id);
+    final order = GroupOrder.values.asNameMap()[backup.groupOrder];
+    if (order != null) await setGroupOrder(order);
+  }
+
+  Future<int> _addBackupGroups(IdentityBackup backup) async {
+    var added = 0;
+    for (final json in backup.groups) {
+      final GroupReplica copy;
+      try {
+        copy = GroupReplica.fromJson({...json, 'heldSince': 0});
+      } catch (_) {
+        continue;
+      }
+      final here = _groups[copy.groupId];
+      if (here != null) {
+        // The same member on both sides, so this phone's own numbering
+        // already counts past the entries of the backup.
+        await here.merge(copy.events);
+        if (copy.picture case final bytes?) here.offerPicture(bytes);
+        await _commit(here);
+        continue;
+      }
+      _deleted.remove(copy.groupId);
+      if (_mayHaveMore(copy)) {
+        copy.catchingUpSince = DateTime.now().millisecondsSinceEpoch;
+      }
+      await _commit(copy);
+      added++;
+    }
+    if (backup.favorites.isNotEmpty) {
+      favorites = {...favorites, ...backup.favorites};
+      await _settings.setFavorites(favorites);
+    }
+    return added;
+  }
+
+  /// Whether entries newer than the backup can be anywhere else: on the
+  /// relays or the phones of other members. A group of one person on Wi-Fi
+  /// only has no one to wait for.
+  bool _mayHaveMore(GroupReplica g) {
+    final s = g.state;
+    if (s.nostrRelays.isNotEmpty || g.bootstrapRelays.isNotEmpty) return true;
+    return s.members.values.any(
+      (m) => m.id != me.publicKeyHex && !m.managed && !m.left,
+    );
   }
 
   Future<GroupReplica> createGroup(
@@ -1048,7 +1204,9 @@ class AppController extends ChangeNotifier {
 
   Future<void> _commit(GroupReplica g) async {
     if (_deleted.contains(g.groupId)) return;
-    final repaired = await g.repairOwnConflicts(me);
+    // A group still catching up writes nothing, its repair waits too.
+    final repaired = !g.catchingUp && await g.repairOwnConflicts(me);
+    if (repaired) unawaited(_noticeOtherPhone());
     // Checked again: the group may have been deleted during the repair.
     // No await between this check and queuing the save.
     if (_deleted.contains(g.groupId)) return;
@@ -1137,3 +1295,18 @@ List<GroupReplica> sortGroups(
         return byTime();
     }
   });
+
+/// What restoring a backup file does on this phone.
+enum BackupFit {
+  /// The backup is of this member. Its groups and entries are added to
+  /// those here.
+  same,
+
+  /// This phone has no group yet. Its identity is replaced by the one in
+  /// the backup.
+  replace,
+
+  /// This phone already has groups of another member, so it cannot take
+  /// the backup.
+  blocked,
+}

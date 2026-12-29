@@ -1475,6 +1475,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groupColorPurple => 'Lila';
 
   @override
+  String get groupColorMint => 'Mint';
+
+  @override
+  String get groupColorSky => 'Himmelblau';
+
+  @override
+  String get groupColorSlate => 'Schiefer';
+
+  @override
+  String get groupColorPlum => 'Pflaume';
+
+  @override
+  String get groupColorSand => 'Sand';
+
+  @override
+  String get groupColorLime => 'Limette';
+
+  @override
   String get groupLook => 'Aussehen und Bild';
 
   @override

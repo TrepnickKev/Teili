@@ -58,6 +58,12 @@ String groupColorName(GroupColor c, AppLocalizations l) => switch (c) {
   GroupColor.red => l.groupColorRed,
   GroupColor.pink => l.groupColorPink,
   GroupColor.purple => l.groupColorPurple,
+  GroupColor.mint => l.groupColorMint,
+  GroupColor.sky => l.groupColorSky,
+  GroupColor.slate => l.groupColorSlate,
+  GroupColor.plum => l.groupColorPlum,
+  GroupColor.sand => l.groupColorSand,
+  GroupColor.lime => l.groupColorLime,
 };
 
 /// How a group's colour is painted in one theme. The way the text colour is
@@ -328,7 +334,7 @@ class GroupTypePicker extends StatelessWidget {
           runSpacing: 8,
           children: [
             swatch(null),
-            for (final c in GroupColor.values) swatch(c),
+            for (final c in GroupColor.pickerOrder) swatch(c),
           ],
         ),
       ],

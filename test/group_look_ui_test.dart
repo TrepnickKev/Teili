@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -123,6 +124,70 @@ void main() {
       find.widgetWithText(ChoiceChip, 'Basteln'),
     );
     expect(selected.selected, isTrue);
+  });
+
+  testWidgets('all 14 colours wrap at 360 dp with large text and are named', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(360 * 3, 2400);
+    t.view.devicePixelRatio = 3;
+    t.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = t.ensureSemantics();
+    var picked = GroupColor.plum;
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: StatefulBuilder(
+              builder: (context, set) => GroupTypePicker(
+                groupId: 'abc',
+                type: GroupType.other,
+                color: picked,
+                onChanged: (_, c) => set(() => picked = c!),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    const names = [
+      'Koralle', 'Orange', 'Gelb', 'Limette', 'Grün', 'Mint', 'Türkis', //
+      'Himmelblau', 'Blau', 'Lila', 'Pflaume', 'Rosa', 'Schiefer', 'Sand',
+    ];
+    final rects = <Rect>[];
+    for (final name in names) {
+      final f = find.bySemanticsLabel(name);
+      expect(f, findsOneWidget, reason: name);
+      final r = t.getRect(f);
+      expect(r.right, lessThanOrEqualTo(360), reason: name);
+      rects.add(r);
+    }
+    // In the order of the picker, row by row.
+    for (var i = 1; i < rects.length; i++) {
+      final a = rects[i - 1], b = rects[i];
+      expect(b.top > a.top || (b.top == a.top && b.left > a.left), isTrue);
+    }
+    // Only the picked one carries the tick and says it is selected.
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(
+      t
+          .getSemantics(find.bySemanticsLabel('Pflaume'))
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
+    );
+    await t.tap(find.bySemanticsLabel('Limette'));
+    await t.pumpAndSettle();
+    expect(picked, GroupColor.lime);
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('without a way to shrink pictures, none can be chosen', (

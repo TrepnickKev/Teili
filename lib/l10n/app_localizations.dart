@@ -2333,6 +2333,42 @@ abstract class AppLocalizations {
   /// **'Purple'**
   String get groupColorPurple;
 
+  /// No description provided for @groupColorMint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint'**
+  String get groupColorMint;
+
+  /// No description provided for @groupColorSky.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky'**
+  String get groupColorSky;
+
+  /// No description provided for @groupColorSlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Slate'**
+  String get groupColorSlate;
+
+  /// No description provided for @groupColorPlum.
+  ///
+  /// In en, this message translates to:
+  /// **'Plum'**
+  String get groupColorPlum;
+
+  /// No description provided for @groupColorSand.
+  ///
+  /// In en, this message translates to:
+  /// **'Sand'**
+  String get groupColorSand;
+
+  /// No description provided for @groupColorLime.
+  ///
+  /// In en, this message translates to:
+  /// **'Lime'**
+  String get groupColorLime;
+
   /// No description provided for @groupLook.
   ///
   /// In en, this message translates to:

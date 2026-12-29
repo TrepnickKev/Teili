@@ -48,6 +48,12 @@ void main() {
       for (final (brightness, surface) in [
         (Brightness.light, ThemeData(brightness: Brightness.light)),
         (Brightness.dark, ThemeData(brightness: Brightness.dark)),
+        // The app's own themes.
+        (Brightness.light, ThemeData(colorSchemeSeed: Colors.teal)),
+        (
+          Brightness.dark,
+          ThemeData(colorSchemeSeed: Colors.teal, brightness: Brightness.dark),
+        ),
       ]) {
         for (final c in GroupColor.values) {
           final t = GroupTint.of(c, brightness, surface.colorScheme.surface);
@@ -224,6 +230,53 @@ void main() {
       expect(olderNamed('crafts'), GroupType.other);
       expect(GroupType.named('gaming'), GroupType.gaming);
       expect(GroupType.named('crafts'), GroupType.crafts);
+    });
+
+    test('Other keeps the colour it had before the six new ones', () {
+      // As worked out by 0.6.0, which knew only the first eight.
+      const before = {
+        'abc': GroupColor.green,
+        'group-1': GroupColor.amber,
+        'group-7': GroupColor.teal,
+        '3f9a0c1e-family': GroupColor.purple,
+        'Lisbon trip': GroupColor.green,
+        'zz': GroupColor.blue,
+      };
+      before.forEach((id, c) => expect(GroupColor.fromId(id), c, reason: id));
+      final ids = [for (var i = 0; i < 500; i++) 'group-$i'];
+      expect({
+        for (final id in ids) GroupColor.fromId(id),
+      }, GroupColor.fromIdColors.toSet());
+      expect(GroupColor.fromIdColors, GroupColor.values.take(8));
+    });
+
+    test(
+      'a version without the new colours shows the kind\'s colour',
+      () async {
+        await style(a, alice, 'gaming', 'mint');
+        expect(a.state.color, GroupColor.mint);
+        // What an older version does with a colour it does not know.
+        final older = GroupColor.values.take(8);
+        GroupColor? olderNamed(String name) =>
+            older.where((c) => c.name == name).firstOrNull;
+        for (final c in GroupColor.values.skip(8)) {
+          expect(olderNamed(c.name), isNull);
+        }
+        expect(GroupColor.named('ultraviolet'), isNull);
+        // With no colour it knows, the group shows its kind's own.
+        await style(a, alice, 'gaming', 'ultraviolet');
+        expect(a.state.pickedColor, isNull);
+        expect(a.state.color, GroupType.gaming.defaultColor);
+      },
+    );
+
+    test('the picker shows every colour once, Slate and Sand last', () {
+      expect(GroupColor.pickerOrder.toSet(), GroupColor.values.toSet());
+      expect(GroupColor.pickerOrder, hasLength(GroupColor.values.length));
+      expect(GroupColor.pickerOrder.skip(12), [
+        GroupColor.slate,
+        GroupColor.sand,
+      ]);
     });
 
     test('Other stays the last kind', () {

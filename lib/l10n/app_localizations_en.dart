@@ -1460,6 +1460,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupColorPurple => 'Purple';
 
   @override
+  String get groupColorMint => 'Mint';
+
+  @override
+  String get groupColorSky => 'Sky';
+
+  @override
+  String get groupColorSlate => 'Slate';
+
+  @override
+  String get groupColorPlum => 'Plum';
+
+  @override
+  String get groupColorSand => 'Sand';
+
+  @override
+  String get groupColorLime => 'Lime';
+
+  @override
   String get groupLook => 'Look and picture';
 
   @override

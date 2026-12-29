@@ -40,7 +40,13 @@ enum GroupColor {
   orange(0xFFF7CB9B, 0xFF765020),
   red(0xFFF4B6A6, 0xFF7A4035),
   pink(0xFFEDB6C4, 0xFF74404E),
-  purple(0xFFC9C3EE, 0xFF4C4777);
+  purple(0xFFC9C3EE, 0xFF4C4777),
+  mint(0xFFB3E6CC, 0xFF30644C),
+  sky(0xFFACD9EC, 0xFF2E5A70),
+  slate(0xFFBFC9D4, 0xFF475362),
+  plum(0xFFDBBEE0, 0xFF66426C),
+  sand(0xFFDFD0B9, 0xFF62523C),
+  lime(0xFFE2EBA2, 0xFF596020);
 
   const GroupColor(this.light, this.dark);
 
@@ -54,12 +60,45 @@ enum GroupColor {
   static GroupColor? named(Object? name) =>
       values.where((c) => c.name == name).firstOrNull;
 
+  /// The colours that came first. A group of the kind Other takes its
+  /// colour from these only, so it keeps it and looks the same on versions
+  /// that do not know the newer ones.
+  static const fromIdColors = [
+    blue,
+    teal,
+    green,
+    amber,
+    orange,
+    red,
+    pink,
+    purple,
+  ];
+
+  /// All colours in the order of the picker, round the colour wheel so that
+  /// similar ones sit together, with the greyish Slate and Sand at the end.
+  static const pickerOrder = [
+    red,
+    orange,
+    amber,
+    lime,
+    green,
+    mint,
+    teal,
+    sky,
+    blue,
+    purple,
+    plum,
+    pink,
+    slate,
+    sand,
+  ];
+
   /// A colour picked from a group id, the same on every phone.
   static GroupColor fromId(String groupId) {
     var h = 0;
     for (final c in groupId.codeUnits) {
       h = (h * 31 + c) & 0x7fffffff;
     }
-    return values[h % values.length];
+    return fromIdColors[h % fromIdColors.length];
   }
 }

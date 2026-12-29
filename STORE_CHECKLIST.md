@@ -260,6 +260,8 @@ Remove them once they are in a changelog.
 - **Sorting and favorites**: the groups can be sorted by latest change, by
   name or with favorites first. A long press on a card or the group's menu
   marks a favorite with a star, kept on this phone only.
+- **New kinds**: Gaming with a game controller and Crafts (German Basteln)
+  with a palette. Older versions show them as Other.
 
 ## Changelog style
 

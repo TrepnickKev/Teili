@@ -361,6 +361,8 @@
   "groupTypeParty": "Feier",
   "groupTypeFood": "Essen",
   "groupTypeSports": "Sport",
+  "groupTypeGaming": "Gaming",
+  "groupTypeCrafts": "Basteln",
   "groupTypeWork": "Projekt",
   "groupTypeOther": "Sonstiges",
   "groupColorBlue": "Blau",

@@ -1263,6 +1263,8 @@
   "groupTypeParty": "Party",
   "groupTypeFood": "Food",
   "groupTypeSports": "Sports",
+  "groupTypeGaming": "Gaming",
+  "groupTypeCrafts": "Crafts",
   "groupTypeWork": "Project",
   "groupTypeOther": "Other",
   "groupColorBlue": "Blue",

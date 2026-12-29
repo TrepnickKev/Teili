@@ -27,6 +27,8 @@ IconData groupTypeIcon(GroupType t) => switch (t) {
   GroupType.party => Icons.celebration,
   GroupType.food => Icons.restaurant,
   GroupType.sports => Icons.sports_soccer,
+  GroupType.gaming => Icons.sports_esports,
+  GroupType.crafts => Icons.palette,
   GroupType.work => Icons.work,
   GroupType.other => Icons.category,
 };
@@ -41,6 +43,8 @@ String groupTypeName(GroupType t, AppLocalizations l) => switch (t) {
   GroupType.party => l.groupTypeParty,
   GroupType.food => l.groupTypeFood,
   GroupType.sports => l.groupTypeSports,
+  GroupType.gaming => l.groupTypeGaming,
+  GroupType.crafts => l.groupTypeCrafts,
   GroupType.work => l.groupTypeWork,
   GroupType.other => l.groupTypeOther,
 };

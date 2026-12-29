@@ -2261,6 +2261,18 @@ abstract class AppLocalizations {
   /// **'Sports'**
   String get groupTypeSports;
 
+  /// No description provided for @groupTypeGaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaming'**
+  String get groupTypeGaming;
+
+  /// No description provided for @groupTypeCrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Crafts'**
+  String get groupTypeCrafts;
+
   /// No description provided for @groupTypeWork.
   ///
   /// In en, this message translates to:

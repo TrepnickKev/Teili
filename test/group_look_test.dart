@@ -202,6 +202,35 @@ void main() {
       expect(b.state.color, GroupColor.teal);
     });
 
+    test('gaming and crafts are kinds of their own with their tints', () async {
+      await style(a, alice, 'gaming');
+      await syncInMemory(a, b);
+      expect(b.state.type, GroupType.gaming);
+      expect(b.state.color, GroupColor.purple);
+      await style(b, bob, 'crafts');
+      await syncInMemory(a, b);
+      expect(a.state.type, GroupType.crafts);
+      expect(a.state.color, GroupColor.amber);
+    });
+
+    test('a version without gaming and crafts shows them as Other', () {
+      // What an older version does with a kind it does not know.
+      final older = GroupType.values.where(
+        (t) => t != GroupType.gaming && t != GroupType.crafts,
+      );
+      GroupType olderNamed(String name) =>
+          older.where((t) => t.name == name).firstOrNull ?? GroupType.other;
+      expect(olderNamed('gaming'), GroupType.other);
+      expect(olderNamed('crafts'), GroupType.other);
+      expect(GroupType.named('gaming'), GroupType.gaming);
+      expect(GroupType.named('crafts'), GroupType.crafts);
+    });
+
+    test('Other stays the last kind', () {
+      expect(GroupType.values.last, GroupType.other);
+      expect(GroupType.values.where((t) => t.name == 'sports'), hasLength(1));
+    });
+
     test('a new group carries its kind in the creation entry', () async {
       final dir = await Directory.systemTemp.createTemp('teili_kind');
       addTearDown(() => dir.delete(recursive: true));

@@ -9,6 +9,8 @@ enum GroupType {
   party(GroupColor.amber),
   food(GroupColor.red),
   sports(GroupColor.teal),
+  gaming(GroupColor.purple),
+  crafts(GroupColor.amber),
   work(GroupColor.blue),
   other(null);
 

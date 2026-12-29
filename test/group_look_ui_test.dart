@@ -79,6 +79,52 @@ void main() {
     );
   });
 
+  testWidgets('every kind fits in German at 360 dp with large text', (t) async {
+    t.view.physicalSize = const Size(360 * 3, 2400);
+    t.view.devicePixelRatio = 3;
+    t.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: GroupTypePicker(
+              groupId: 'abc',
+              type: GroupType.crafts,
+              color: null,
+              onChanged: (_, _) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    final chips = find.byType(ChoiceChip);
+    expect(chips, findsNWidgets(GroupType.values.length));
+    for (final name in ['Sport', 'Gaming', 'Basteln', 'Sonstiges']) {
+      expect(find.widgetWithText(ChoiceChip, name), findsOneWidget);
+    }
+    // Every chip is on the screen and none is cut, Sonstiges comes last.
+    final rects = [
+      for (final e in chips.evaluate()) t.getRect(find.byWidget(e.widget)),
+    ];
+    for (final r in rects) {
+      expect(r.left, greaterThanOrEqualTo(0));
+      expect(r.right, lessThanOrEqualTo(360));
+    }
+    final other = t.getRect(find.widgetWithText(ChoiceChip, 'Sonstiges'));
+    expect(other, rects.last);
+    final selected = t.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Basteln'),
+    );
+    expect(selected.selected, isTrue);
+  });
+
   testWidgets('without a way to shrink pictures, none can be chosen', (
     t,
   ) async {

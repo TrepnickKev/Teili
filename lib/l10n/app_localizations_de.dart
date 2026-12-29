@@ -1439,6 +1439,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groupTypeSports => 'Sport';
 
   @override
+  String get groupTypeGaming => 'Gaming';
+
+  @override
+  String get groupTypeCrafts => 'Basteln';
+
+  @override
   String get groupTypeWork => 'Projekt';
 
   @override

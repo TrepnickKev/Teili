@@ -94,7 +94,10 @@ final Map<String, GroupIconInfo> _keywords = () {
 /// Endings a word may have beyond its keyword, such as plurals.
 const _endings = ['s', 'es', 'e', 'en', 'n', 'er', 'ern'];
 
+/// The icons of recent names. New group asks for every name as it is
+/// typed, so the cache starts over once it is full.
 final _auto = <String, String>{};
+const _autoLimit = 256;
 
 /// The icon a group of that name gets when no one chose one. The same on
 /// every phone, whatever its language, since both languages count.
@@ -104,8 +107,12 @@ final _auto = <String, String>{};
 /// compounds. Within each step the earliest word in the name wins, then the
 /// longest keyword. A keyword at the start of a word counts only if it is
 /// long enough or the rest is a keyword too, so "Autor" is no car.
-String automaticIcon(String name) =>
-    _auto[name] ??= _match(foldForIcons(name)) ?? neutralGroupIcon;
+String automaticIcon(String name) {
+  final known = _auto[name];
+  if (known != null) return known;
+  if (_auto.length >= _autoLimit) _auto.clear();
+  return _auto[name] = _match(foldForIcons(name)) ?? neutralGroupIcon;
+}
 
 String? _match(String folded) {
   final words = [
@@ -167,17 +174,23 @@ String? _match(String folded) {
   return null;
 }
 
-/// The folded words of each icon in [groupIcons], made once.
+/// The folded words of each icon in [groupIcons], made once. The technical
+/// names of the icons are left out, since words like "local" fit many.
 final List<List<String>> _searchWords = [
   for (final icon in groupIcons)
     [
-      for (final w in [...icon.en, ...icon.de, icon.id]) foldForIcons(w),
+      for (final w in [...icon.en, ...icon.de]) foldForIcons(w),
     ],
 ];
 
+/// How long a search word has to be to match inside a keyword, so that
+/// "hund" finds no "thunder" while "fahrr" still finds "Fahrrad".
+const _insideFrom = 5;
+
 /// The icons for a search, best first: a keyword that is the search, then
-/// one that starts with it, then one that has it inside. Every word of the
-/// search has to be found. Both languages count, whatever the app's is.
+/// one that starts with it, then one that has it inside, which counts only
+/// for longer search words. Every word of the search has to be found. Both
+/// languages count, whatever the app's is.
 List<GroupIconInfo> searchIcons(String query) {
   final parts = foldForIcons(query).split(' ').where((p) => p.isNotEmpty);
   if (parts.isEmpty) return groupIcons;
@@ -192,7 +205,7 @@ List<GroupIconInfo> searchIcons(String query) {
             ? 3
             : w.startsWith(p) || w.contains(' $p')
             ? 2
-            : w.contains(p)
+            : p.length >= _insideFrom && w.contains(p)
             ? 1
             : 0;
         if (s > best) best = s;

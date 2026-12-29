@@ -1,3 +1,11 @@
+// Group icons with their words in English and German, see
+// tool/gen_group_icons.py. Each line is `icon_name | english | german`, the
+// first word of each language being the icon's name there.
+//
+// Groups without a chosen icon take it from their name, so a new or moved
+// word can change the icon of existing groups. Only add words that leave
+// the icons of names that already fit as they are, and check them with
+// test/group_icons_test.dart.
 ## travel | Travel and places | Reisen und Orte | travel
 flight | plane, flight, flying, airport, airline | flugzeug, flug, fliegen, flughafen
 luggage | holiday, vacation, travel, trip, luggage, suitcase, journey | urlaub, reise, reisen, ferien, koffer, gepäck
@@ -19,7 +27,7 @@ church | church, chapel, wedding church | kirche, kapelle, gemeinde
 synagogue | synagogue | synagoge
 museum | museum, gallery, exhibition | museum, ausstellung, galerie
 attractions | fair, funfair, theme park, ferris wheel, carnival | kirmes, jahrmarkt, freizeitpark, riesenrad, rummel
-festival | festival, tent, circus | festival, zelt, zirkus
+festival | festival, tent, camping, campsite, circus | festival, zelt, zelten, camping, campingplatz, zeltlager, zirkus
 fort | tower, battlement | turm, zinne
 account_balance | bank, embassy, government, landmark | bank, botschaft, regierung, wahrzeichen
 stadium | stadium, arena | stadion, arena
@@ -80,7 +88,7 @@ real_estate_agent | real estate, landlord, property | immobilie, vermieter, makl
 crib | baby room, nursery, crib | babyzimmer, kinderzimmer, kinderbett
 ## food | Food and drink | Essen und Trinken | food
 restaurant | food, restaurant, dinner, eating out, meal | essen, restaurant, abendessen, essengehen, mahlzeit
-local_dining | dining, lunch, eat | mittagessen, speisen, schlemmen
+local_dining | dining, lunch, eat, team lunch, team dinner, office lunch | mittagessen, speisen, schlemmen, teamessen, teamlunch
 lunch_dining | burger, fast food | burger, fastfood, imbiss
 local_pizza | pizza, pizzeria, italian | pizza, pizzeria, italiener
 ramen_dining | ramen, noodles, soup, asian food | ramen, nudeln, suppe, asiatisch
@@ -91,7 +99,7 @@ dinner_dining | spaghetti, pasta | spaghetti, pasta
 brunch_dining | brunch, breakfast | brunch, frühstück, frühstücken
 bakery_dining | bakery, bread, croissant, rolls | bäcker, bäckerei, brot, brötchen, croissant
 breakfast_dining | toast, breakfast table | toast, frühstückstisch
-egg | egg, eggs, easter breakfast | ei, eier, osterfrühstück
+egg | egg, eggs, easter, easter breakfast | ei, eier, ostern, osterfest, osterfrühstück
 egg_alt | fried egg, omelette | spiegelei, omelett
 outdoor_grill | barbecue, bbq, grill, grilling | grillen, grill, grillfest, grillabend
 soup_kitchen | cooking, cook, stew, pot, soup kitchen | kochen, kochabend, eintopf, kochtopf, gulasch
@@ -106,7 +114,7 @@ local_bar | bar, cocktail, drinks, pub crawl | bar, cocktail, drinks, kneipentou
 nightlife | nightlife, club, party night | nachtleben, club, disco, ausgehen
 liquor | liquor, spirits, schnapps | schnaps, spirituosen, likör
 wine_bar | wine, wine tasting, vineyard | wein, weinprobe, weingut, weinberg
-sports_bar | beer, pub, pint | bier, kneipe, biergarten, stammtisch
+sports_bar | beer, pub, pint, oktoberfest | bier, kneipe, biergarten, stammtisch, bierabend, oktoberfest, wiesn
 local_drink | drink, juice, water bottle, glass of water | trinken, saft, wasserflasche, wasserglas
 fastfood | snack bar, chips, fries | pommes, imbissbude, snackbar
 food_bank | food bank, donation | tafel, lebensmittelspende
@@ -118,7 +126,7 @@ shopping_basket | shopping basket, market, farmers market | einkaufskorb, markt,
 takeout_dining | takeaway, takeout, delivery | lieferdienst, lieferung, zum mitnehmen
 delivery_dining | food delivery, courier | essenslieferung, kurier
 ## sports | Sports | Sport | sports
-sports_soccer | football, soccer, sports, sport, team | fußball, sport, mannschaft, verein, kicken
+sports_soccer | football, soccer, sports, sport | fußball, sport, mannschaft, verein, kicken
 sports_basketball | basketball | basketball, korbball
 sports_volleyball | volleyball, beach volleyball | volleyball, beachvolleyball
 sports_handball | handball | handball
@@ -136,7 +144,7 @@ sports_mma | boxing, mma | boxen, kampfsportschule
 sports_gymnastics | gymnastics, acrobatics | turnen, gymnastik, akrobatik
 fitness_center | gym, fitness, workout, weights | fitness, fitnessstudio, training, gewichte
 self_improvement | yoga, meditation, pilates | yoga, meditation, pilates, achtsamkeit
-directions_run | running, run, jogging, marathon | laufen, joggen, lauftreff, marathon
+directions_run | running, run, jogging, marathon | laufen, lauf, joggen, lauftreff, laufgruppe, lauftruppe, marathon
 directions_bike | cycling, bike, bicycle, bike tour | radfahren, fahrrad, radtour, rad
 pedal_bike | road bike, racing bike | rennrad
 pool | swimming, pool, swimming pool | schwimmen, schwimmbad, freibad, hallenbad
@@ -157,11 +165,12 @@ paragliding | paragliding, gliding | gleitschirm, paragliding, fliegen
 sports_score | score, tournament, match | spielstand, turnier, wettkampf, punktestand
 emoji_events | trophy, cup, championship, win | pokal, meisterschaft, sieg, gewinner
 military_tech | medal, award | medaille, auszeichnung
+sports | bowling, skittles, referee, whistle | kegeln, kegel, kegelclub, bowling, schiedsrichter, pfeife
 golf_course | mini golf, golf course | minigolf, golfplatz
 ## hobbies | Hobbies and games | Hobbys und Spiele | other
 sports_esports | gaming, games, video games, console, lan party | gaming, zocken, videospiele, konsole, lanparty
 videogame_asset | video game, retro games | videospiel, retrospiele
-casino | dice, board games, game night, games night | würfel, brettspiele, spieleabend, spiele, spiel
+casino | dice, board games, game night, games night, poker | würfel, brettspiele, spieleabend, spiele, spiel, poker, skat, doppelkopf
 extension | puzzle, jigsaw, escape room | puzzle, rätsel, escaperoom
 toys | toys, toy | spielzeug, spielsachen
 smart_toy | robot, robotics, maker | roboter, robotik, maker
@@ -183,7 +192,7 @@ format_color_fill | paint bucket, colour bucket | farbeimer
 architecture | architecture, drafting | architektur, entwurf
 auto_stories | books, reading, book club, library | bücher, lesen, buchclub, lesekreis, bibliothek
 menu_book | recipes, cookbook, reading club | rezepte, kochbuch, leseclub
-theater_comedy | theatre, theater, comedy, drama | theater, komödie, schauspiel, kabarett
+theater_comedy | theatre, theater, comedy, drama | theater, komödie, schauspiel, kabarett, karneval, fasching, fastnacht
 theaters | cinema, movies, film | kino, filme, film
 movie | movie night, film night | filmabend, kinoabend
 local_movies | film festival | filmfestival
@@ -200,12 +209,12 @@ watch | watch, watches | uhr, armbanduhr
 ## nature | Nature and animals | Natur und Tiere | other
 forest | forest, woods, trees | wald, wälder, bäume
 park | park, tree, nature, picnic | park, baum, natur, picknick
-nature | nature walk, wildlife | naturspaziergang, wildnis
+nature | nature walk, wildlife, bird, birds, birdwatching | naturspaziergang, wildnis, vogel, vögel, vogelbeobachtung
 nature_people | outdoors, outdoor | draußen, outdoor
 landscape | landscape, mountains, alps | landschaft, gebirge, alpen
 terrain | mountain, peak, climbing | berg, gipfel, klettern, bergsteigen
 filter_hdr | mountain view, hills | bergblick, hügel
-water | lake, sea, ocean, river | see, meer, ozean, fluss
+water | lake, sea, ocean, river | meer, ozean, fluss, ostsee, nordsee, bodensee, gardasee, chiemsee, baggersee, badesee, stausee
 waves | waves, coast | wellen, küste
 sunny | sun, sunny, summer holiday | sonne, sonnig, sommerurlaub
 wb_twilight | sunset, sunrise | sonnenuntergang, sonnenaufgang
@@ -221,7 +230,6 @@ hot_tub | hot tub, jacuzzi, thermal bath | whirlpool, therme, thermalbad
 emoji_nature | bees, bee, insects, garden nature | biene, insekten, gartennatur
 cruelty_free | rabbit, bunny | hase, kaninchen
 pest_control_rodent | mouse, hamster | maus, hamster
-flutter_dash | bird, birds, birdwatching | vogel, vögel, vogelbeobachtung
 bug_report | bug, beetle | käfer, insekt
 compost | compost, gardening | kompost, gärtnern
 grain | grain, wheat | getreide, weizen
@@ -251,7 +259,7 @@ fire_truck | fire truck, fire brigade | feuerwehr, löschfahrzeug
 rocket_launch | rocket, space, launch, start-up | rakete, weltraum, startup, gründung
 satellite_alt | satellite | satellit
 ## events | Events and people | Feste und Menschen | party
-celebration | party, celebration, celebrate | party, feier, feiern, fete, sause
+celebration | party, celebration, celebrate, new year, new years eve, nye, bachelor party, hen party, stag do | party, feier, feiern, fete, sause, silvester, neujahr, jga, junggesellenabschied, junggesellinnenabschied
 redeem | gift, present, presents, secret santa, christmas, xmas | geschenk, geschenke, wichteln, präsent, weihnachten, weihnachtsgeschenke, bescherung
 card_giftcard | gift card, voucher | gutschein, geschenkkarte
 favorite | love, couple, date, romance, valentine, heart, wedding, honeymoon | liebe, paar, pärchen, date, romantik, valentinstag, herz, hochzeit, flitterwochen
@@ -262,7 +270,7 @@ group | buddies, pair, two friends | kumpel, kumpels, zu zweit
 people | team, colleagues, crowd | team, kollegen, menschen
 family_restroom | family, parents, kids, children | familie, eltern, kinder, familienkasse
 escalator_warning | parent and child, childcare | elternkind, kinderbetreuung
-child_care | baby, toddler | baby, kleinkind
+child_care | baby, toddler, nursery school, daycare | baby, kleinkind, kindergarten, kita, kiga, krippe
 child_friendly | stroller, pram | kinderwagen
 elderly | grandparents, grandma, grandpa, seniors | großeltern, oma, opa, senioren
 woman | women, ladies, girls night | frauen, mädels, mädelsabend
@@ -300,7 +308,7 @@ print | printer, printing | drucker, drucken
 attach_file | paperwork, documents | papierkram, unterlagen
 description | document, contract, paper | dokument, vertrag, papier
 folder | folder, files | ordner, akten
-receipt_long | bills, receipts, invoice | rechnungen, belege, quittung, rechnung
+receipt_long | bills, receipts, invoice, utilities | rechnungen, belege, quittung, rechnung, nebenkosten, betriebskosten
 calculate | calculator, accounting, maths, math | taschenrechner, buchhaltung, mathe
 savings | savings, piggy bank, money box | sparen, sparschwein, spardose, ersparnisse
 account_balance_wallet | wallet, money, budget, cash | geldbeutel, geld, budget, bargeld, kasse
@@ -310,7 +318,7 @@ attach_money | dollar, dollars | dollar
 currency_bitcoin | bitcoin, crypto | bitcoin, krypto
 trending_up | investment, stocks, shares | investment, aktien, anlage
 paid | paid, coin | bezahlt, münze
-school | school, class, graduation, study | schule, klasse, abschluss, abitur, studium
+school | school, class, graduation, study, university, uni, college | schule, klasse, abschluss, abitur, studium, uni, universität, hochschule
 history_edu | history, writing, diploma | geschichte, schreiben, diplom
 science | science, lab, chemistry | wissenschaft, labor, chemie
 biotech | biology, microscope | biologie, mikroskop
@@ -372,7 +380,7 @@ headset_mic | concert, gig | konzert, auftritt
 live_tv | live tv, broadcast | livestream, übertragung
 videocam | video, filming, vlog | video, filmen, vlog
 movie_creation | film making, clapperboard | filmdreh, filmklappe
-subscriptions | subscriptions, streaming services | abos, abonnements, streamingdienste
+subscriptions | subscriptions, subscription, streaming services, netflix | abo, abos, abonnement, abonnements, streamingdienste, netflix
 newspaper | newspaper, news, magazine | zeitung, nachrichten, magazin
 book | book | buch
 podcasts | podcasts | podcasts

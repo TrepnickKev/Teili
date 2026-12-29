@@ -140,8 +140,16 @@ const groupIcons = <GroupIconInfo>[
   GroupIconInfo(
     'festival',
     IconSection.travel,
-    ['festival', 'tent', 'circus'],
-    ['festival', 'zelt', 'zirkus'],
+    ['festival', 'tent', 'camping', 'campsite', 'circus'],
+    [
+      'festival',
+      'zelt',
+      'zelten',
+      'camping',
+      'campingplatz',
+      'zeltlager',
+      'zirkus',
+    ],
   ),
   GroupIconInfo(
     'fort',
@@ -492,8 +500,8 @@ const groupIcons = <GroupIconInfo>[
   GroupIconInfo(
     'local_dining',
     IconSection.food,
-    ['dining', 'lunch', 'eat'],
-    ['mittagessen', 'speisen', 'schlemmen'],
+    ['dining', 'lunch', 'eat', 'team lunch', 'team dinner', 'office lunch'],
+    ['mittagessen', 'speisen', 'schlemmen', 'teamessen', 'teamlunch'],
   ),
   GroupIconInfo(
     'lunch_dining',
@@ -558,8 +566,8 @@ const groupIcons = <GroupIconInfo>[
   GroupIconInfo(
     'egg',
     IconSection.food,
-    ['egg', 'eggs', 'easter breakfast'],
-    ['ei', 'eier', 'osterfrühstück'],
+    ['egg', 'eggs', 'easter', 'easter breakfast'],
+    ['ei', 'eier', 'ostern', 'osterfest', 'osterfrühstück'],
   ),
   GroupIconInfo(
     'egg_alt',
@@ -648,8 +656,16 @@ const groupIcons = <GroupIconInfo>[
   GroupIconInfo(
     'sports_bar',
     IconSection.food,
-    ['beer', 'pub', 'pint'],
-    ['bier', 'kneipe', 'biergarten', 'stammtisch'],
+    ['beer', 'pub', 'pint', 'oktoberfest'],
+    [
+      'bier',
+      'kneipe',
+      'biergarten',
+      'stammtisch',
+      'bierabend',
+      'oktoberfest',
+      'wiesn',
+    ],
   ),
   GroupIconInfo(
     'local_drink',
@@ -714,7 +730,7 @@ const groupIcons = <GroupIconInfo>[
   GroupIconInfo(
     'sports_soccer',
     IconSection.sports,
-    ['football', 'soccer', 'sports', 'sport', 'team'],
+    ['football', 'soccer', 'sports', 'sport'],
     ['fußball', 'sport', 'mannschaft', 'verein', 'kicken'],
   ),
   GroupIconInfo(
@@ -808,7 +824,15 @@ const groupIcons = <GroupIconInfo>[
     'directions_run',
     IconSection.sports,
     ['running', 'run', 'jogging', 'marathon'],
-    ['laufen', 'joggen', 'lauftreff', 'marathon'],
+    [
+      'laufen',
+      'lauf',
+      'joggen',
+      'lauftreff',
+      'laufgruppe',
+      'lauftruppe',
+      'marathon',
+    ],
   ),
   GroupIconInfo(
     'directions_bike',
@@ -931,6 +955,12 @@ const groupIcons = <GroupIconInfo>[
     ['medaille', 'auszeichnung'],
   ),
   GroupIconInfo(
+    'sports',
+    IconSection.sports,
+    ['bowling', 'skittles', 'referee', 'whistle'],
+    ['kegeln', 'kegel', 'kegelclub', 'bowling', 'schiedsrichter', 'pfeife'],
+  ),
+  GroupIconInfo(
     'golf_course',
     IconSection.sports,
     ['mini golf', 'golf course'],
@@ -951,8 +981,17 @@ const groupIcons = <GroupIconInfo>[
   GroupIconInfo(
     'casino',
     IconSection.hobbies,
-    ['dice', 'board games', 'game night', 'games night'],
-    ['würfel', 'brettspiele', 'spieleabend', 'spiele', 'spiel'],
+    ['dice', 'board games', 'game night', 'games night', 'poker'],
+    [
+      'würfel',
+      'brettspiele',
+      'spieleabend',
+      'spiele',
+      'spiel',
+      'poker',
+      'skat',
+      'doppelkopf',
+    ],
   ),
   GroupIconInfo(
     'extension',
@@ -1084,7 +1123,15 @@ const groupIcons = <GroupIconInfo>[
     'theater_comedy',
     IconSection.hobbies,
     ['theatre', 'theater', 'comedy', 'drama'],
-    ['theater', 'komödie', 'schauspiel', 'kabarett'],
+    [
+      'theater',
+      'komödie',
+      'schauspiel',
+      'kabarett',
+      'karneval',
+      'fasching',
+      'fastnacht',
+    ],
   ),
   GroupIconInfo(
     'theaters',
@@ -1179,8 +1226,8 @@ const groupIcons = <GroupIconInfo>[
   GroupIconInfo(
     'nature',
     IconSection.nature,
-    ['nature walk', 'wildlife'],
-    ['naturspaziergang', 'wildnis'],
+    ['nature walk', 'wildlife', 'bird', 'birds', 'birdwatching'],
+    ['naturspaziergang', 'wildnis', 'vogel', 'vögel', 'vogelbeobachtung'],
   ),
   GroupIconInfo(
     'nature_people',
@@ -1210,7 +1257,19 @@ const groupIcons = <GroupIconInfo>[
     'water',
     IconSection.nature,
     ['lake', 'sea', 'ocean', 'river'],
-    ['see', 'meer', 'ozean', 'fluss'],
+    [
+      'meer',
+      'ozean',
+      'fluss',
+      'ostsee',
+      'nordsee',
+      'bodensee',
+      'gardasee',
+      'chiemsee',
+      'baggersee',
+      'badesee',
+      'stausee',
+    ],
   ),
   GroupIconInfo(
     'waves',
@@ -1301,12 +1360,6 @@ const groupIcons = <GroupIconInfo>[
     IconSection.nature,
     ['mouse', 'hamster'],
     ['maus', 'hamster'],
-  ),
-  GroupIconInfo(
-    'flutter_dash',
-    IconSection.nature,
-    ['bird', 'birds', 'birdwatching'],
-    ['vogel', 'vögel', 'vogelbeobachtung'],
   ),
   GroupIconInfo(
     'bug_report',
@@ -1476,8 +1529,29 @@ const groupIcons = <GroupIconInfo>[
   GroupIconInfo(
     'celebration',
     IconSection.events,
-    ['party', 'celebration', 'celebrate'],
-    ['party', 'feier', 'feiern', 'fete', 'sause'],
+    [
+      'party',
+      'celebration',
+      'celebrate',
+      'new year',
+      'new years eve',
+      'nye',
+      'bachelor party',
+      'hen party',
+      'stag do',
+    ],
+    [
+      'party',
+      'feier',
+      'feiern',
+      'fete',
+      'sause',
+      'silvester',
+      'neujahr',
+      'jga',
+      'junggesellenabschied',
+      'junggesellinnenabschied',
+    ],
   ),
   GroupIconInfo(
     'redeem',
@@ -1569,8 +1643,8 @@ const groupIcons = <GroupIconInfo>[
   GroupIconInfo(
     'child_care',
     IconSection.events,
-    ['baby', 'toddler'],
-    ['baby', 'kleinkind'],
+    ['baby', 'toddler', 'nursery school', 'daycare'],
+    ['baby', 'kleinkind', 'kindergarten', 'kita', 'kiga', 'krippe'],
   ),
   GroupIconInfo(
     'child_friendly',
@@ -1791,8 +1865,15 @@ const groupIcons = <GroupIconInfo>[
   GroupIconInfo(
     'receipt_long',
     IconSection.work,
-    ['bills', 'receipts', 'invoice'],
-    ['rechnungen', 'belege', 'quittung', 'rechnung'],
+    ['bills', 'receipts', 'invoice', 'utilities'],
+    [
+      'rechnungen',
+      'belege',
+      'quittung',
+      'rechnung',
+      'nebenkosten',
+      'betriebskosten',
+    ],
   ),
   GroupIconInfo(
     'calculate',
@@ -1846,8 +1927,17 @@ const groupIcons = <GroupIconInfo>[
   GroupIconInfo(
     'school',
     IconSection.work,
-    ['school', 'class', 'graduation', 'study'],
-    ['schule', 'klasse', 'abschluss', 'abitur', 'studium'],
+    ['school', 'class', 'graduation', 'study', 'university', 'uni', 'college'],
+    [
+      'schule',
+      'klasse',
+      'abschluss',
+      'abitur',
+      'studium',
+      'uni',
+      'universität',
+      'hochschule',
+    ],
   ),
   GroupIconInfo(
     'history_edu',
@@ -2201,8 +2291,8 @@ const groupIcons = <GroupIconInfo>[
   GroupIconInfo(
     'subscriptions',
     IconSection.music,
-    ['subscriptions', 'streaming services'],
-    ['abos', 'abonnements', 'streamingdienste'],
+    ['subscriptions', 'subscription', 'streaming services', 'netflix'],
+    ['abo', 'abos', 'abonnement', 'abonnements', 'streamingdienste', 'netflix'],
   ),
   GroupIconInfo(
     'newspaper',

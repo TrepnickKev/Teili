@@ -2,12 +2,15 @@
 
 Each line is `material_icon_name | english, keywords | german, keywords`,
 grouped under `## section | English title | German title` lines. The first
-keyword of each language is the icon's name there. Run from the repository
-root with `python tool/gen_group_icons.py`, then `dart format lib`.
+keyword of each language is the icon's name there. Lines starting with //
+are notes. Run from the repository root with `python tool/gen_group_icons.py`.
+It formats what it writes with `dart format`.
 """
 
 import pathlib
 import re
+import subprocess
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPEC = ROOT / 'tool' / 'group_icons.txt'
@@ -30,7 +33,7 @@ sections = []
 icons = []
 for raw in SPEC.read_text(encoding='utf-8').splitlines():
     line = raw.strip()
-    if not line:
+    if not line or line.startswith('//'):
         continue
     if line.startswith('##'):
         key = line[2:].split('|')[0].strip()
@@ -72,5 +75,9 @@ for name, *_ in icons:
     ui.append(f'  {dart(name)}: Icons.{name},\n')
 ui.append('};\n')
 UI.write_text(''.join(ui), encoding='utf-8', newline='\n')
+
+# The same layout as the rest of the code, so a new run changes nothing.
+subprocess.run(['dart', 'format', str(CORE), str(UI)], check=True,
+               capture_output=True, shell=sys.platform == 'win32')
 
 print(f'{len(icons)} icons in {len(sections)} sections')

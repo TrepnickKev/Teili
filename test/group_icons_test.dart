@@ -82,6 +82,139 @@ void main() {
       }
     });
 
+    test('keeps the icons of 116 typical group names', () {
+      // Words added to tool/group_icons.txt later must not change these.
+      const names = {
+        'Urlaub Italien': 'luggage',
+        'WG Kasse': 'home',
+        'Skiing 2027': 'downhill_skiing',
+        'Geburtstag Anna': 'cake',
+        'Autor': 'category',
+        'Spieleabend': 'casino',
+        'Mallorca 2026': 'category',
+        'Sommerurlaub': 'sunny',
+        'Junggesellenabschied': 'celebration',
+        'JGA Tom': 'celebration',
+        'Hochzeit Lisa & Ben': 'favorite',
+        'Weihnachten': 'redeem',
+        'Silvester': 'celebration',
+        'Abi-Fahrt': 'category',
+        'Klassenfahrt': 'school',
+        'Betriebsausflug': 'directions_car',
+        'Teamevent': 'event',
+        'Büro Kaffeekasse': 'work',
+        'Mittagessen Büro': 'local_dining',
+        'Fußball Verein': 'sports_soccer',
+        'Tennis Club': 'sports_tennis',
+        'Laufgruppe': 'directions_run',
+        'Kegelclub': 'sports',
+        'Stammtisch': 'sports_bar',
+        'Grillabend': 'outdoor_grill',
+        'Camping Holland': 'festival',
+        'Roadtrip USA': 'directions_car',
+        'Städtetrip Paris': 'location_city',
+        'Wochenende Berlin': 'weekend',
+        'Hüttenwochenende': 'weekend',
+        'Ferienhaus Dänemark': 'cottage',
+        'Ostsee': 'water',
+        'Bodensee': 'water',
+        'Familie': 'family_restroom',
+        'Oma Geburtstag': 'elderly',
+        'Kindergarten': 'child_care',
+        'Elternabend': 'family_restroom',
+        'Haushalt': 'home',
+        'Einkauf': 'local_grocery_store',
+        'Miete': 'home',
+        'Nebenkosten': 'receipt_long',
+        'Netflix Abo': 'subscriptions',
+        'Spotify Family': 'family_restroom',
+        'Konzert': 'headset_mic',
+        'Festival 2027': 'festival',
+        'Kinoabend': 'movie',
+        'Pizza Friday': 'local_pizza',
+        'Sushi Night': 'rice_bowl',
+        'Brunch': 'brunch_dining',
+        'Book club': 'auto_stories',
+        'Flat expenses': 'home',
+        'Rent': 'home',
+        'Groceries': 'local_grocery_store',
+        'Ski trip': 'downhill_skiing',
+        'Bachelor party': 'celebration',
+        'Wedding': 'favorite',
+        'Honeymoon': 'favorite',
+        'Road trip': 'directions_car',
+        'Camping': 'festival',
+        'Beach weekend': 'beach_access',
+        'Movie night': 'movie',
+        'Game night': 'casino',
+        'LAN Party': 'sports_esports',
+        'Poker': 'casino',
+        'D&D Gruppe': 'groups',
+        'Kartenspiel': 'casino',
+        'Laden': 'storefront',
+        'Hundesitter': 'pets',
+        'Katzenfutter': 'pets',
+        'Pferd': 'category',
+        'Reitstall': 'category',
+        'Segeltörn': 'sailing',
+        'Tauchurlaub': 'luggage',
+        'Bergtour Alpen': 'hiking',
+        'Wandern Harz': 'hiking',
+        'Fahrradtour': 'directions_bike',
+        'Umzug': 'moving',
+        'Renovierung': 'construction',
+        'Baumarkt': 'hardware',
+        'Garten': 'yard',
+        'Auto': 'directions_car',
+        'Autoreparatur': 'handyman',
+        'Tanken': 'directions_car',
+        'Projekt X': 'work',
+        'Startup': 'rocket_launch',
+        'Hackathon': 'code',
+        'Studium': 'school',
+        'Uni': 'school',
+        'WG': 'home',
+        'Party 🎉': 'celebration',
+        '🍕': 'category',
+        '': 'category',
+        'Sauna': 'spa',
+        'Spa Tag': 'spa',
+        'Krankenhaus': 'local_hospital',
+        'Apotheke': 'medication',
+        'Geschenk Mama': 'redeem',
+        'Wichteln': 'redeem',
+        'Ostern': 'egg',
+        'Karneval': 'theater_comedy',
+        'Oktoberfest': 'sports_bar',
+        'Weinprobe': 'wine_bar',
+        'Bierabend': 'sports_bar',
+        'Kaffeeklatsch': 'local_cafe',
+        'Taxi': 'local_taxi',
+        'Flughafen': 'flight',
+        'Paris': 'category',
+        'Lisbon trip': 'luggage',
+        'Arbeit': 'work',
+        'Golf Wochenende': 'sports_golf',
+        'See you in Rome': 'category',
+        'Mama & Papa': 'category',
+        'Team Lunch': 'local_dining',
+        'Office party': 'work',
+        'Kids': 'family_restroom',
+        'Dinner club': 'restaurant',
+      };
+      for (final MapEntry(key: name, value: icon) in names.entries) {
+        expect(automaticIcon(name), icon, reason: name);
+      }
+      expect(names, hasLength(116));
+    });
+
+    test('stays right for many names typed one after the other', () {
+      for (var i = 0; i < 1000; i++) {
+        expect(automaticIcon('Ski $i'), 'downhill_skiing');
+      }
+      expect(automaticIcon('Pizza'), 'local_pizza');
+    });
+
     test('takes no word from inside another', () {
       expect(automaticIcon('Autor'), neutralGroupIcon);
       expect(automaticIcon('Autorenlesung'), neutralGroupIcon);
@@ -119,6 +252,23 @@ void main() {
       expect(ids('FAHRR'), contains('directions_bike'));
       expect(ids('bike'), contains('directions_bike'));
       expect(ids('kaffee').first, 'local_cafe');
+    });
+
+    test('matches inside a word only from five letters on', () {
+      // "hund" is in "thunder", "fahrr" in "Fahrrad".
+      expect(ids('hund'), isNot(contains('thunderstorm')));
+      expect(ids('fahrr'), contains('directions_bike'));
+    });
+
+    test('does not search the technical names of the icons', () {
+      expect(ids('local'), isEmpty);
+      expect(ids('directions'), isEmpty);
+    });
+
+    test('finds birds in nature, without the logo icon', () {
+      expect(groupIconNamed('flutter_dash'), isNull);
+      expect(ids('vogel').first, 'nature');
+      expect(automaticIcon('Vogelbeobachtung'), 'nature');
     });
 
     test('puts an exact word before one that only starts with it', () {

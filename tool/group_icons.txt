@@ -1,0 +1,393 @@
+## travel | Travel and places | Reisen und Orte | travel
+flight | plane, flight, flying, airport, airline | flugzeug, flug, fliegen, flughafen
+luggage | holiday, vacation, travel, trip, luggage, suitcase, journey | urlaub, reise, reisen, ferien, koffer, gepäck
+beach_access | beach, seaside, summer, sunshade | strand, meer, sommer, badeurlaub, sonnenschirm
+hotel | hotel, motel, overnight, accommodation | hotel, übernachtung, unterkunft, pension
+cottage | cottage, chalet, holiday home | ferienhaus, ferienwohnung, häuschen, chalet
+cabin | cabin, lodge, hut | hütte, blockhütte, berghütte
+holiday_village | resort, bungalow, holiday park | ferienpark, bungalow, ferienanlage
+houseboat | houseboat, boat holiday | hausboot
+map | map, tour, route, sightseeing | karte, landkarte, rundreise, besichtigung
+explore | explore, compass, adventure, discovery | entdecken, kompass, abenteuer, erkunden
+public | world, globe, international, abroad | welt, weltreise, international, ausland
+location_city | city, city trip, town, metropolis | stadt, städtereise, städtetrip, großstadt
+apartment | apartment block, skyscraper, high rise | hochhaus, wohnblock, wolkenkratzer
+castle | castle, palace, fortress | burg, schloss, festung
+temple_buddhist | temple, pagoda, asia | tempel, pagode, asien
+mosque | mosque, minaret | moschee, minarett
+church | church, chapel, wedding church | kirche, kapelle, gemeinde
+synagogue | synagogue | synagoge
+museum | museum, gallery, exhibition | museum, ausstellung, galerie
+attractions | fair, funfair, theme park, ferris wheel, carnival | kirmes, jahrmarkt, freizeitpark, riesenrad, rummel
+festival | festival, tent, circus | festival, zelt, zirkus
+fort | tower, battlement | turm, zinne
+account_balance | bank, embassy, government, landmark | bank, botschaft, regierung, wahrzeichen
+stadium | stadium, arena | stadion, arena
+storefront | shop, store, market stall | laden, geschäft, marktstand
+local_convenience_store | kiosk, corner shop, convenience | kiosk, späti, tante emma
+camera_alt | camera, photo, photography, pictures | kamera, foto, fotografie, fotos, bilder
+photo_camera_front | selfie, portrait | selfie, porträt
+place | place, location, pin, destination | ort, standort, ziel, reiseziel
+navigation | navigation, direction | navigation, richtung
+signpost | signpost, crossroads, way | wegweiser, kreuzung, weg
+tour | flag, tour guide, guided tour | fahne, flagge, führung, stadtführung
+travel_explore | travel planning, search trip | reiseplanung, reisesuche
+connecting_airports | connecting flight, stopover | umsteigen, zwischenstopp, anschlussflug
+airplane_ticket | ticket, boarding pass | ticket, bordkarte, flugticket
+card_travel | business trip, work trip | dienstreise, geschäftsreise
+emoji_transportation | transport, transportation, traffic | verkehr, transport, verkehrsmittel
+local_taxi | taxi, cab | taxi
+hiking | hiking, hike, trekking, walking, mountains | wandern, wanderung, trekking, berge, bergtour
+nordic_walking | nordic walking, walk, stroll | spaziergang, spazieren, walking
+## home | Home | Zuhause | home
+home | home, house, flat, flatshare, shared flat, household, rent | zuhause, haus, wohnung, wg, wohngemeinschaft, haushalt, miete
+house | house, family home, own home | eigenheim, einfamilienhaus, hausbau
+villa | villa, mansion | villa, anwesen
+other_houses | houses, neighbourhood, neighborhood, street | häuser, nachbarschaft, nachbarn, straße
+bed | bed, bedroom, sleep | bett, schlafzimmer, schlafen
+weekend | sofa, couch, living room, weekend | sofa, couch, wohnzimmer, wochenende
+chair | chair, furniture | stuhl, möbel
+table_restaurant | table, dining table | tisch, esstisch
+kitchen | kitchen, fridge, refrigerator | küche, kühlschrank
+microwave | microwave, appliance | mikrowelle, gerät
+countertops | worktop, kitchen counter | arbeitsplatte, küchenzeile
+bathtub | bathroom, bath, bathtub | badezimmer, bad, badewanne
+shower | shower | dusche, duschen
+local_laundry_service | laundry, washing machine, washing | wäsche, waschmaschine, waschen
+iron | ironing, iron | bügeln, bügeleisen
+dry_cleaning | dry cleaning, clothes hanger, wardrobe | reinigung, kleiderbügel, kleiderschrank
+cleaning_services | cleaning, broom, chores, housework | putzen, besen, putzplan, hausarbeit, sauber
+delete | rubbish, trash, garbage, bin | müll, mülleimer, abfall, tonne
+recycling | recycling, waste separation | recycling, mülltrennung, wertstoff
+yard | garden, yard, backyard | garten, hof, hinterhof, schrebergarten
+grass | lawn, grass | rasen, gras, rasenmähen
+fence | fence, plot | zaun, grundstück
+deck | terrace, patio, balcony, deck | terrasse, balkon, veranda
+garage | garage, car port | garage, carport
+roofing | roof, attic | dach, dachboden
+bungalow | bungalow, summer house | gartenhaus, sommerhaus
+door_front_door | door, front door, entrance | tür, haustür, eingang
+key | keys, key, keyholder | schlüssel, schlüsselbund
+lightbulb | electricity, power, light, energy | strom, licht, energie, glühbirne
+water_drop | water, water bill | wasser, wasserrechnung
+local_fire_department | heating, gas, fire | heizung, gas, feuer
+wifi | internet, wifi, wlan, broadband | internet, wlan, router
+router | router, network | netzwerk
+tv | tv, television, streaming | fernseher, fernsehen, glotze
+moving | moving, move, removal, relocation | umzug, umziehen, umzugskarton
+inventory_2 | boxes, storage, cellar, basement | kisten, lager, keller, abstellraum
+real_estate_agent | real estate, landlord, property | immobilie, vermieter, makler, eigentum
+crib | baby room, nursery, crib | babyzimmer, kinderzimmer, kinderbett
+## food | Food and drink | Essen und Trinken | food
+restaurant | food, restaurant, dinner, eating out, meal | essen, restaurant, abendessen, essengehen, mahlzeit
+local_dining | dining, lunch, eat | mittagessen, speisen, schlemmen
+lunch_dining | burger, fast food | burger, fastfood, imbiss
+local_pizza | pizza, pizzeria, italian | pizza, pizzeria, italiener
+ramen_dining | ramen, noodles, soup, asian food | ramen, nudeln, suppe, asiatisch
+rice_bowl | rice, bowl, sushi | reis, schüssel, sushi
+kebab_dining | kebab, doner, skewer | kebab, döner, spieß
+set_meal | set meal, menu, fish | menü, fisch, gericht
+dinner_dining | spaghetti, pasta | spaghetti, pasta
+brunch_dining | brunch, breakfast | brunch, frühstück, frühstücken
+bakery_dining | bakery, bread, croissant, rolls | bäcker, bäckerei, brot, brötchen, croissant
+breakfast_dining | toast, breakfast table | toast, frühstückstisch
+egg | egg, eggs, easter breakfast | ei, eier, osterfrühstück
+egg_alt | fried egg, omelette | spiegelei, omelett
+outdoor_grill | barbecue, bbq, grill, grilling | grillen, grill, grillfest, grillabend
+soup_kitchen | cooking, cook, stew, pot, soup kitchen | kochen, kochabend, eintopf, kochtopf, gulasch
+cookie | cookie, biscuit, sweets, snacks | keks, kekse, plätzchen, süßigkeiten, snacks
+cake | birthday, cake, baking, sweet | geburtstag, geburtstagsfeier, kuchen, torte, backen, gebäck
+icecream | ice cream, gelato, dessert | eis, eisdiele, dessert, nachtisch
+emoji_food_beverage | tea, tea time, beverage | tee, teestunde, getränk
+local_cafe | coffee, cafe, café, coffee shop | kaffee, café, kaffeekasse, kaffeeklatsch
+coffee | coffee mug, office coffee | kaffeetasse, bürokaffee
+coffee_maker | coffee machine, espresso | kaffeemaschine, espresso
+local_bar | bar, cocktail, drinks, pub crawl | bar, cocktail, drinks, kneipentour
+nightlife | nightlife, club, party night | nachtleben, club, disco, ausgehen
+liquor | liquor, spirits, schnapps | schnaps, spirituosen, likör
+wine_bar | wine, wine tasting, vineyard | wein, weinprobe, weingut, weinberg
+sports_bar | beer, pub, pint | bier, kneipe, biergarten, stammtisch
+local_drink | drink, juice, water bottle, glass of water | trinken, saft, wasserflasche, wasserglas
+fastfood | snack bar, chips, fries | pommes, imbissbude, snackbar
+food_bank | food bank, donation | tafel, lebensmittelspende
+restaurant_menu | cutlery, menu card | besteck, speisekarte
+flatware | flatware, table setting | tafelsilber, gedeck
+blender | blender, smoothie | mixer, smoothie
+local_grocery_store | groceries, grocery, supermarket, food shopping | einkauf, lebensmittel, supermarkt, einkaufen
+shopping_basket | shopping basket, market, farmers market | einkaufskorb, markt, wochenmarkt
+takeout_dining | takeaway, takeout, delivery | lieferdienst, lieferung, zum mitnehmen
+delivery_dining | food delivery, courier | essenslieferung, kurier
+## sports | Sports | Sport | sports
+sports_soccer | football, soccer, sports, sport, team | fußball, sport, mannschaft, verein, kicken
+sports_basketball | basketball | basketball, korbball
+sports_volleyball | volleyball, beach volleyball | volleyball, beachvolleyball
+sports_handball | handball | handball
+sports_tennis | tennis | tennis
+sports_baseball | baseball | baseball
+sports_football | american football, rugby | american football, rugby, footballspiel
+sports_hockey | hockey, ice hockey | hockey, eishockey
+sports_golf | golf | golf
+sports_cricket | cricket | cricket
+sports_rugby | rugby ball | rugbyball
+sports_motorsports | motorsport, racing, karting | motorsport, rennen, kart, kartfahren
+sports_martial_arts | martial arts, karate, judo | kampfsport, karate, judo
+sports_kabaddi | wrestling, kabaddi | ringen, kabaddi
+sports_mma | boxing, mma | boxen, kampfsportschule
+sports_gymnastics | gymnastics, acrobatics | turnen, gymnastik, akrobatik
+fitness_center | gym, fitness, workout, weights | fitness, fitnessstudio, training, gewichte
+self_improvement | yoga, meditation, pilates | yoga, meditation, pilates, achtsamkeit
+directions_run | running, run, jogging, marathon | laufen, joggen, lauftreff, marathon
+directions_bike | cycling, bike, bicycle, bike tour | radfahren, fahrrad, radtour, rad
+pedal_bike | road bike, racing bike | rennrad
+pool | swimming, pool, swimming pool | schwimmen, schwimmbad, freibad, hallenbad
+surfing | surfing, surf | surfen, wellenreiten
+kitesurfing | kitesurfing, kite | kitesurfen, drachen
+sailing | sailing, sailboat, regatta | segeln, segelboot, segeltörn
+rowing | rowing, canoe | rudern, ruderboot
+kayaking | kayak, kayaking, paddling | kajak, paddeln, kanu
+scuba_diving | diving, scuba, snorkeling | tauchen, schnorcheln
+downhill_skiing | skiing, ski, ski trip, winter sports | skifahren, ski, skiurlaub, wintersport, skiausflug
+snowboarding | snowboard, snowboarding | snowboard, snowboarden
+sledding | sledding, sledge, toboggan | rodeln, schlitten, schlittenfahren
+ice_skating | ice skating, skating rink | schlittschuh, eislaufen, eisbahn
+snowshoeing | snowshoes, winter hike | schneeschuh, winterwanderung
+skateboarding | skateboard, skating | skateboard, skaten
+roller_skating | roller skates, inline skating | rollschuhe, inliner, inlineskaten
+paragliding | paragliding, gliding | gleitschirm, paragliding, fliegen
+sports_score | score, tournament, match | spielstand, turnier, wettkampf, punktestand
+emoji_events | trophy, cup, championship, win | pokal, meisterschaft, sieg, gewinner
+military_tech | medal, award | medaille, auszeichnung
+golf_course | mini golf, golf course | minigolf, golfplatz
+## hobbies | Hobbies and games | Hobbys und Spiele | other
+sports_esports | gaming, games, video games, console, lan party | gaming, zocken, videospiele, konsole, lanparty
+videogame_asset | video game, retro games | videospiel, retrospiele
+casino | dice, board games, game night, games night | würfel, brettspiele, spieleabend, spiele, spiel
+extension | puzzle, jigsaw, escape room | puzzle, rätsel, escaperoom
+toys | toys, toy | spielzeug, spielsachen
+smart_toy | robot, robotics, maker | roboter, robotik, maker
+palette | crafts, crafting, painting, art | basteln, malen, kunst, bastelabend
+brush | brush, drawing, artist | pinsel, zeichnen, künstler
+draw | sketch, illustration | skizze, illustration
+format_paint | decorating, paint roller | streichen, renovieren, farbrolle
+color_lens | colours, colors, design | farben, gestaltung, design
+content_cut | sewing, scissors, tailoring, hairdresser | nähen, schere, schneidern, friseur
+cut | cutting, paper crafts | schneiden, papierbasteln
+handyman | handyman, diy, repairs, tools, workshop | heimwerken, handwerk, reparatur, werkzeug, werkstatt
+construction | construction, building site, renovation | baustelle, bauen, renovierung, umbau
+build | build, repair, spanner, wrench | bauen, reparieren, schraubenschlüssel
+hardware | hardware, hammer | baumarkt, hammer
+carpenter | carpentry, woodwork, saw | schreinern, tischlern, holz, säge
+plumbing | plumbing, pipes | sanitär, rohre, klempner
+electrical_services | electrician, wiring | elektriker, elektrik
+format_color_fill | paint bucket, colour bucket | farbeimer
+architecture | architecture, drafting | architektur, entwurf
+auto_stories | books, reading, book club, library | bücher, lesen, buchclub, lesekreis, bibliothek
+menu_book | recipes, cookbook, reading club | rezepte, kochbuch, leseclub
+theater_comedy | theatre, theater, comedy, drama | theater, komödie, schauspiel, kabarett
+theaters | cinema, movies, film | kino, filme, film
+movie | movie night, film night | filmabend, kinoabend
+local_movies | film festival | filmfestival
+photo_library | photo album, memories | fotoalbum, erinnerungen
+phishing | fishing, angling | angeln, fischen, angler
+pets | pets, pet, animals, dog, dogs, cat, cats | haustier, haustiere, tiere, hund, hunde, katze, katzen
+hive | beekeeping, honey | imkern, honig, bienen
+local_florist | flowers, florist, bouquet | blumen, blumenstrauß, florist
+agriculture | farming, tractor, farm | landwirtschaft, traktor, bauernhof
+style | fashion, clothes, style | mode, kleidung, stil
+checkroom | wardrobe, clothes swap, coats | garderobe, kleidertausch, mäntel
+diamond | jewellery, jewelry, diamond, luxury | schmuck, diamant, luxus
+watch | watch, watches | uhr, armbanduhr
+## nature | Nature and animals | Natur und Tiere | other
+forest | forest, woods, trees | wald, wälder, bäume
+park | park, tree, nature, picnic | park, baum, natur, picknick
+nature | nature walk, wildlife | naturspaziergang, wildnis
+nature_people | outdoors, outdoor | draußen, outdoor
+landscape | landscape, mountains, alps | landschaft, gebirge, alpen
+terrain | mountain, peak, climbing | berg, gipfel, klettern, bergsteigen
+filter_hdr | mountain view, hills | bergblick, hügel
+water | lake, sea, ocean, river | see, meer, ozean, fluss
+waves | waves, coast | wellen, küste
+sunny | sun, sunny, summer holiday | sonne, sonnig, sommerurlaub
+wb_twilight | sunset, sunrise | sonnenuntergang, sonnenaufgang
+nights_stay | night, moon, stars | nacht, mond, sterne
+ac_unit | snow, winter, cold, ice | schnee, winter, kalt, kälte
+umbrella | rain, umbrella | regen, regenschirm
+thunderstorm | storm, thunder | gewitter, sturm, donner
+cloud | cloud, weather | wolke, wetter
+eco | eco, green, sustainable, leaf | öko, grün, nachhaltig, blatt
+energy_savings_leaf | sustainability, organic | nachhaltigkeit, bio
+spa | wellness, spa, sauna, relax | wellness, spa, sauna, entspannen
+hot_tub | hot tub, jacuzzi, thermal bath | whirlpool, therme, thermalbad
+emoji_nature | bees, bee, insects, garden nature | biene, insekten, gartennatur
+cruelty_free | rabbit, bunny | hase, kaninchen
+pest_control_rodent | mouse, hamster | maus, hamster
+flutter_dash | bird, birds, birdwatching | vogel, vögel, vogelbeobachtung
+bug_report | bug, beetle | käfer, insekt
+compost | compost, gardening | kompost, gärtnern
+grain | grain, wheat | getreide, weizen
+volcano | volcano, iceland | vulkan, island
+tsunami | surf waves | brandung
+## vehicles | Vehicles | Fahrzeuge | trip
+directions_car | car, car trip, road trip, drive, carpool, fuel, petrol | auto, autofahrt, roadtrip, fahrgemeinschaft, tanken, benzin, ausflug
+car_rental | car rental, rental car | mietwagen, autovermietung
+electric_car | electric car, charging | elektroauto, laden, ladestation
+local_gas_station | petrol station, gas station, fuel costs | tankstelle, spritkosten
+local_parking | parking, car park | parken, parkplatz, parkhaus
+car_repair | car repair, garage service, mot | autowerkstatt, tüv, inspektion
+rv_hookup | camper, motorhome, caravan, rv | wohnmobil, wohnwagen, camper
+airport_shuttle | van, minibus, shuttle | transporter, kleinbus, shuttle
+directions_bus | bus, coach, bus trip | bus, reisebus, busreise
+train | train, rail, railway | zug, bahn, bahnfahrt, eisenbahn
+tram | tram, streetcar | straßenbahn, tram
+subway | subway, metro, underground | ubahn, metro
+directions_boat | boat, ferry, boat trip | boot, fähre, bootsfahrt
+directions_transit | public transport, commute | öpnv, pendeln, nahverkehr
+two_wheeler | motorbike, motorcycle, scooter | motorrad, roller, moped
+moped | moped, vespa | mofa, vespa
+electric_scooter | e-scooter, kick scooter | escooter, tretroller
+electric_bike | e-bike, ebike | ebike, pedelec
+local_shipping | truck, lorry, shipping | lkw, laster, versand
+fire_truck | fire truck, fire brigade | feuerwehr, löschfahrzeug
+rocket_launch | rocket, space, launch, start-up | rakete, weltraum, startup, gründung
+satellite_alt | satellite | satellit
+## events | Events and people | Feste und Menschen | party
+celebration | party, celebration, celebrate | party, feier, feiern, fete, sause
+redeem | gift, present, presents, secret santa, christmas, xmas | geschenk, geschenke, wichteln, präsent, weihnachten, weihnachtsgeschenke, bescherung
+card_giftcard | gift card, voucher | gutschein, geschenkkarte
+favorite | love, couple, date, romance, valentine, heart, wedding, honeymoon | liebe, paar, pärchen, date, romantik, valentinstag, herz, hochzeit, flitterwochen
+volunteer_activism | donation, charity, volunteering, gift money | spende, wohltätigkeit, ehrenamt, geldgeschenk
+diversity_3 | community, club, association | gemeinschaft, verein, vereinskasse
+groups | friends, group, gang, crew, people | freunde, gruppe, clique, truppe, leute
+group | buddies, pair, two friends | kumpel, kumpels, zu zweit
+people | team, colleagues, crowd | team, kollegen, menschen
+family_restroom | family, parents, kids, children | familie, eltern, kinder, familienkasse
+escalator_warning | parent and child, childcare | elternkind, kinderbetreuung
+child_care | baby, toddler | baby, kleinkind
+child_friendly | stroller, pram | kinderwagen
+elderly | grandparents, grandma, grandpa, seniors | großeltern, oma, opa, senioren
+woman | women, ladies, girls night | frauen, mädels, mädelsabend
+man | men, guys, boys night | männer, jungs, männerabend
+wc | toilet, restroom | toilette, wc, klo
+person | person, myself, single | person, selbst, single
+emoji_people | meetup, hangout | treffen, abhängen
+handshake | deal, agreement, partnership | abmachung, vereinbarung, partnerschaft
+diversity_1 | diversity, inclusion | vielfalt, inklusion
+sentiment_very_satisfied | fun, happy, good times | spaß, fröhlich, gute laune
+mood | smile, joy | lächeln, freude
+emoji_emotions | emoji, fun stuff | emoji, quatsch
+ring_volume | wedding bells, engagement | hochzeitsglocken, verlobung
+event | event, date, appointment, calendar | termin, veranstaltung, kalender, datum
+event_available | booked, reservation | gebucht, reservierung
+calendar_month | monthly, month | monatlich, monat
+today | daily, today | täglich, heute
+schedule | time, clock, schedule | zeit, zeitplan, stundenplan
+alarm | alarm, wake up | wecker, aufwachen
+hourglass_empty | countdown, waiting | countdown, warten
+local_activity | tickets, concert tickets, admission | eintrittskarten, eintritt, karten
+confirmation_number | raffle, lottery, ticket number | tombola, lotterie, verlosung
+## work | Work and school | Arbeit und Schule | work
+work | work, job, office, project | arbeit, job, büro, projekt
+business_center | business, company, firm | firma, unternehmen, geschäftlich
+corporate_fare | headquarters, corporate | zentrale, konzern
+badge | badge, staff, employee | ausweis, mitarbeiter, angestellte
+meeting_room | meeting, conference | besprechung, meeting, konferenz
+co_present | presentation, workshop | präsentation, vortrag
+laptop | laptop, computer | laptop, computer, rechner
+computer | pc, desktop | pc, desktop
+code | code, programming, developer, hackathon | programmieren, entwickler, hackathon, coden
+terminal | terminal, server | konsole, server
+print | printer, printing | drucker, drucken
+attach_file | paperwork, documents | papierkram, unterlagen
+description | document, contract, paper | dokument, vertrag, papier
+folder | folder, files | ordner, akten
+receipt_long | bills, receipts, invoice | rechnungen, belege, quittung, rechnung
+calculate | calculator, accounting, maths, math | taschenrechner, buchhaltung, mathe
+savings | savings, piggy bank, money box | sparen, sparschwein, spardose, ersparnisse
+account_balance_wallet | wallet, money, budget, cash | geldbeutel, geld, budget, bargeld, kasse
+payments | payments, banknotes | zahlungen, geldscheine
+euro | euro, euros | euro
+attach_money | dollar, dollars | dollar
+currency_bitcoin | bitcoin, crypto | bitcoin, krypto
+trending_up | investment, stocks, shares | investment, aktien, anlage
+paid | paid, coin | bezahlt, münze
+school | school, class, graduation, study | schule, klasse, abschluss, abitur, studium
+history_edu | history, writing, diploma | geschichte, schreiben, diplom
+science | science, lab, chemistry | wissenschaft, labor, chemie
+biotech | biology, microscope | biologie, mikroskop
+psychology | psychology, brain, thinking | psychologie, gehirn, denken
+local_library | library, study group | bücherei, lerngruppe
+edit | writing, notes, pen | schreiben, notizen, stift
+backpack | backpack, rucksack, school bag | rucksack, schulranzen, schultasche
+cast_for_education | online course, e-learning | onlinekurs, elearning
+language | languages, language course | sprachen, sprachkurs, sprachreise
+translate | translation, translate | übersetzung, übersetzen
+campaign | marketing, campaign, advertising | marketing, kampagne, werbung
+tips_and_updates | idea, ideas, brainstorming | idee, ideen, brainstorming
+gavel | law, court, legal | recht, gericht, anwalt, jura
+policy | insurance, protection | versicherung, schutz
+engineering | engineering, engineer | ingenieur, technik
+precision_manufacturing | factory, manufacturing | fabrik, produktion
+local_post_office | post, mail, letters | post, briefe, postamt
+inventory | stock, inventory | inventur, bestand
+## health | Health and shopping | Gesundheit und Einkauf | other
+local_hospital | hospital, health, doctor, medical | krankenhaus, gesundheit, arzt, medizin
+medical_services | first aid, medic kit, dentist, teeth | erste hilfe, verbandskasten, zahnarzt, zähne
+medication | medicine, pharmacy, pills | medikamente, apotheke, tabletten
+vaccines | vaccination, vaccine | impfung, impfen
+healing | care, plaster | pflege, pflaster
+health_and_safety | safety, health insurance | sicherheit, krankenkasse
+monitor_heart | heart rate, cardio | puls, herz kreislauf
+accessible | accessible, wheelchair | barrierefrei, rollstuhl
+elderly_woman | care home, nursing | pflegeheim, altenpflege
+pregnant_woman | pregnancy, expecting | schwangerschaft, schwanger
+baby_changing_station | nappies, diapers | windeln, wickeln
+face | beauty, makeup, face | schönheit, schminke, gesicht
+face_retouching_natural | cosmetics, skincare | kosmetik, hautpflege
+visibility | glasses, optician | brille, optiker
+shopping_cart | shopping, shop, mall | shopping, einkaufen gehen, bummeln, einkaufszentrum
+shopping_bag | shopping bag, clothes shopping | einkaufstüte, klamotten
+local_mall | mall, outlet | shoppingcenter, outlet
+sell | sale, flea market, selling | flohmarkt, verkauf, verkaufen
+loyalty | discount, offer | rabatt, angebot
+local_offer | price, deals | preis, schnäppchen
+add_shopping_cart | wish list, order | wunschliste, bestellung
+store | department store, shopping centre | kaufhaus, warenhaus
+devices | electronics, gadgets | elektronik, gadgets, geräte
+smartphone | phone, mobile, smartphone | handy, telefon, smartphone, mobilfunk
+headphones | headphones, audio | kopfhörer, audio
+local_pharmacy | drugstore, chemist | drogerie
+sanitizer | hygiene, soap | hygiene, seife
+masks | masks, protection mask | masken, maske
+## music | Music and media | Musik und Medien | other
+music_note | music, song, band | musik, lied, band, musikgruppe
+queue_music | playlist, songs | playlist, lieder
+library_music | album, records | album, platten
+album | vinyl, record collection | schallplatte, plattensammlung
+piano | piano, keyboard | klavier, piano, keyboard
+mic | singing, karaoke, choir, microphone | singen, karaoke, chor, mikrofon
+mic_external_on | podcast, recording | podcast, aufnahme
+radio | radio | radio
+speaker | speaker, sound system | lautsprecher, anlage, boxen
+headset_mic | concert, gig | konzert, auftritt
+live_tv | live tv, broadcast | livestream, übertragung
+videocam | video, filming, vlog | video, filmen, vlog
+movie_creation | film making, clapperboard | filmdreh, filmklappe
+subscriptions | subscriptions, streaming services | abos, abonnements, streamingdienste
+newspaper | newspaper, news, magazine | zeitung, nachrichten, magazin
+book | book | buch
+podcasts | podcasts | podcasts
+## more | More | Weitere | other
+category | other, misc, miscellaneous, general | sonstiges, verschiedenes, allgemein, andere
+star | star, favourite, special | stern, besonders, highlight
+bolt | energy, power, flash | blitz, power, energie
+flag | goal, target, finish | ziel, zielflagge, finish
+push_pin | pin, board | pinnwand, notiz
+lock | private, secret, safe | privat, geheim, tresor
+shield | security, guard | schutz, wache
+anchor | anchor, harbour, harbor, marina | anker, hafen, jachthafen
+light_mode | bright, daylight | heller tag, tageslicht
+emoji_objects | lamp, invention | lampe, erfindung
+emoji_symbols | symbols | symbole
+interests | interests, hobby, hobbies | interessen, hobby, hobbys
+auto_awesome | magic, sparkle, surprise | magie, glitzer, überraschung
+whatshot | hot, trend | heiß, angesagt

@@ -1,0 +1,6 @@
+➕Symbole für Gruppen mit einer Suche auf Deutsch und Englisch hinzugefügt, etwa 380 zur Auswahl
+➕Ein automatisches Symbol passend zum Gruppennamen hinzugefügt, so bekommt „Skiurlaub 2027“ Skier
+➕Sechs Farben hinzugefügt, nun 14
+➕Sortieren der Gruppen nach letzter Änderung, Name oder Favoriten hinzugefügt
+⭐Nur Rechnungen, Zahlungen und Mitglieder, die beitreten oder gehen, bringen eine Gruppe nach oben
+⛔Die Arten von Gruppen entfernt. Bestehende Gruppen behalten Symbol und Farbe

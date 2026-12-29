@@ -132,9 +132,9 @@ RepoType: git
 Repo: https://github.com/TrepnickKev/Teili.git
 
 Builds:
-  - versionName: 0.6.0
-    versionCode: 91
-    commit: v0.6.0
+  - versionName: 0.6.1
+    versionCode: 101
+    commit: v0.6.1
     sudo:
       - mkdir -p /home/runner/work/Teili
       - chown -R vagrant /home/runner
@@ -177,9 +177,9 @@ Builds:
     ndk: r28c
 
   # Two more entries like the one above:
-  #   versionCode 92, app-arm64-v8a-release.apk, Teili-v%v-arm64-v8a.apk,
+  #   versionCode 102, app-arm64-v8a-release.apk, Teili-v%v-arm64-v8a.apk,
   #     --target-platform=android-arm64
-  #   versionCode 93, app-x86_64-release.apk, Teili-v%v-x86_64.apk,
+  #   versionCode 103, app-x86_64-release.apk, Teili-v%v-x86_64.apk,
   #     --target-platform=android-x64
 
 AllowedAPKSigningKeys: <sha256 of your certificate, lowercase, no colons>
@@ -191,8 +191,8 @@ VercodeOperation:
   - '%c * 10 + 2'
   - '%c * 10 + 3'
 UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: 0.6.0
-CurrentVersionCode: 93
+CurrentVersion: 0.6.1
+CurrentVersionCode: 103
 ```
 
   When Flutter is updated, change `FLUTTER_VERSION` in the workflow and the
@@ -254,19 +254,7 @@ always take the way through the join page.
 Things the next release's changelog has to say, collected as they come up.
 Remove them once they are in a changelog.
 
-- **Group order**: only bills, payments and people joining or leaving move a
-  group to the top of the list, no longer its look, picture, name or
-  categories.
-- **Sorting and favorites**: the groups can be sorted by latest change, by
-  name or with favorites first. A long press on a card or the group's menu
-  marks a favorite with a star, kept on this phone only.
-- **Icons instead of kinds**: a group gets its own icon and colour instead
-  of a kind. The icon is picked from about 380 icons with a search in
-  English and German. Without one picked it follows the group's name, so
-  "Skiing 2027" gets skis. Existing groups keep their icon and colour.
-- **More colours**: six new colours Mint, Sky, Slate, Plum, Sand and Lime
-  (German Mint, Himmelblau, Schiefer, Pflaume, Sand, Limette), 14 in all,
-  sorted by hue in the picker.
+None yet.
 
 ## Changelog style
 

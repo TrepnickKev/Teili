@@ -1,0 +1,6 @@
+➕Added icons for groups with a search in English and German, about 380 to choose from
+➕Added an automatic icon that follows the group's name, so "Skiing 2027" gets skis
+➕Added six colours, 14 in all
+➕Added sorting of groups by latest change, by name or with favorites first
+⭐Changed the group list so only bills, payments and members joining or leaving move a group to the top
+⛔Removed the group kinds, existing groups keep their icon and colour

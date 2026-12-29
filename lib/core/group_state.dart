@@ -594,15 +594,36 @@ class GroupState {
     EventType.memberClaimed,
   };
 
-  /// The icon and colour of a groupCreated or groupStyled entry. One of
-  /// 0.6.0 names a kind instead of an icon. Its group keeps the kind's icon
-  /// and, without a colour of its own, the kind's colour, both now as if
-  /// picked. An icon or colour this version doesn't know counts as none.
+  /// The icon and colour of a groupCreated or groupStyled entry.
+  ///
+  /// A groupStyled entry of this version lists in changed what it changes,
+  /// so that an icon and a colour set on two phones at the same time both
+  /// stay. It still carries the whole look for older versions. Without
+  /// icon or color it sets that part back to automatic. An icon or colour
+  /// this version doesn't know counts as automatic too.
+  ///
+  /// Entries without changed set both. One of 0.6.0 names a kind instead
+  /// of an icon. Its group keeps the kind's icon and, without a colour of
+  /// its own, the kind's colour, both now as if picked. The kind Other
+  /// leaves the icon as it is, since 0.6.0 shows every group with an icon
+  /// of this version as Other and writes that back with a new colour.
   void _style(Map<String, dynamic> b) {
-    final kind = GroupType.named(b['type']);
-    pickedIcon = groupIconNamed(b['icon'])?.id ?? kindIcon(kind);
-    pickedColor = GroupColor.named(b['color']) ?? kind.defaultColor;
+    final changed = b['changed'];
+    final only = changed is List ? changed.whereType<String>().toSet() : null;
+    if (only == null) {
+      final kind = GroupType.named(b['type']);
+      pickedIcon = b.containsKey('icon')
+          ? groupIconNamed(b['icon'])?.id
+          : kindIcon(kind) ?? pickedIcon;
+      pickedColor = GroupColor.named(b['color']) ?? kind.defaultColor;
+      return;
+    }
+    if (only.contains(styleIcon)) pickedIcon = groupIconNamed(b['icon'])?.id;
+    if (only.contains(styleColor)) pickedColor = GroupColor.named(b['color']);
   }
+
+  /// The parts a groupStyled entry can list in changed.
+  static const styleIcon = 'icon', styleColor = 'color';
 
   bool _apply(GroupEvent e) {
     final b = e.body;

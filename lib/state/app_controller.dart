@@ -129,10 +129,18 @@ class AppController extends ChangeNotifier {
     String? icon,
     GroupColor? color,
   ) async {
-    if (g.state.pickedIcon == icon && g.state.pickedColor == color) return;
+    final s = g.state;
+    final changed = [
+      if (s.pickedIcon != icon) GroupState.styleIcon,
+      if (s.pickedColor != color) GroupState.styleColor,
+    ];
+    if (changed.isEmpty) return;
+    // The whole look, so that 0.6.0 keeps the colour, and what changed, so
+    // that a change on another phone at the same time stays.
     await g.append(me, EventType.groupStyled, {
       'icon': ?icon,
       'color': ?color?.name,
+      'changed': changed,
     });
     await _commit(g);
     _pushChanges(g);

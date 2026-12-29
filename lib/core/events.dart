@@ -64,8 +64,9 @@ enum EventType {
   /// the group list and its header. Older versions do not know it and show
   /// every group alike. Body: icon (an id from groupIcons, or none for
   /// the automatic one), color (a [GroupColor] name, or none for the
-  /// automatic one). Entries of 0.6.0 have type (a [GroupType] name)
-  /// instead of icon.
+  /// automatic one), changed (the parts it changes, icon and color, or
+  /// none for both). Entries of 0.6.0 have type (a [GroupType] name)
+  /// instead of icon and no changed.
   groupStyled,
 
   /// A member set the group's background picture. Only its hash, type and

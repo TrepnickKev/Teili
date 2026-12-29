@@ -205,16 +205,32 @@ void main() {
 
     test('groups of every kind of 0.6.0 keep their icon and colour', () async {
       for (final kind in GroupType.values) {
+        // Other leaves the icon as it was, here the one of the kind before.
+        final before = a.state.icon;
         await look(a, alice, {'type': kind.name});
-        expect(a.state.icon, kindIcon(kind) ?? automaticIcon('Trip'));
+        expect(a.state.icon, kindIcon(kind) ?? before);
         expect(
           a.state.color,
           kind.defaultColor ?? GroupColor.fromId(a.groupId),
         );
         await look(a, alice, {'type': kind.name, 'color': 'red'});
-        expect(a.state.icon, kindIcon(kind) ?? automaticIcon('Trip'));
+        expect(a.state.icon, kindIcon(kind) ?? before);
         expect(a.state.color, GroupColor.red);
       }
+      // A group of 0.6.0 that was always Other has the automatic icon.
+      final other = GroupReplica(groupId: 'other-group', groupKey: a.groupKey);
+      await other.append(alice, EventType.groupCreated, {
+        'name': 'Pizza night',
+        'memberName': 'Alice',
+        'type': 'other',
+      });
+      await other.append(alice, EventType.groupStyled, {
+        'type': 'other',
+        'color': 'blue',
+      });
+      expect(other.state.pickedIcon, isNull);
+      expect(other.state.icon, 'local_pizza');
+      expect(other.state.color, GroupColor.blue);
       // Each kind has an icon of the table, Other the automatic one.
       for (final kind in GroupType.values) {
         final id = kindIcon(kind);
@@ -264,6 +280,19 @@ void main() {
       for (final e in g.events) {
         expect(e.body.containsKey('type'), isFalse, reason: '${e.type}');
       }
+      // Only the part that changed is listed, the whole look is still there
+      // for 0.6.0.
+      await app.styleGroup(g, 'pets', GroupColor.sky);
+      expect(g.events.last.body, {
+        'icon': 'pets',
+        'color': 'sky',
+        'changed': ['icon'],
+      });
+      await app.styleGroup(g, 'pets', null);
+      expect(g.events.last.body, {
+        'icon': 'pets',
+        'changed': ['color'],
+      });
     });
 
     test('a new group carries its icon in the creation entry', () async {
@@ -302,8 +331,93 @@ void main() {
       await look(a, alice, {'icon': 'pets'});
       await a.append(alice, EventType.groupRenamed, {'name': 'Ski trip'});
       expect(a.state.icon, 'pets');
-      await look(a, alice, {});
+      await look(a, alice, {
+        'changed': ['icon'],
+      });
       expect(a.state.icon, 'downhill_skiing');
+    });
+
+    test('an icon and a colour set at the same time both stay', () async {
+      await look(a, alice, {
+        'icon': 'local_pizza',
+        'changed': ['icon'],
+      });
+      await look(b, bob, {
+        'color': 'blue',
+        'changed': ['color'],
+      });
+      // Both orders of arriving, and a third phone that gets them reversed.
+      await a.merge(b.events);
+      await b.merge(a.events);
+      final c = GroupReplica(groupId: a.groupId, groupKey: a.groupKey);
+      await c.merge(a.events.toList().reversed);
+      for (final s in [a.state, b.state, c.state]) {
+        expect(s.icon, 'local_pizza');
+        expect(s.color, GroupColor.blue);
+      }
+    });
+
+    test('the same part set at the same time ends the same', () async {
+      await look(a, alice, {
+        'color': 'green',
+        'changed': ['color'],
+      });
+      await look(b, bob, {
+        'color': 'purple',
+        'changed': ['color'],
+      });
+      await syncInMemory(a, b);
+      expect(a.state.color, b.state.color);
+      expect([GroupColor.green, GroupColor.purple], contains(a.state.color));
+      expect(a.state.pickedIcon, isNull);
+    });
+
+    test('0.6.0 changing the colour keeps a chosen icon', () async {
+      await look(a, alice, {
+        'icon': 'local_pizza',
+        'color': 'mint',
+        'changed': ['icon', 'color'],
+      });
+      await syncInMemory(a, b);
+      // 0.6.0 shows the group as Other and writes that with its colour.
+      await look(b, bob, {'type': 'other', 'color': 'blue'});
+      await syncInMemory(a, b);
+      for (final s in [a.state, b.state]) {
+        expect(s.icon, 'local_pizza');
+        expect(s.color, GroupColor.blue);
+      }
+      // A real kind still sets its icon.
+      await look(b, bob, {'type': 'travel', 'color': 'blue'});
+      expect(b.state.icon, 'flight');
+    });
+
+    test('automatic again after a chosen icon or colour', () async {
+      await look(a, alice, {
+        'icon': 'pets',
+        'color': 'mint',
+        'changed': ['icon', 'color'],
+      });
+      await look(a, alice, {
+        'color': 'mint',
+        'changed': ['icon'],
+      });
+      expect(a.state.pickedIcon, isNull);
+      expect(a.state.color, GroupColor.mint);
+      await look(a, alice, {
+        'changed': ['color'],
+      });
+      expect(a.state.pickedColor, isNull);
+      expect(a.state.color, GroupColor.fromId(a.groupId));
+    });
+
+    test('an icon that was taken out counts as automatic', () async {
+      await look(a, alice, {
+        'icon': 'flutter_dash',
+        'changed': ['icon'],
+      });
+      expect(groupIconNamed('flutter_dash'), isNull);
+      expect(a.state.pickedIcon, isNull);
+      expect(a.state.icon, automaticIcon('Trip'));
     });
 
     test('Other keeps the colour it had before the six new ones', () {

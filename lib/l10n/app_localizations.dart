@@ -2678,7 +2678,7 @@ abstract class AppLocalizations {
   /// No description provided for @identityOtherPhoneInfo.
   ///
   /// In en, this message translates to:
-  /// **'Entries of yours from another phone clashed with this one. Use your identity on one phone only, or some entries can be missing on other phones. Tap to hide this.'**
+  /// **'Teili keeps the entries of both phones, but members with an older version of Teili may miss some. Use your identity on one phone only. Tap to hide this.'**
   String get identityOtherPhoneInfo;
 
   /// No description provided for @backupIntro.
@@ -2804,7 +2804,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupCatchingUp.
   ///
   /// In en, this message translates to:
-  /// **'This group came back from a backup. You can change it again once this phone has synced with another member\'s phone or found your newer entries on a relay. Otherwise bills you added after the backup could clash with new ones.'**
+  /// **'This group came back from a backup. You can change it again once this phone has synced with another member\'s phone or found your newer entries on a relay. Then members with an older version of Teili miss nothing either.'**
   String get groupCatchingUp;
 
   /// No description provided for @groupWriteAnyway.
@@ -2822,7 +2822,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupWriteAnywayText.
   ///
   /// In en, this message translates to:
-  /// **'No other member\'s phone has been reached since the restore. If you added bills or payments on your old phone after the backup and another member already has them, one of them or a new entry can stay missing on some phones. Only do this if nobody else uses the group any more or you added nothing after the backup.'**
+  /// **'No other member\'s phone has been reached since the restore. Phones with this version of Teili keep every entry either way. Members with an older version may miss an entry you added on your old phone after the backup until they update.'**
   String get groupWriteAnywayText;
 
   /// No description provided for @joinCatchingUp.

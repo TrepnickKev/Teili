@@ -362,7 +362,7 @@ void main() {
       expect(titles(r), ['Hotel', 'Taxi']);
     });
 
-    test('two phones as the same member renumber and warn', () async {
+    test('two phones as the same member keep both and warn', () async {
       final (old, g, b) = await shared();
       final fresh = await phone(await Identity.generate());
       await fresh.restoreBackup(old.identityBackup());

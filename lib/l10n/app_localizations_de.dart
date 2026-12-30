@@ -1692,7 +1692,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get identityOtherPhoneInfo =>
-      'Einträge von dir auf einem anderen Handy haben sich mit diesem überschnitten. Nutze deine Identität nur auf einem Handy, sonst können Einträge auf anderen Handys fehlen. Tippe, um das auszublenden.';
+      'Teili behält die Einträge beider Handys. Mitglieder mit einer älteren Version von Teili verpassen aber vielleicht welche. Nutze deine Identität nur auf einem Handy. Tippe, um das auszublenden.';
 
   @override
   String get backupIntro =>
@@ -1770,7 +1770,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get groupCatchingUp =>
-      'Diese Gruppe kam aus einer Sicherung zurück. Du kannst sie wieder ändern, sobald sich dieses Handy mit dem Handy eines anderen Mitglieds abgeglichen oder deine neueren Einträge auf einem Relay gefunden hat. Sonst können Rechnungen, die du nach der Sicherung eingetragen hast, mit neuen kollidieren.';
+      'Diese Gruppe kam aus einer Sicherung zurück. Du kannst sie wieder ändern, sobald sich dieses Handy mit dem Handy eines anderen Mitglieds abgeglichen oder deine neueren Einträge auf einem Relay gefunden hat. Dann verpassen auch Mitglieder mit einer älteren Version von Teili nichts.';
 
   @override
   String get groupWriteAnyway => 'Trotzdem ändern';
@@ -1780,7 +1780,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get groupWriteAnywayText =>
-      'Seit der Wiederherstellung wurde kein Handy eines anderen Mitglieds erreicht. Hast du nach der Sicherung auf dem alten Handy Rechnungen oder Zahlungen eingetragen und ein anderes Mitglied hat sie schon, kann einer davon oder ein neuer Eintrag auf manchen Handys fehlen. Mach das nur, wenn niemand sonst die Gruppe noch nutzt oder du nach der Sicherung nichts eingetragen hast.';
+      'Seit der Wiederherstellung wurde kein Handy eines anderen Mitglieds erreicht. Handys mit dieser Version von Teili behalten so oder so jeden Eintrag. Mitglieder mit einer älteren Version verpassen vielleicht einen Eintrag, den du nach der Sicherung auf dem alten Handy gemacht hast, bis sie Teili aktualisieren.';
 
   @override
   String get joinCatchingUp =>

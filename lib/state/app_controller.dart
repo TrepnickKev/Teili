@@ -1311,24 +1311,13 @@ class AppController extends ChangeNotifier {
 
   Future<void> _commit(GroupReplica g) async {
     if (_deleted.contains(g.groupId)) return;
-    // A group still catching up writes nothing, its repair waits too.
-    var repaired = false;
-    if (!g.catchingUp) {
-      final repair = await g.repairOwnConflictsFrom(me);
-      repaired = repair.changed;
-      // Only entries written while this phone held the group come from
-      // another phone. Older ones are this phone's own, as after deleting
-      // the group and joining it again.
-      if (repair.otherPhone) unawaited(_noticeOtherPhone());
-    }
-    // Checked again: the group may have been deleted during the repair.
-    // No await between this check and queuing the save.
-    if (_deleted.contains(g.groupId)) return;
+    // Another phone wrote as this member with a number this phone used
+    // too. Both entries stay, see GroupReplica.maxPerNumber.
+    if (g.takeTwinsFrom(me.publicKeyHex)) unawaited(_noticeOtherPhone());
     _groups[g.groupId] = g;
     final saved = _groupStore.save(g);
     notifyListeners();
     await saved;
-    if (repaired) _pushChanges(g);
   }
 
   @override

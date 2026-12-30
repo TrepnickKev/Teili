@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'bytes.dart';
 import 'events.dart';
@@ -110,7 +111,8 @@ class GroupReplica {
     }
     final mine = _byAuthor[me] ?? const {};
     return mine.entries.any(
-      (e) => e.key > catchUpOwnSeq && onRelay.contains(e.value.id),
+      (e) =>
+          e.key > catchUpOwnSeq && e.value.any((x) => onRelay.contains(x.id)),
     );
   }
 
@@ -271,7 +273,18 @@ class GroupReplica {
   }
 
   final Map<String, GroupEvent> _events = {};
-  final Map<String, Map<int, GroupEvent>> _byAuthor = {};
+
+  /// The entries per author and number, ordered by id. Usually one, more
+  /// when two phones wrote as the same member with the same number, see
+  /// [maxPerNumber].
+  final Map<String, Map<int, List<GroupEvent>>> _byAuthor = {};
+
+  /// How many different entries of one author with the same number are
+  /// kept. Two phones as one member, a restore from an old backup or a
+  /// group joined again each add one. Of more, every phone keeps the ones
+  /// with the lowest ids, so all of them keep the same and a member cannot
+  /// fill up the others' phones.
+  static const maxPerNumber = 4;
   GroupState? _state;
 
   /// Creates a brand-new group with [creator] as its first member.
@@ -358,28 +371,37 @@ class GroupReplica {
     return event;
   }
 
-  /// Signed events that claim an author and sequence number this replica
-  /// already holds with different content. Keyed by the event they collide
-  /// with. Only this phone's own author can cause that, by deleting a group
-  /// and joining it again: the fresh copy starts counting at 1 while the
-  /// other members still hold the old events.
-  final Map<String, GroupEvent> _conflicts = {};
+  /// Members who wrote an entry with a number this copy already held
+  /// with another entry, while this phone held the group. For this phone's
+  /// own member that means another phone writes as it too. Entries from
+  /// before, as after deleting the group and joining it again, are this
+  /// phone's own older ones and count not.
+  final Set<String> _twinsFrom = {};
 
-  /// Verifies and adds events from a peer. Returns how many were new.
+  /// Behaves like version 0.6.1 and older, which keep only the first entry
+  /// of an author with a number. For tests.
+  @visibleForTesting
+  bool keepsFirstOnly = false;
+
+  /// Whether [author] wrote such an entry since the last call, see
+  /// [_twinsFrom].
+  bool takeTwinsFrom(String author) => _twinsFrom.remove(author);
+
+  /// Verifies and adds events from a peer. Returns how many were new. An
+  /// entry with a number its author already used for another entry is kept
+  /// as well, so that every phone ends up with the same entries whatever
+  /// order they arrive in.
   Future<int> merge(Iterable<GroupEvent> incoming) async {
     var added = 0;
     for (final e in incoming) {
       if (e.groupId != groupId || _events.containsKey(e.id)) continue;
-      final taken = _byAuthor[e.author]?[e.seq];
-      if (taken != null) {
-        if (!_conflicts.containsKey(taken.id) && await e.verify()) {
-          _conflicts[taken.id] = e;
-        }
-        continue;
-      }
+      if (_isOutranked(e)) continue;
+      final twin = _byAuthor[e.author]?[e.seq]?.isNotEmpty ?? false;
+      if (twin && keepsFirstOnly) continue;
       if (!await e.verify()) continue;
-      _insert(e);
+      if (!_insert(e)) continue;
       added++;
+      if (twin && e.timestamp >= heldSince) _twinsFrom.add(e.author);
       if (!isRelevant(e.type)) continue;
       // History written before this phone held the group, which a move to
       // a new phone or a join brings in parts, counts from its own time,
@@ -394,49 +416,13 @@ class GroupReplica {
     return added;
   }
 
-  /// Settles sequence numbers [me] used twice (see [_conflicts]). The other
-  /// members already hold the remote copies, so those win; the local events
-  /// they displace are written again under new sequence numbers. Returns
-  /// whether anything changed, which then needs saving and sending out.
-  Future<bool> repairOwnConflicts(Identity me) async =>
-      (await repairOwnConflictsFrom(me)).changed;
-
-  /// Like [repairOwnConflicts], and says whether a winning entry was written
-  /// while this copy was held, so by another phone with the same identity.
-  /// Entries from before, as after deleting the group and joining it again,
-  /// are this phone's own older ones.
-  Future<({bool changed, bool otherPhone})> repairOwnConflictsFrom(
-    Identity me,
-  ) async {
-    var otherPhone = false;
-    final displaced = <GroupEvent>[];
-    for (final MapEntry(key: localId, value: remote)
-        in _conflicts.entries.toList()) {
-      final local = _events[localId];
-      if (remote.author != me.publicKeyHex ||
-          local == null ||
-          local.author != remote.author ||
-          local.seq != remote.seq) {
-        continue;
-      }
-      _events.remove(localId);
-      _insert(remote);
-      displaced.add(local);
-      if (remote.timestamp >= heldSince) otherPhone = true;
-    }
-    _conflicts.clear();
-    if (displaced.isEmpty) return (changed: false, otherPhone: false);
-    displaced.sort(GroupEvent.compare);
-    for (final e in displaced) {
-      // A join is only needed if the older events do not make us a member.
-      if ((e.type == EventType.memberJoined ||
-              e.type == EventType.memberClaimed) &&
-          state.isActiveMember(me.publicKeyHex)) {
-        continue;
-      }
-      await append(me, e.type, e.body);
-    }
-    return (changed: true, otherPhone: otherPhone);
+  /// Whether [e] would not be kept, as [maxPerNumber] entries with lower
+  /// ids hold its number already. Saves checking its signature.
+  bool _isOutranked(GroupEvent e) {
+    final slot = _byAuthor[e.author]?[e.seq];
+    return slot != null &&
+        slot.length >= maxPerNumber &&
+        slot.last.id.compareTo(e.id) < 0;
   }
 
   /// Events the peer with [remote] does not have yet, oldest first per author.
@@ -445,18 +431,43 @@ class GroupReplica {
     _byAuthor.forEach((author, bySeq) {
       final have = remote[author] ?? 0;
       final seqs = bySeq.keys.where((s) => s > have).toList()..sort();
-      out.addAll(seqs.map((s) => bySeq[s]!));
+      for (final s in seqs) {
+        out.addAll(bySeq[s]!);
+      }
     });
     return out;
   }
 
-  void _insert(GroupEvent e) {
-    _events[e.id] = e;
-    (_byAuthor[e.author] ??= {})[e.seq] = e;
-    _state = null;
+  /// The entries of [author] up to number [upTo], twins included.
+  Iterable<GroupEvent> entriesOf(String author, int upTo) sync* {
+    final bySeq = _byAuthor[author];
+    if (bySeq == null) return;
+    for (final MapEntry(:key, :value) in bySeq.entries) {
+      if (key <= upTo) yield* value;
+    }
   }
 
-  static int _contiguousMax(Map<int, GroupEvent> bySeq) {
+  /// Adds [e], also next to other entries of its author with the same
+  /// number. Of more than [maxPerNumber] there, the one with the highest id
+  /// goes. Returns whether [e] was kept.
+  bool _insert(GroupEvent e) {
+    final slot = (_byAuthor[e.author] ??= {})[e.seq] ??= [];
+    var at = slot.length;
+    while (at > 0 && slot[at - 1].id.compareTo(e.id) > 0) {
+      at--;
+    }
+    slot.insert(at, e);
+    _events[e.id] = e;
+    _state = null;
+    if (slot.length > maxPerNumber) {
+      final out = slot.removeLast();
+      _events.remove(out.id);
+      return out.id != e.id;
+    }
+    return true;
+  }
+
+  static int _contiguousMax(Map<int, List<GroupEvent>> bySeq) {
     var n = 0;
     while (bySeq.containsKey(n + 1)) {
       n++;

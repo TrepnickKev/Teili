@@ -305,46 +305,49 @@ void main() {
     expect(a.versionVector[alice.publicKeyHex], 6);
   });
 
-  test('rejoining after deleting the group settles reused numbers', () async {
-    final a = await GroupReplica.found(
-      creator: alice,
-      name: 'Again',
-      creatorName: 'Alice',
-    );
-    final oldB = await joinFromInvite(bob, 'Bob', inviteFrom(a, alice));
-    await oldB.merge(a.events);
-    await oldB.append(bob, EventType.expenseAdded, {
-      'expenseId': 'old',
-      'title': 'Taxi',
-      'amount': 1000,
-      'payer': bob.publicKeyHex,
-      'participants': [alice.publicKeyHex, bob.publicKeyHex],
-      'date': 1,
-    });
-    await a.merge(oldB.events);
+  test(
+    'rejoining after deleting the group keeps both entries of a number',
+    () async {
+      final a = await GroupReplica.found(
+        creator: alice,
+        name: 'Again',
+        creatorName: 'Alice',
+      );
+      final oldB = await joinFromInvite(bob, 'Bob', inviteFrom(a, alice));
+      await oldB.merge(a.events);
+      await oldB.append(bob, EventType.expenseAdded, {
+        'expenseId': 'old',
+        'title': 'Taxi',
+        'amount': 1000,
+        'payer': bob.publicKeyHex,
+        'participants': [alice.publicKeyHex, bob.publicKeyHex],
+        'date': 1,
+      });
+      await a.merge(oldB.events);
 
-    // Bob deletes the group, joins again while Alice is away and adds a
-    // bill: his fresh copy counts from 1 again.
-    final newB = await joinFromInvite(bob, 'Bob', inviteFrom(a, alice));
-    await newB.merge(a.events.where((e) => e.author == alice.publicKeyHex));
-    await newB.append(bob, EventType.expenseAdded, {
-      'expenseId': 'new',
-      'title': 'Lunch',
-      'amount': 3000,
-      'payer': bob.publicKeyHex,
-      'participants': [alice.publicKeyHex, bob.publicKeyHex],
-      'date': 2,
-    });
+      // Bob deletes the group, joins again while Alice is away and adds a
+      // bill: his fresh copy counts from 1 again.
+      final newB = await joinFromInvite(bob, 'Bob', inviteFrom(a, alice));
+      await newB.merge(a.events.where((e) => e.author == alice.publicKeyHex));
+      await newB.append(bob, EventType.expenseAdded, {
+        'expenseId': 'new',
+        'title': 'Lunch',
+        'amount': 3000,
+        'payer': bob.publicKeyHex,
+        'participants': [alice.publicKeyHex, bob.publicKeyHex],
+        'date': 2,
+      });
 
-    // Fetching everything (as from a relay) reveals the clash.
-    await newB.merge(a.events);
-    expect(await newB.repairOwnConflicts(bob), isTrue);
-    expect(await newB.repairOwnConflicts(bob), isFalse);
-    await syncInMemory(a, newB);
-    expect(a.state.expenses.map((e) => e.title).toSet(), {'Taxi', 'Lunch'});
-    expect(a.state.balances, newB.state.balances);
-    expect(a.state.balances[bob.publicKeyHex], 2000);
-  });
+      // Fetching everything (as from a relay) brings the old entries with
+      // the same numbers. Both are kept on every phone.
+      await newB.merge(a.events);
+      await syncInMemory(a, newB);
+      expect(a.events.length, newB.events.length);
+      expect(a.state.expenses.map((e) => e.title).toSet(), {'Taxi', 'Lunch'});
+      expect(a.state.balances, newB.state.balances);
+      expect(a.state.balances[bob.publicKeyHex], 2000);
+    },
+  );
 
   test('the Wi-Fi address wins over mobile data', () {
     expect(

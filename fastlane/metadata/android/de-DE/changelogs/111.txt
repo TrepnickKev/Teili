@@ -1,0 +1,4 @@
+➕Eine mit Passwort verschlüsselte Sicherung von Identität und Gruppen in einer Datei hinzugefügt
+➕Wiederherstellen aus so einer Datei auf einem neuen Handy, auch wenn das alte verloren ist, hinzugefügt
+⭐Einträge, die zwei Handys derselben Person gleichzeitig schreiben, bleiben beide erhalten
+🩹Ein Fehler wurde behoben, durch den eine Gruppe nach erneutem Beitritt nur über WLAN leer blieb

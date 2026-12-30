@@ -132,9 +132,9 @@ RepoType: git
 Repo: https://github.com/TrepnickKev/Teili.git
 
 Builds:
-  - versionName: 0.6.1
-    versionCode: 101
-    commit: v0.6.1
+  - versionName: 0.6.2
+    versionCode: 111
+    commit: v0.6.2
     sudo:
       - mkdir -p /home/runner/work/Teili
       - chown -R vagrant /home/runner
@@ -177,9 +177,9 @@ Builds:
     ndk: r28c
 
   # Two more entries like the one above:
-  #   versionCode 102, app-arm64-v8a-release.apk, Teili-v%v-arm64-v8a.apk,
+  #   versionCode 112, app-arm64-v8a-release.apk, Teili-v%v-arm64-v8a.apk,
   #     --target-platform=android-arm64
-  #   versionCode 103, app-x86_64-release.apk, Teili-v%v-x86_64.apk,
+  #   versionCode 113, app-x86_64-release.apk, Teili-v%v-x86_64.apk,
   #     --target-platform=android-x64
 
 AllowedAPKSigningKeys: <sha256 of your certificate, lowercase, no colons>
@@ -191,8 +191,8 @@ VercodeOperation:
   - '%c * 10 + 2'
   - '%c * 10 + 3'
 UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: 0.6.1
-CurrentVersionCode: 103
+CurrentVersion: 0.6.2
+CurrentVersionCode: 113
 ```
 
   When Flutter is updated, change `FLUTTER_VERSION` in the workflow and the
@@ -254,11 +254,7 @@ always take the way through the join page.
 Things the next release's changelog has to say, collected as they come up.
 Remove them once they are in a changelog.
 
-- **Backup to a file**: under Your identity the identity, the groups with all
-  their bills and pictures and the favorites can be saved in a file
-  encrypted with a password, and restored from it on a new phone even when
-  the old one is lost. Restored groups catch up with the others before
-  anything can be changed in them.
+None yet.
 
 ## Changelog style
 
@@ -283,6 +279,7 @@ space after the emoji.
 - [ ] Sync on the same Wi-Fi (bonsoir mDNS under R8)
 - [ ] Sync over the relays and get a notification with the app closed (workmanager, flutter_local_notifications under R8)
 - [ ] Move code: restore on a fresh install (flutter_secure_storage under R8)
+- [ ] Backup file: save one and restore it on a fresh install (Argon2id, system file dialogs under R8)
 - [ ] Pay with Lightning opens the wallet app (url_launcher, LNURL-pay)
 - [ ] About shows the version of the release tag
 

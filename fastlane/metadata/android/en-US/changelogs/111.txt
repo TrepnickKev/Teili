@@ -1,0 +1,4 @@
+➕Added a backup of your identity and groups in a file encrypted with a password
+➕Added restoring from such a file on a new phone, also when the old one is lost
+⭐Changed sync so entries that two phones of the same person wrote at the same time are both kept
+🩹Fixed a group that stayed empty after joining it again over Wi-Fi only
